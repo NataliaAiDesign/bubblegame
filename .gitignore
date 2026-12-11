@@ -1,0 +1,12 @@
+.DS_Store
+.claude/*
+!.claude/skills/
+!.claude/agents/
+!.claude/commands/
+dist/
+__pycache__/
+*.pyc
+
+# impeccable downloads its engine binary here on first run
+.claude/skills/impeccable/scripts/bin/
+node_modules/

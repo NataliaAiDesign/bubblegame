@@ -1,0 +1,205 @@
+/* Gameplay (design document, "Gameplay elements"): 1 the top bar (Pause, the level, coins), 2 the egg bar, 3 the board, 4 the aim line,
+   5 the dragon shooter (loaded and next bubble, the bubbles-left counter; tap it to swap), 6 the eyrie, 7 the powerup bar, 8 the banner.
+   Figma: "Gameplay" frames, built from Game/Top bar, Game/Egg bar, Bubble, Game/Shooter, Game/Eyrie, Game/Powerup slot (State=Owned |
+   Buy | Locked | Armed | Glow), BannerAd. */
+import { html, useEffect, useRef, useState } from "../../vendor/htm-preact.js";
+import { useStore } from "../core/store.js";
+import { save } from "../core/save.js";
+import { config } from "../core/config.js";
+import { popups } from "../core/popups.js";
+import { toStage, onStage } from "../core/stage.js";
+import { sound } from "../core/sound.js";
+import { game } from "../game/engine.js";
+import * as B from "../game/board.js";
+import { IconButton, CoinCapsule, Bubble, BannerAd, Icon } from "../ui/kit.js";
+import { Dragon, Egg, Nest, PowerupIcon } from "../ui/art.js";
+
+export const POWERUPS = [
+  { id: "swap", name: "Swap colour", hint: "Turns the loaded bubble into any colour still on the board." },
+  { id: "rainbow", name: "Rainbow bubble", hint: "Matches any colour it lands next to." },
+  { id: "fire", name: "Fire breath", hint: "Burns every bubble along the aim line." },
+  { id: "mega", name: "Mega bubble", hint: "Explodes where it lands and pops everything around." },
+  { id: "plus10", name: "+10 bubbles", hint: "Adds 10 bubbles when 5 or fewer are left." },
+];
+const TEACH = {
+  aim: null,   // the tutorial hand (Tutorial below)
+  chains: { title: "Chains!", text: "Hit a chained bubble twice with its colour to free it." },
+  rocks: { title: "Rocks!", text: "Nothing pops a rock. Pop what holds it up to drop it." },
+};
+
+function TopBar({ nav }) {
+  useStore(save);
+  return html`<header class="topbar game-top">
+    <${IconButton} icon="pause" label="Pause" onClick=${() => { sound.tap(); popups.open("leave"); }} />
+    <span class="lvl capsule"><span class="cap-val t-extrabold-20 outlined-soft">Level ${game.level.n}</span>${game.level.hard && html`<b class="hard t-bold-11">HARD</b>`}</span>
+    <${CoinCapsule} coins=${save.coins} />
+  </header>`;
+}
+
+/** Game/Egg bar: how much of the board is cleared, with the three eggs at their rescue points; an egg out of reach is grey */
+function EggBar() {
+  const at = config.get().eggRescue;
+  return html`<div class="egg-bar" role="img" aria-label=${`${Math.round(game.cleared * 100)}% cleared, ${game.eggsInReach} eggs in reach`}>
+    <span class="bar"><i style=${`width:${game.cleared * 100}%`}></i></span>
+    ${at.map((x, i) => html`<span class=${"bar-egg" + (game.rescued > i ? " got" : "")} style=${`left:${x * 100}%`}><${Egg} state=${game.inReach(i) ? "lit" : "grey"} tint=${["r", "y", "b"][i]} /></span>`)}
+  </div>`;
+}
+
+function Guide() {
+  if (!game.guide) return null;
+  const pts = game.guide.pts.map((p) => `${p.x},${p.y}`).join(" ");
+  const fire = game.armed === "fire", end = game.guide.cell;
+  return html`<svg class=${"guide" + (fire ? " fire" : "")} width=${B.BOARD_W} height="100%" aria-hidden="true">
+    <polyline points=${pts} />
+    ${end && !fire && html`<circle class="ghost" cx=${B.cx(end.r, end.c)} cy=${B.cy(end.r)} r=${B.R - 2} />`}
+  </svg>`;
+}
+
+function Fx() {
+  return game.fx.map((f) => {
+    if (f.kind === "beam") return html`<svg key=${f.id} class="fx-beam" width=${B.BOARD_W} height="100%" aria-hidden="true"><polyline points=${f.pts.map((p) => `${p.x},${p.y}`).join(" ")} /></svg>`;
+    if (f.kind === "blast") return html`<i key=${f.id} class="fx-blast" style=${`left:${f.x}px;top:${f.y}px`}></i>`;
+    if (f.kind === "crack" || f.kind === "unchain") return html`<i key=${f.id} class=${"fx-" + f.kind} style=${`left:${f.x}px;top:${f.y}px`}></i>`;
+    return html`<i key=${f.id} class=${`bubble b-${f.color} fx-${f.kind}`} style=${`left:${f.x - B.R}px;top:${f.y - B.R}px;animation-delay:${f.delay}ms;--dx:${((f.x * 7) % 40) - 20}px`}></i>`;
+  });
+}
+
+/** the shot in the air: moved every frame without a Preact render */
+function Shot() {
+  const ref = useRef(null);
+  useEffect(() => game.onFrame((s) => { if (ref.current) ref.current.style.transform = `translate(${s.x - B.R}px,${s.y - B.R}px)`; }), []);
+  if (!game.shot) return null;
+  return html`<i ref=${ref} class=${`bubble b-${game.shot.color} shot`} style=${`transform:translate(${game.shot.x - B.R}px,${game.shot.y - B.R}px)`}></i>`;
+}
+
+function Eyrie() {
+  return html`<div class="eyrie" aria-label=${`Eyrie: ${game.rescued} eggs rescued`}>
+    <div class="eyrie-eggs">${[0, 1, 2].map((i) => html`<${Egg} state=${game.rescued > i ? (game.inReach(i) ? "lit" : "grey") : "empty"} tint=${["r", "y", "b"][i]} cls=${game.rescued > i ? "landed" : ""} />`)}</div>
+    <${Nest} />
+  </div>`;
+}
+
+function Shooter({ onSwap }) {
+  const loaded = game.armed === "rainbow" ? "w" : game.armed === "mega" ? "m" : game.current;
+  const low = game.shots <= config.get().plus10At;
+  return html`<div class="shooter" style=${`left:${game.launcher.x}px;top:${game.launcher.y}px`}>
+    <button class="dragon-btn" aria-label="Swap the loaded and next bubble" onClick=${onSwap}>
+      <${Dragon} mood=${game.phase === "won" ? "happy" : game.phase === "lost" ? "sad" : "idle"} cls=${game.armed === "fire" ? "breathing" : ""} />
+    </button>
+    ${loaded && !game.shot && game.armed !== "fire" && html`<${Bubble} v=${loaded} x=${0} y=${0} cls="loaded" />`}
+    ${game.armed === "fire" && html`<i class="flame-ball" aria-hidden="true"></i>`}
+    ${game.next && html`<div class="next" aria-label=${"Next bubble"}><${Bubble} v=${game.next} x=${0} y=${0} cls="mini" /></div>`}
+    <div class=${"counter" + (low ? " low" : "")} aria-label=${`${game.shots} bubbles left`}><b class="t-black-24 outlined-soft">${game.shots}</b></div>
+  </div>`;
+}
+
+function ColorPicker() {
+  if (!game.picker) return null;
+  const on = B.colorsOn(game.board);
+  return html`<div class="picker" role="dialog" aria-label="Pick a colour" style=${`left:${game.launcher.x}px;top:${game.launcher.y - 86}px`}>
+    ${on.map((c) => html`<button class="pick" aria-label=${"Colour " + c} onClick=${() => game.pickColor(c)}><${Bubble} v=${c} x=${0} y=${0} /></button>`)}
+  </div>`;
+}
+
+function PowerupBar() {
+  useStore(save);
+  const pu = config.get().powerups, n = game.level.n;
+  return html`<nav class="pu-bar" aria-label="Powerups">${POWERUPS.map((p) => {
+    const locked = n < pu[p.id].unlock, owned = save.owned(p.id), armed = game.armed === p.id || (p.id === "swap" && game.picker);
+    const usable = p.id !== "plus10" || (game.shots <= config.get().plus10At && game.plus10Used < config.get().plus10MaxUses);
+    const state = locked ? "locked" : armed ? "armed" : !usable ? "dim" : owned ? "owned" : "buy";
+    const tap = () => { if (locked || !usable) return; sound.tap(); if (!owned && !armed) popups.open("buy", { powerup: p.id }); else game.arm(p.id); };
+    return html`<button class=${"pu " + state + (p.id === "plus10" && usable && !locked ? " glow" : "")} onClick=${tap} disabled=${locked}
+        aria-label=${locked ? `${p.name}, unlocks at level ${pu[p.id].unlock}` : `${p.name}${owned ? `, ${owned} left` : ", buy"}`}>
+      <${PowerupIcon} kind=${p.id} />
+      ${locked ? html`<span class="pu-badge lock"><${Icon} name="lock" /></span>` : owned ? html`<span class="pu-badge t-bold-14">${owned}</span>` : html`<span class="pu-badge plus"><${Icon} name="plus" /></span>`}
+    </button>`;
+  })}</nav>`;
+}
+
+/** Level 1: a hand drags the aim line, with "Drag to aim, let go to shoot!" until the first shot */
+function Tutorial() {
+  return html`<div class="tutorial" aria-live="polite">
+    <div class="hand" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M18 44c-4-4-9-10-10-14-1-3 2-5 5-3l4 4V10a3 3 0 0 1 6 0v12l1-4a3 3 0 0 1 6 1l1-1a3 3 0 0 1 5 2l1 1a3 3 0 0 1 5 2v9c0 6-3 10-6 12z" /></svg></div>
+    <p class="tip t-extrabold-20 outlined">Drag to aim, let go to shoot!</p>
+  </div>`;
+}
+
+function Hint({ title, text, icon, onClose }) {
+  return html`<div class="hint" role="status"><button class="hint-card" onClick=${onClose} aria-label=${title + ". Tap to close"}>
+    ${icon && html`<span class="hint-icon">${icon}</span>`}<span><b class="t-extrabold-16">${title}</b><span class="t-bold-14">${text}</span></span>
+  </button></div>`;
+}
+
+export function Game({ params, nav }) {
+  useStore(game);
+  const n = +params.n;
+  const field = useRef(null);
+  const [hint, setHint] = useState(null);
+
+  useEffect(() => {
+    if (game.prepared === n) game.prepared = null; else game.start(n);
+    // what this level is the first of: a powerup's free uses and its hint, an obstacle's hint
+    const t = game.level.teach;
+    const p = POWERUPS.find((x) => x.id === t);
+    if (p && save.giftIfDue(p.id, n)) setHint({ title: "New: " + p.name + "!", text: p.hint + " Here are 2 free.", icon: html`<${PowerupIcon} kind=${p.id} />` });
+    else if (TEACH[t] && !save.seen(t)) { setHint(TEACH[t]); save.see(t); }
+    return () => { game.hold(true); };
+  }, [n]);
+
+  // the launcher and the board's last row follow the playfield's height
+  useEffect(() => {
+    const fit = () => {
+      if (field.current) game.fit(field.current.clientHeight);
+    };
+    fit();
+    const ro = new ResizeObserver(fit); if (field.current) ro.observe(field.current);
+    const off = onStage(fit);
+    return () => { ro.disconnect(); off(); };
+  }, []);
+  useEffect(() => { game.hold(!!popups.name); });
+
+  // aiming: drag above the dragon, let go to shoot; a mouse aims on hover too
+  const angleAt = (e) => {
+    const p = toStage(field.current, e.clientX, e.clientY);
+    if (p.y > game.launcher.y - 24) return null;
+    return Math.atan2(p.x - game.launcher.x, game.launcher.y - p.y);
+  };
+  const down = (e) => { if (e.button > 0 || e.target.closest("button")) return; field.current.setPointerCapture(e.pointerId); game.aim(angleAt(e)); };
+  const move = (e) => { if (e.pointerType === "mouse" || e.buttons) game.aim(angleAt(e)); };
+  const up = (e) => {
+    if (e.target.closest && e.target.closest("button")) return;
+    const a = angleAt(e);
+    if (a == null) { game.aim(null); return; }
+    game.aim(a); game.fire(); if (hint && game.level.n > 1) setHint(null);
+    if (game.level.teach === "aim") save.see("aim");
+  };
+  const leave = (e) => { if (e.pointerType === "mouse") game.aim(null); };
+
+  const shake = game.shake;
+  const tutorial = game.level && game.level.teach === "aim" && !save.seen("aim") && game.shots === game.level.shots;
+  // opened straight on /play/n (a link, a reload): the level starts in the effect above; until then, only the sky
+  if (!game.board || !game.level || game.level.n !== n) return html`<div class="screen game"><div class="sky" aria-hidden="true"></div></div>`;
+  return html`<div class="screen game">
+    <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i></div>
+    <${TopBar} nav=${nav} />
+    <${EggBar} />
+    <div class="playfield" ref=${field} onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerLeave=${leave}
+        onPointerCancel=${() => game.aim(null)}>
+      <div class=${"board shake-" + (shake % 2)} key=${"b" + shake}>
+        ${B.cells(game.board).map((q) => html`<${Bubble} key=${q.r + "," + q.c} v=${q.v} x=${q.x} y=${q.y} />`)}
+      </div>
+      <i class="board-edge" style=${`top:${(game.maxRow || 11) * B.ROW_H + B.D + 4}px`} aria-hidden="true"></i>
+      <${Guide} />
+      <${Fx} />
+      <${Shot} />
+      <${Eyrie} />
+      <${Shooter} onSwap=${() => game.swap()} />
+      <${ColorPicker} />
+      ${tutorial && html`<${Tutorial} />`}
+      ${hint && html`<${Hint} ...${hint} onClose=${() => setHint(null)} />`}
+    </div>
+    <${PowerupBar} />
+    <${BannerAd} />
+  </div>`;
+}

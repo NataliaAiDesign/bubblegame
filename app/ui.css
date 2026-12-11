@@ -1,0 +1,113 @@
+/* The components of ui/kit.js and ui/art.js: Bubble, Button, IconButton, Close, Capsule, Toggle, EggRow, BannerAd, Icon, the art. */
+
+/* ---------- Bubble: a glossy sphere in three shades of its colour, a shine and a glint ---------- */
+.b-r { --l: var(--bubble-r-light); --m: var(--bubble-r-base); --d: var(--bubble-r-dark); }
+.b-o { --l: var(--bubble-o-light); --m: var(--bubble-o-base); --d: var(--bubble-o-dark); }
+.b-y { --l: var(--bubble-y-light); --m: var(--bubble-y-base); --d: var(--bubble-y-dark); }
+.b-g { --l: var(--bubble-g-light); --m: var(--bubble-g-base); --d: var(--bubble-g-dark); }
+.b-b { --l: var(--bubble-b-light); --m: var(--bubble-b-base); --d: var(--bubble-b-dark); }
+.b-p { --l: var(--bubble-p-light); --m: var(--bubble-p-base); --d: var(--bubble-p-dark); }
+.bubble { position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, var(--l) 0 9%, var(--m) 52%, var(--d) 100%);
+  box-shadow: inset 0 -4px 6px var(--p-alpha-black-25), inset 0 2px 1px var(--p-alpha-white-30), 0 3px 4px var(--p-alpha-black-25); }
+.bubble::before { content: ""; position: absolute; left: 8px; top: 7px; width: 13px; height: 8px; border-radius: 50%; background: var(--p-alpha-white-70); transform: rotate(-35deg); }
+.bubble::after { content: ""; position: absolute; right: 8px; top: 9px; width: 6px; height: 6px; background: var(--p-white); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: .85; }
+/* rainbow: every colour, turning */
+.bubble.b-w { background: conic-gradient(from 0deg, var(--p-red-500), var(--p-orange-500), var(--p-yellow-500), var(--p-green-500), var(--p-blue-500), var(--p-purple-500), var(--p-red-500)); animation: spin 2.4s linear infinite; }
+.bubble.b-w::before { animation: spin 2.4s linear infinite reverse; }
+/* mega: a big glowing one */
+.bubble.b-m { --l: var(--p-purple-300); --m: var(--p-purple-500); --d: var(--p-purple-700); box-shadow: 0 0 0 3px var(--p-yellow-300), 0 0 18px 6px var(--p-yellow-500), inset 0 -4px 6px var(--p-alpha-black-25); animation: throb .8s ease-in-out infinite; }
+/* rock */
+.bubble.b-x { border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%; background: radial-gradient(circle at 36% 30%, var(--p-stone-300) 0 12%, var(--p-stone-500) 55%, var(--p-stone-700) 100%); }
+.bubble.b-x::before { left: 10px; top: 12px; width: 16px; height: 3px; border-radius: 2px; background: var(--p-stone-700); transform: rotate(28deg); opacity: .7; }
+.bubble.b-x::after { right: 9px; top: 20px; width: 10px; height: 3px; border-radius: 2px; clip-path: none; background: var(--p-stone-700); transform: rotate(-40deg); opacity: .7; }
+.bubble .chains { position: absolute; inset: -3px; width: 46px; height: 46px; }
+.bubble .chains.cracked { opacity: .75; }
+/* Shapes on bubbles (Settings): a shape for each colour, for players who tell colours apart less well */
+.shapes .bubble.b-r::after, .shapes .bubble.b-o::after, .shapes .bubble.b-y::after, .shapes .bubble.b-g::after, .shapes .bubble.b-b::after, .shapes .bubble.b-p::after {
+  left: 12px; top: 12px; right: auto; width: 16px; height: 16px; background: var(--p-alpha-white-70); opacity: 1; }
+.shapes .b-r::after { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.shapes .b-o::after { clip-path: inset(10% round 2px); }
+.shapes .b-y::after { clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.shapes .b-g::after { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.shapes .b-b::after { clip-path: circle(46%); }
+.shapes .b-p::after { clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes throb { 50% { box-shadow: 0 0 0 3px var(--p-yellow-300), 0 0 26px 10px var(--p-yellow-500), inset 0 -4px 6px var(--p-alpha-black-25); } }
+
+/* ---------- Icon ---------- */
+.icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.icon.fill { fill: currentColor; stroke-width: 1.5; }
+
+/* ---------- Button: chunky, glossy, a 6-point edge under it that the press pushes into ---------- */
+.btn { --hi: var(--p-green-500); --lo: var(--p-green-700); --edge: var(--p-green-700);
+  position: relative; display: inline-flex; padding: 0 0 6px; border: 0; background: none; border-radius: 999px; min-height: 44px; }
+.btn .face { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 58px; padding: 0 28px; overflow: hidden;
+  border-radius: 999px; color: var(--p-white); background: linear-gradient(180deg, var(--hi) 0%, var(--lo) 100%);
+  box-shadow: 0 6px 0 var(--p-alpha-black-25), 0 6px 0 var(--edge), 0 12px 18px var(--p-alpha-black-25), inset 0 3px 0 var(--p-alpha-white-30), inset 0 -3px 0 var(--p-alpha-black-25);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+.btn .face::before { content: ""; position: absolute; left: 14px; right: 14px; top: 5px; height: 40%; border-radius: 999px; background: linear-gradient(180deg, var(--p-alpha-white-30), transparent); pointer-events: none; }
+.btn .label { position: relative; text-shadow: 0 2px 0 var(--edge); white-space: nowrap; }
+.btn .icon { position: relative; width: 26px; height: 26px; filter: drop-shadow(0 2px 0 var(--edge)); }
+.btn:active .face { transform: translateY(5px); box-shadow: 0 1px 0 var(--p-alpha-black-25), 0 1px 0 var(--edge), 0 4px 8px var(--p-alpha-black-25), inset 0 3px 0 var(--p-alpha-white-30), inset 0 -3px 0 var(--p-alpha-black-25); }
+.btn.wide { display: flex; width: 100%; }
+.btn-small .face { height: 44px; padding: 0 20px; }
+.btn-secondary { --hi: var(--p-blue-500); --lo: var(--p-blue-700); --edge: var(--p-blue-700); }
+.btn-ad { --hi: var(--p-purple-500); --lo: var(--p-purple-700); --edge: var(--p-purple-700); }
+.btn-gold { --hi: var(--p-yellow-500); --lo: var(--p-orange-500); --edge: var(--p-orange-700); }
+.btn:disabled { cursor: default; } .btn:disabled .face { filter: grayscale(.85) brightness(.85); opacity: .7; }
+.ad-tag { position: relative; padding: 2px 6px; border-radius: 6px; background: var(--p-yellow-300); color: var(--p-ink-900); text-shadow: none; }
+.btn .price { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 4px; border-radius: 999px; background: var(--p-alpha-black-25); }
+.btn .price .coin { width: 22px; height: 22px; }
+
+/* ---------- IconButton and Close ---------- */
+.ibtn { position: relative; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 3px solid var(--p-alpha-white-30); border-radius: 50%; color: var(--p-white);
+  background: radial-gradient(circle at 35% 28%, var(--p-purple-300) 0 6%, var(--p-purple-500) 50%, var(--p-purple-700)); box-shadow: 0 4px 0 var(--p-purple-700), 0 8px 14px var(--p-alpha-black-25);
+  transition: transform var(--dur-fast); }
+.ibtn:active { transform: translateY(3px); }
+.close-x { position: absolute; z-index: 3; top: -22px; right: -10px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 4px solid var(--p-white); border-radius: 50%;
+  color: var(--p-white); background: radial-gradient(circle at 35% 28%, var(--p-red-300) 0 6%, var(--p-red-500) 50%, var(--p-red-700)); box-shadow: 0 4px 0 var(--p-red-700), 0 8px 14px var(--p-alpha-black-25); }
+.close-x .icon { width: 22px; height: 22px; stroke-width: 3.4; }
+.close-x:active { transform: translateY(3px); }
+
+/* ---------- Capsule: coins, the level ---------- */
+.capsule { position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 14px 0 40px; border-radius: 999px;
+  background: var(--p-alpha-night-950-60); border: 2px solid var(--p-alpha-white-15); box-shadow: inset 0 2px 0 var(--p-alpha-white-15); }
+.cap-icon { position: absolute; left: -6px; top: 50%; width: 42px; height: 42px; transform: translateY(-50%); }
+.cap-icon .coin { width: 42px; height: 42px; filter: drop-shadow(0 2px 3px var(--p-alpha-black-25)); }
+.cap-val { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cap-plus { display: grid; place-items: center; width: 30px; height: 30px; margin: 0 -10px 0 8px; padding: 0; border: 0; border-radius: 50%; color: var(--p-white); background: linear-gradient(var(--p-green-500), var(--p-green-700)); }
+.cap-plus .icon { width: 18px; height: 18px; stroke-width: 3.4; }
+
+/* ---------- Toggle ---------- */
+.toggle { position: relative; width: 58px; height: 34px; flex: none; padding: 0; border: 0; border-radius: 999px; background: var(--p-stone-500); box-shadow: inset 0 2px 4px var(--p-alpha-black-25); transition: background var(--dur-base); }
+.toggle i { position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: var(--p-white); box-shadow: 0 2px 4px var(--p-alpha-black-25); transition: transform var(--dur-base) var(--ease-spring); }
+.toggle.on { background: var(--p-green-500); } .toggle.on i { transform: translateX(24px); }
+
+/* ---------- the art ---------- */
+.art { display: block; overflow: visible; }
+.coin { width: 28px; height: 28px; }
+.egg { width: 36px; height: 42px; }
+.egg.grey { filter: grayscale(1) brightness(.75); opacity: .55; }
+.egg.lit { filter: drop-shadow(0 0 6px var(--p-yellow-300)); }
+.dragon .wing { transform-box: fill-box; animation: flap 1.6s ease-in-out infinite; }
+.dragon .wing.l { transform-origin: 100% 100%; } .dragon .wing.r { transform-origin: 0 100%; animation-delay: .05s; }
+.dragon .tail { transform-box: fill-box; transform-origin: 0 50%; animation: wag 2.2s ease-in-out infinite; }
+@keyframes flap { 50% { transform: rotate(-8deg) scaleY(.92); } }
+@keyframes wag { 50% { transform: rotate(10deg); } }
+
+/* ---------- EggRow: the results' three eggs, the middle one raised ---------- */
+.egg-row { display: flex; align-items: flex-end; justify-content: center; gap: 6px; }
+.egg-row .egg { width: 64px; height: 75px; }
+.egg-row .egg.n1 { width: 80px; height: 94px; margin-bottom: 14px; }
+.egg-row .egg.lit { animation: egg-pop .55s var(--ease-spring) both; }
+.egg-row .egg.n1.lit { animation-delay: .25s; } .egg-row .egg.n2.lit { animation-delay: .5s; }
+@keyframes egg-pop { from { transform: scale(0) rotate(-20deg); opacity: 0; } }
+
+/* ---------- BannerAd ---------- */
+.banner-ad { flex: none; display: grid; place-items: center; height: calc(50px + var(--safe-b)); padding-bottom: var(--safe-b); background: var(--p-night-950); border-top: 1px dashed var(--p-alpha-white-30); color: var(--p-alpha-white-70); }
+
+/* ---------- the simulated ad ---------- */
+.ad-layer { position: absolute; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--p-night-950); color: var(--p-white); }
+.ad-layer .close-x { top: calc(var(--safe-t) + 20px); right: 16px; }
+img.art.painted { display: block; object-fit: contain; -webkit-user-drag: none; }

@@ -1,0 +1,80 @@
+/* The frame: the stage (393 points wide, scaled to the window: src/core/stage.js), the layers that slide, the loading screen, portrait
+   only. Colours, type and sizes come from tokens.css (design-system/tokens.json, built by tools/build.py). */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--p-night-950); color: var(--p-white);
+  font-family: var(--font-display); font-weight: 700; -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation;
+}
+input { -webkit-user-select: text; user-select: text; font: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--p-yellow-300); outline-offset: 3px; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+#app { position: fixed; inset: 0; overflow: hidden; background: var(--p-night-950); }
+#stage { --safe-t: 0px; --safe-b: 0px; position: absolute; top: 0; left: 0; width: 393px; transform-origin: 0 0; overflow: hidden; background: var(--p-night-900); }
+#layers, #overlay { position: absolute; inset: 0; }
+#overlay { pointer-events: none; z-index: 50; }
+#overlay > * { pointer-events: auto; }
+
+/* the titles' game look: white, a dark outline and a drop below (Figma: a 6-point outside stroke ink/900 and a drop shadow 0 4 ink/900) */
+.outlined { color: var(--p-white); -webkit-text-stroke: 6px var(--p-ink-900); paint-order: stroke fill; text-shadow: 0 4px 0 var(--p-ink-900); }
+.outlined-soft { text-shadow: 0 2px 0 var(--p-alpha-black-25); }
+
+/* ---------- screens as layers that slide over each other ---------- */
+.layer { position: absolute; inset: 0; overflow: hidden; transform: translateX(100%); transition: transform var(--dur-slow) var(--ease-out); will-change: transform; }
+.layer.on { transform: none; }
+.layer.under { transform: translateX(-26%); filter: brightness(.7); transition: transform var(--dur-slow) var(--ease-out), filter var(--dur-slow); }
+.layer.leave { transform: translateX(100%); }
+.layer.hide { visibility: hidden; transition: none; }
+.screen { position: absolute; inset: 0; }
+.grow { flex: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .layer { transition: opacity .2s; transform: none; opacity: 0; } .layer.on, .layer.under { opacity: 1; filter: none; } .layer.leave { opacity: 0; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* ---------- the sky every screen sits on ---------- */
+.sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  background: radial-gradient(120% 60% at 50% 100%, var(--p-night-600) 0%, transparent 60%), linear-gradient(180deg, var(--p-night-800) 0%, var(--p-night-900) 50%, var(--p-night-950) 100%); }
+.cloud { position: absolute; width: 220px; height: 70px; border-radius: 999px; background: var(--p-alpha-white-15); filter: blur(6px); animation: drift 40s linear infinite; }
+.cloud::before, .cloud::after { content: ""; position: absolute; border-radius: 50%; background: inherit; }
+.cloud::before { width: 100px; height: 90px; left: 40px; top: -40px; } .cloud::after { width: 80px; height: 70px; left: 120px; top: -24px; }
+.cloud.c1 { top: 18%; left: -60px; } .cloud.c2 { top: 52%; left: 260px; animation-duration: 55s; animation-direction: reverse; opacity: .7; } .cloud.c3 { top: 80%; left: 60px; opacity: .5; animation-duration: 70s; }
+@keyframes drift { 50% { transform: translateX(60px); } }
+
+/* ---------- sparkles: four-point stars that twinkle ---------- */
+.sparkles { position: absolute; inset: 0; pointer-events: none; }
+.sp { position: absolute; width: 14px; height: 14px; background: var(--p-white); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: twinkle 2.4s ease-in-out infinite; opacity: 0; }
+.sp.s0 { left: 12%; top: 10%; } .sp.s1 { left: 80%; top: 16%; animation-delay: .4s; width: 10px; height: 10px; } .sp.s2 { left: 30%; top: 34%; animation-delay: .9s; }
+.sp.s3 { left: 66%; top: 46%; animation-delay: 1.3s; width: 18px; height: 18px; } .sp.s4 { left: 8%; top: 62%; animation-delay: 1.7s; width: 9px; height: 9px; }
+.sp.s5 { left: 88%; top: 70%; animation-delay: .6s; } .sp.s6 { left: 46%; top: 84%; animation-delay: 2s; width: 11px; height: 11px; } .sp.s7 { left: 22%; top: 92%; animation-delay: 1.1s; }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 50% { opacity: .95; transform: scale(1) rotate(45deg); } }
+
+/* ---------- Loading ---------- */
+#splash { position: absolute; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; transition: opacity .4s ease; }
+#splash.gone { opacity: 0; pointer-events: none; }
+#splash .sp-sky { position: absolute; inset: 0; z-index: -1; background: radial-gradient(90% 50% at 50% 40%, var(--p-night-600) 0%, transparent 70%), linear-gradient(180deg, var(--p-night-800), var(--p-night-950)); }
+.sp-logo, .logo { display: flex; flex-direction: column; align-items: center; text-align: center; transform: rotate(-3deg); animation: logo-in .7s var(--ease-spring) both; }
+.sp-logo .l1, .logo .l1 { color: var(--p-yellow-300); }
+.sp-logo .l2, .logo .l2 { margin-top: -2px; }
+.sp-bubbles { display: flex; gap: 8px; }
+.sp-bubbles i { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, var(--l) 0 8%, var(--m) 50%, var(--d)); animation: hop 1s ease-in-out infinite; }
+.sp-bubbles i:nth-child(2) { animation-delay: .12s; } .sp-bubbles i:nth-child(3) { animation-delay: .24s; } .sp-bubbles i:nth-child(4) { animation-delay: .36s; } .sp-bubbles i:nth-child(5) { animation-delay: .48s; }
+.sp-egg svg { width: 72px; height: 84px; animation: wobble 1.2s ease-in-out infinite; filter: drop-shadow(0 0 16px var(--p-yellow-300)); }
+.sp-bar { width: 220px; height: 18px; border-radius: 999px; background: var(--p-alpha-white-15); border: 2px solid var(--p-alpha-white-30); overflow: hidden; }
+.sp-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(180deg, var(--p-yellow-300), var(--p-orange-500)); animation: load 1.4s var(--ease-out) both; }
+.sp-note { color: var(--p-alpha-white-70); }
+.hold-splash .sp-bar i { animation: none; width: 68%; }
+@keyframes logo-in { from { transform: scale(.6) rotate(-8deg); opacity: 0; } }
+@keyframes hop { 50% { transform: translateY(-10px); } }
+@keyframes wobble { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@keyframes load { from { width: 6%; } to { width: 100%; } }
+
+/* portrait only */
+#rotate { display: none; }
+@media (hover: none) and (pointer: coarse) and (max-height: 500px) and (min-aspect-ratio: 3/2) {
+  #layers, #overlay, #splash { visibility: hidden; }
+  #rotate { position: absolute; inset: 0; z-index: 95; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--p-night-900); }
+  #rotate svg { width: 52px; height: 52px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+}

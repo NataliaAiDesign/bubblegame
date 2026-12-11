@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Edge to edge, no zoom: this is a game, not a page. The stage (src/core/stage.js) keeps clear of the notch and the home bar. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Bubble Burst: Dragon Rescue</title>
+<meta name="theme-color" content="#1a0f52">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bubble Burst">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="popups.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="layers"></div>
+    <div id="overlay"></div>
+    <!-- Loading: plain HTML and CSS, so it shows before any script has loaded; src/main.js fades it out. Figma: "Loading". -->
+    <div id="splash" aria-label="Loading">
+      <div class="sp-sky"></div>
+      <div class="sp-logo"><span class="l1 t-black-48 outlined">Bubble Burst</span><span class="l2 t-black-32 outlined">Dragon Rescue</span></div>
+      <div class="sp-bubbles" aria-hidden="true"><i class="b-r"></i><i class="b-y"></i><i class="b-b"></i><i class="b-g"></i><i class="b-p"></i></div>
+      <div class="sp-egg" aria-hidden="true"><svg viewBox="0 0 48 56"><path d="M24 9c9 0 16 13 16 24a16 16 0 0 1-32 0C8 22 15 9 24 9z" fill="var(--p-cream-200)"/><ellipse cx="18" cy="26" rx="4" ry="3" fill="var(--p-purple-500)"/><ellipse cx="30" cy="34" rx="5" ry="3.6" fill="var(--p-purple-500)"/><ellipse cx="20" cy="41" rx="3.2" ry="2.4" fill="var(--p-purple-500)"/><ellipse cx="18" cy="18" rx="3" ry="5" fill="#fff" opacity=".8"/></svg></div>
+      <div class="sp-bar"><i></i></div>
+      <p class="sp-note t-bold-14">Warming up the eggs…</p>
+    </div>
+    <!-- portrait only: held sideways, a phone gets this instead (CSS only) -->
+    <div id="rotate"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="4" width="20" height="40" rx="5"/><path d="M21 9h6"/></svg><p class="t-extrabold-20">Turn your phone upright</p></div>
+  </div>
+</div>
+<noscript>Bubble Burst needs JavaScript.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

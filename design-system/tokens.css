@@ -1,0 +1,90 @@
+/* Bubble Burst design system: generated from design-system/tokens.json by tools/build.py. Do not edit. */
+:root {
+  --p-night-950: #0f0833;
+  --p-night-900: #1a0f52;
+  --p-night-800: #2b1880;
+  --p-night-600: #4a32c4;
+  --p-dawn-400: #ff8fd0;
+  --p-red-300: #ff9aa8;
+  --p-red-500: #ff3b57;
+  --p-red-700: #b80d2e;
+  --p-orange-300: #ffd08a;
+  --p-orange-500: #ff8a1f;
+  --p-orange-700: #c2520a;
+  --p-yellow-300: #fff3a0;
+  --p-yellow-500: #ffd21f;
+  --p-yellow-700: #c79100;
+  --p-green-300: #b8ff8a;
+  --p-green-500: #3fd94a;
+  --p-green-700: #138a2a;
+  --p-blue-300: #a6dcff;
+  --p-blue-500: #2e95ff;
+  --p-blue-700: #0b4fc2;
+  --p-purple-300: #e2b3ff;
+  --p-purple-500: #a04dff;
+  --p-purple-700: #5d18b8;
+  --p-teal-400: #3fe0d0;
+  --p-stone-300: #d3cde3;
+  --p-stone-500: #8a83a0;
+  --p-stone-700: #4e4766;
+  --p-earth-500: #b5734a;
+  --p-earth-700: #6e3b22;
+  --p-cream-50: #fff8ec;
+  --p-cream-200: #ffe7c2;
+  --p-ink-900: #2a1458;
+  --p-ink-600: #6b5a92;
+  --p-white: #ffffff;
+  --p-alpha-white-15: #ffffff26;
+  --p-alpha-white-30: #ffffff4d;
+  --p-alpha-white-70: #ffffffb3;
+  --p-alpha-black-25: #00000040;
+  --p-alpha-night-950-60: #0f083399;
+  --p-alpha-night-950-80: #0f0833cc;
+  --bubble-r-light: var(--p-red-300);
+  --bubble-r-base: var(--p-red-500);
+  --bubble-r-dark: var(--p-red-700);
+  --bubble-o-light: var(--p-orange-300);
+  --bubble-o-base: var(--p-orange-500);
+  --bubble-o-dark: var(--p-orange-700);
+  --bubble-y-light: var(--p-yellow-300);
+  --bubble-y-base: var(--p-yellow-500);
+  --bubble-y-dark: var(--p-yellow-700);
+  --bubble-g-light: var(--p-green-300);
+  --bubble-g-base: var(--p-green-500);
+  --bubble-g-dark: var(--p-green-700);
+  --bubble-b-light: var(--p-blue-300);
+  --bubble-b-base: var(--p-blue-500);
+  --bubble-b-dark: var(--p-blue-700);
+  --bubble-p-light: var(--p-purple-300);
+  --bubble-p-base: var(--p-purple-500);
+  --bubble-p-dark: var(--p-purple-700);
+  --font-display: "Nunito", ui-rounded, system-ui, sans-serif;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --radius-12: 12px;
+  --radius-20: 20px;
+  --radius-32: 32px;
+  --radius-pill: 999px;
+  --bubble: 40px;
+  --hit-target: 44px;
+  --button-height: 64px;
+  --banner-height: 50px;
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+.t-black-48 { font-family: var(--font-display); font-weight: 900; font-size: 48px; line-height: 50px; }
+.t-black-32 { font-family: var(--font-display); font-weight: 900; font-size: 32px; line-height: 36px; }
+.t-black-24 { font-family: var(--font-display); font-weight: 900; font-size: 24px; line-height: 28px; }
+.t-extrabold-20 { font-family: var(--font-display); font-weight: 800; font-size: 20px; line-height: 24px; }
+.t-extrabold-16 { font-family: var(--font-display); font-weight: 800; font-size: 16px; line-height: 20px; }
+.t-bold-14 { font-family: var(--font-display); font-weight: 700; font-size: 14px; line-height: 18px; }
+.t-bold-11 { font-family: var(--font-display); font-weight: 700; font-size: 11px; line-height: 14px; }

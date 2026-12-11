@@ -1,0 +1,88 @@
+{
+  "about": "The painted artwork of Bubble Burst: Dragon Rescue. Until it is made, the app draws each piece as a simple SVG (app/src/ui/art.js), so every screen works without it. Each asset here has the prompt that makes it (tools/art.py sends them to OpenAI's image API; or paste the prompt into ChatGPT and save the picture as app/art/<id>.png), the size it is drawn at in the app (points, 1 pt = 1 px on the 393-wide stage), and the SVG component it replaces. Pictures are illustrations: in Figma they are image fills, not vectors, and they carry no colour tokens.",
+  "style": "Cute, glossy, premium mobile-game illustration for a bubble shooter called Bubble Burst: Dragon Rescue. Soft 3D look like a modern casual game: rounded chunky shapes, thick clean silhouette, soft rim light, bright saturated candy colours, gentle sparkle highlights, no outlines thicker than the shapes need. Night-sky fantasy world with floating islands. Friendly for all ages. Centered subject, fully inside the frame with a small margin, on a fully transparent background. No text, no letters, no watermark, no border, no drop shadow on the background.",
+  "palette": "Deep night purples (#1a0f52, #2b1880, #4a32c4), warm pink dawn (#ff8fd0), bubble colours red #ff3b57, orange #ff8a1f, yellow #ffd21f, green #3fd94a, blue #2e95ff, purple #a04dff, teal accents #3fe0d0, cream #fff8ec, gold coins #ffd21f to #c79100.",
+  "out": "app/art",
+  "assets": [
+    {
+      "id": "dragon-idle", "replaces": "Dragon mood=idle", "size": [116, 116], "gen": "1024x1024",
+      "prompt": "A baby dragon mascot sitting upright and facing the viewer, holding its front paws together in front of its chest as if about to throw a ball. Purple body (#a04dff) with a cream-yellow striped belly, small teal wings (#3fe0d0), two tiny cream horns, a short curled tail, huge shiny eyes, a small happy smile. Full body."
+    },
+    {
+      "id": "dragon-happy", "replaces": "Dragon mood=happy", "size": [116, 116], "gen": "1024x1024",
+      "prompt": "The same baby purple dragon mascot (purple body, cream striped belly, teal wings, tiny cream horns, curled tail), cheering: eyes closed in happy arcs, mouth open in a big grin, wings spread wide, paws raised. Full body."
+    },
+    {
+      "id": "dragon-sad", "replaces": "Dragon mood=sad", "size": [116, 116], "gen": "1024x1024",
+      "prompt": "The same baby purple dragon mascot (purple body, cream striped belly, teal wings, tiny cream horns, curled tail), sad and pouting: big watery eyes, droopy wings, small frown, looking up at the viewer. Full body."
+    },
+    {
+      "id": "egg-red", "replaces": "Egg tint=r", "size": [44, 52], "gen": "1024x1024",
+      "prompt": "A single glossy dragon egg standing upright, cream-white shell with rounded red spots (#ff3b57), soft warm glow around it, a few tiny sparkles."
+    },
+    {
+      "id": "egg-yellow", "replaces": "Egg tint=y", "size": [44, 52], "gen": "1024x1024",
+      "prompt": "A single glossy dragon egg standing upright, cream-white shell with rounded golden-yellow spots (#ffd21f), soft warm glow around it, a few tiny sparkles."
+    },
+    {
+      "id": "egg-blue", "replaces": "Egg tint=b", "size": [44, 52], "gen": "1024x1024",
+      "prompt": "A single glossy dragon egg standing upright, cream-white shell with rounded sky-blue spots (#2e95ff), soft warm glow around it, a few tiny sparkles."
+    },
+    {
+      "id": "egg-flying", "replaces": "Egg wings=true", "size": [64, 52], "gen": "1536x1024",
+      "prompt": "A cute cream dragon egg with purple spots and two small feathered white wings flapping, flying to the right, a short sparkle trail behind it."
+    },
+    {
+      "id": "nest", "replaces": "Nest (the eyrie)", "size": [100, 44], "gen": "1536x1024",
+      "prompt": "A cosy round bird-style nest woven from warm brown twigs and straw, seen slightly from above and in front, empty, wide and shallow, a few soft feathers on the rim."
+    },
+    {
+      "id": "coin", "replaces": "Coin", "size": [36, 36], "gen": "1024x1024",
+      "prompt": "A single shiny gold game coin seen from the front, thick rim, an embossed small dragon-egg emblem in the middle, bright specular highlight and a tiny sparkle."
+    },
+    {
+      "id": "chest-closed", "replaces": "Chest open=false", "size": [92, 80], "gen": "1024x1024",
+      "prompt": "A closed treasure chest, purple wood (#a04dff) with gold metal bands and a gold egg-shaped lock, rounded chunky proportions, seen from the front and slightly above."
+    },
+    {
+      "id": "chest-open", "replaces": "Chest open=true", "size": [120, 104], "gen": "1024x1024",
+      "prompt": "The same purple treasure chest with gold bands, lid flung open, warm golden light and sparkles bursting out, gold coins and a small rainbow orb peeking over the rim."
+    },
+    {
+      "id": "island-dawn", "replaces": "Island kind=dawn", "size": [140, 90], "gen": "1536x1024",
+      "prompt": "A small floating island for a level map: bright green grassy top with a round little tree and a couple of flowers, rocky earth underside tapering to a point, tiny pebbles falling, sunny cheerful mood."
+    },
+    {
+      "id": "island-ember", "replaces": "Island kind=ember", "size": [140, 90], "gen": "1536x1024",
+      "prompt": "A small floating volcanic island for a level map: dark rock with glowing orange lava cracks, a tiny smoking volcano peak, warm ember particles, rocky underside tapering to a point."
+    },
+    {
+      "id": "island-moon", "replaces": "Island kind=moon", "size": [140, 90], "gen": "1536x1024",
+      "prompt": "A small floating island for a level map at night: silvery blue-violet grass, glowing teal crystals and a small crescent-moon shaped rock, rocky underside tapering to a point, soft moonlight glow."
+    },
+    {
+      "id": "pu-swap", "replaces": "PowerupIcon kind=swap", "size": [40, 40], "gen": "1024x1024",
+      "prompt": "A game power-up icon: a round colour wheel made of six glossy segments (red, orange, yellow, green, blue, purple) with two curved white arrows circling it."
+    },
+    {
+      "id": "pu-rainbow", "replaces": "PowerupIcon kind=rainbow", "size": [40, 40], "gen": "1024x1024",
+      "prompt": "A game power-up icon: one glossy round bubble swirled with all rainbow colours, bright highlight, tiny sparkles."
+    },
+    {
+      "id": "pu-fire", "replaces": "PowerupIcon kind=fire", "size": [40, 40], "gen": "1024x1024",
+      "prompt": "A game power-up icon: a chunky stylised flame, orange outside, yellow then white-hot core, soft glow."
+    },
+    {
+      "id": "pu-mega", "replaces": "PowerupIcon kind=mega", "size": [40, 40], "gen": "1024x1024",
+      "prompt": "A game power-up icon: a big glossy purple bubble with a gold star inside and a lit fuse on top like a cartoon bomb, sparks flying."
+    },
+    {
+      "id": "pu-plus10", "replaces": "PowerupIcon kind=plus10", "size": [40, 40], "gen": "1024x1024",
+      "prompt": "A game power-up icon: a small stack of three glossy bubbles (red, blue, yellow) with a bold green plus sign beside them. No numbers or letters."
+    },
+    {
+      "id": "sky", "replaces": "the .sky background of every screen", "size": [393, 852], "gen": "1024x1536", "opaque": true,
+      "prompt": "A vertical mobile game background, no characters: a deep purple night sky (#1a0f52 at the top to #0f0833 at the bottom) with a soft pink dawn glow (#ff8fd0) low on the horizon, soft fluffy clouds in violet tones, many tiny twinkling stars, a few distant floating islands as silhouettes. Calm, uncluttered in the middle where the game is played. Fully opaque, fills the whole frame."
+    }
+  ]
+}

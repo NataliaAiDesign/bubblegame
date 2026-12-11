@@ -1,0 +1,41 @@
+/* How the app opens on each frame of design-system/frames.json (?frame=<id>): sample progress (never written to the phone), the screen,
+   and the state of the level or the popup. A frame is a fixed picture of the app for Figma and the website, so it is always the same:
+   the levels are seeded, and the sample is set here. tools/build.py checks that every frame in frames.json has its line here. */
+import { save } from "./save.js";
+import { popups } from "./popups.js";
+import { game } from "../game/engine.js";
+
+const later = (f, ms = 120) => new Promise((r) => setTimeout(() => { f(); r(); }, ms));
+function play(nav, n) { game.start(n); game.prepared = n; nav.replace("/play/" + n); return later(() => {}); }
+const home = (nav, sample) => { save.sample(sample); nav.replace("/"); };
+
+export const SETUPS = {
+  "loading": () => { document.getElementById("app").classList.add("hold-splash"); },
+  "home-first": (nav) => home(nav, { level: 1, coins: 200, chestEggs: 0, fresh: true }),
+  "home": (nav) => home(nav, { level: 12, coins: 1240, chestEggs: 17 }),
+  "settings": (nav) => { home(nav, { level: 12, coins: 1240, chestEggs: 17 }); popups.open("settings"); },
+  "game-tutorial": async (nav) => { save.sample({ level: 1, coins: 200, chestEggs: 0, fresh: true }); await play(nav, 1); },
+  "game-start": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); },
+  "game-aim": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.aim(-0.62); },
+  "game-eggs": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0.74, 20); },
+  "game-low": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0.5, 4); },
+  "game-picker": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.arm("swap"); },
+  "game-fire": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.arm("fire"); game.aim(0.18); },
+  "game-obstacles": async (nav) => { save.sample({ level: 27, coins: 1240 }); await play(nav, 27); },
+  "game-hint": async (nav) => { save.sample({ level: 6, coins: 480, chestEggs: 4 }); await play(nav, 6); },
+  "complete": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0, 26); game.end("win"); await later(() => popups.open("complete"), 50); },
+  "continue": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0.6, 0); game.rescued = 1; game.end("lose"); await later(() => popups.open("continue"), 50); },
+  "failed": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0.4, 0); game.end("lose"); await later(() => popups.open("failed"), 50); },
+  "leave": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0.4, 22); popups.open("leave"); },
+  "buy": async (nav) => { save.sample({ level: 12, coins: 1240, owned: { mega: 0 } }); await play(nav, 12); popups.open("buy", { powerup: "mega" }); },
+  "chest-info": (nav) => { home(nav, { level: 12, coins: 1240, chestEggs: 17 }); popups.open("chest-info"); },
+  "chest-open": (nav) => { home(nav, { level: 12, coins: 1240, chestEggs: 17 }); save.setChest(25); popups.open("chest-open"); },
+  "rate": (nav) => { home(nav, { level: 9, coins: 860, chestEggs: 9 }); popups.open("rate", { level: 8 }); },
+  "debug": (nav) => { home(nav, { level: 12, coins: 1240, chestEggs: 17 }); popups.open("debug"); },
+};
+
+export async function showFrame(id, nav) {
+  const f = SETUPS[id];
+  if (!f) { console.warn("No frame " + id); return; }
+  await f(nav);
+}

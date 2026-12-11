@@ -1,0 +1,67 @@
+# Bubble Burst: Dragon Rescue
+
+A dragon-themed bubble shooter for phones, by Bluetile Games. This repository holds the playable web app, the website that
+presents it, and the design system both are built from, ready to be turned into Figma frames.
+
+- **The game** (`app/`): match 3 or more bubbles of a colour to pop them; bubbles left hanging drop. Win with shots to spare to
+  rescue up to 3 dragon eggs. A journey map of 30 levels over three islands, five powerups, chains and rocks, the Egg Chest,
+  coins, rewarded and interstitial ads (simulated), Settings and a debug panel. The rules come from the game design document
+  (draft v0.1).
+- **The website** (`website/index.html`): what the game is, a playable phone, every screen as it will be in Figma, and the palette
+  and type.
+- **The design system** (`design-system/`): `tokens.json` (colours, type, sizes, motion), `frames.json` (every Figma frame),
+  `components.md` (every Figma component), `art.json` (the painted artwork and its prompts).
+
+## Run it
+
+No build step and no packages: the app is ES modules with Preact and htm vendored in `app/vendor/`.
+
+```bash
+python3 tools/build.py --serve
+```
+
+Then open http://localhost:4177/ for the website and http://localhost:4177/app/ for the game. `tools/build.py` writes the
+generated files (`design-system/tokens.css`, `app/src/frames.js`, `app/src/art-made.js` and the website's palette, type and
+screens blocks) and, with `--site`, the deployable `dist/`. `--check` fails when a generated file is out of date, which is what
+CI runs.
+
+## Frames for Figma
+
+Every screen and state worth a Figma frame is in `design-system/frames.json`, and the app opens on any of them:
+`app/?frame=<id>` (for example `app/?frame=game-aim` or `app/?frame=complete`). A frame is always the same picture: the levels
+are seeded and the sample progress is set in `app/src/core/frames-run.js`, never saved to the phone. The stage is 393 points
+wide (iPhone 15/16) and scaled to the window, so 1 CSS pixel is 1 Figma point; a frame is 393 x 852.
+
+The website's Screens section shows them all. The debug panel lists them too (Settings, tap the version 5 times).
+
+## Artwork
+
+Until the painted art exists, the dragon, eggs, coin, chest, islands, nest and powerup icons are drawn as SVG in the palette's
+colours (`app/src/ui/art.js`), so every screen works. `design-system/art.json` lists each painted piece with its prompt and the
+size the app draws it at. To make them:
+
+- with an OpenAI API key: `python3 tools/art.py --missing` (see the top of `tools/art.py`; in a Claude Code cloud session,
+  add the key as a network secret for `api.openai.com` in the environment's settings), or
+- by hand: paste the style line and an asset's prompt into ChatGPT and save the picture as `app/art/<id>.png`.
+
+Then run `python3 tools/build.py`: the app uses each picture that exists and the SVG for the rest.
+
+## Layout
+
+```
+app/                 the game (index.html, styles: styles.css, ui.css, home.css, game.css, popups.css)
+  src/main.js        the stage, the routes (/ is the map, /play/<n> a level), the popups and the ad layer
+  src/core/          stage scaling, navigation, save, config (remote config defaults), analytics, ads, sound, frames
+  src/game/          levels.js (the 30 levels), board.js (the hex grid), engine.js (the game's state and rules)
+  src/screens/       home.js (the journey map), game.js (gameplay), popups.js (every popup, Settings and Debug)
+  src/ui/            kit.js (buttons, capsules, bubbles, toggles), art.js (the illustrations), popup.js, ad-layer.js
+design-system/       tokens.json, frames.json, components.md, art.json; tokens.css is generated
+website/index.html   the website
+tools/               build.py, art.py, make_icons.js (the app icons)
+.claude/             skills, agents and commands for Claude Code (copied from the BestPlay design system)
+```
+
+## Deploy
+
+`.github/workflows/pages.yml` checks the generated files, builds `dist/` and deploys it to GitHub Pages on a push to `main`
+(turn Pages on in the repository's settings, source: GitHub Actions).

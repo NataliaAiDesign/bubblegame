@@ -1,0 +1,57 @@
+/* Home: the journey map (screens/home.js) */
+.home { background: linear-gradient(180deg, var(--p-night-800), var(--p-night-950)); }
+.topbar { position: absolute; z-index: 5; top: calc(var(--safe-t) + 10px); left: 16px; right: 12px; display: flex; align-items: center; gap: 10px; }
+.home .topbar .capsule { margin-left: 6px; }
+
+.map-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.map-scroll::-webkit-scrollbar { display: none; }
+.map { position: relative; width: 393px; margin-bottom: calc(196px + var(--safe-b)); }
+/* each island's stretch of sky has its own glow */
+.zone { position: absolute; left: 0; right: 0; pointer-events: none; }
+.zone.dawn { background: radial-gradient(80% 40% at 50% 70%, color-mix(in srgb, var(--p-dawn-400) 30%, transparent), transparent 70%); }
+.zone.ember { background: radial-gradient(80% 40% at 50% 60%, color-mix(in srgb, var(--p-orange-500) 28%, transparent), transparent 70%); }
+.zone.moon { background: radial-gradient(80% 40% at 50% 60%, color-mix(in srgb, var(--p-blue-300) 26%, transparent), transparent 70%); }
+.deco { position: absolute; opacity: .92; animation: float 6s ease-in-out infinite; pointer-events: none; }
+.deco.l { left: -22px; } .deco.r { right: -22px; animation-delay: -3s; }
+@keyframes float { 50% { transform: translateY(-10px); } }
+
+.map-path { position: absolute; inset: 0; pointer-events: none; }
+.map-path .trail { fill: none; stroke: var(--p-alpha-white-15); stroke-width: 14; stroke-linecap: round; }
+.map-path .trail.done { stroke: var(--p-yellow-300); stroke-width: 6; stroke-dasharray: 2 14; filter: drop-shadow(0 0 6px var(--p-yellow-500)); }
+.island-head { position: absolute; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; }
+.island-head span { padding: 6px 18px; border-radius: 999px; background: var(--p-alpha-night-950-60); border: 2px solid var(--p-alpha-white-30); }
+
+/* Map/Node: State=Done | Current | Locked */
+.node { position: absolute; width: 68px; height: 68px; padding: 0; border: 0; background: none; transform: translate(-50%, -50%); }
+.node-face { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--p-white);
+  background: radial-gradient(circle at 35% 28%, var(--p-yellow-300) 0 10%, var(--p-yellow-500) 50%, var(--p-orange-500)); box-shadow: 0 5px 0 var(--p-orange-700), 0 10px 16px var(--p-alpha-black-25); }
+.node.done .node-face b { color: var(--p-white); text-shadow: 0 2px 0 var(--p-orange-700); }
+.node.current { width: 84px; height: 84px; z-index: 2; }
+.node.current .node-face { background: radial-gradient(circle at 35% 28%, var(--p-green-300) 0 10%, var(--p-green-500) 50%, var(--p-green-700)); box-shadow: 0 6px 0 var(--p-green-700), 0 0 0 6px var(--p-alpha-white-30), 0 12px 24px var(--p-alpha-black-25); }
+.node.current .node-face b { font-size: 32px; line-height: 36px; text-shadow: 0 2px 0 var(--p-green-700); }
+.node-glow { position: absolute; inset: -16px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--p-yellow-300) 60%, transparent), transparent 70%); animation: pulse 1.6s ease-in-out infinite; }
+.node-dragon { position: absolute; width: 88px; height: 88px; top: -30px; animation: bob 2s ease-in-out infinite; filter: drop-shadow(0 6px 6px var(--p-alpha-black-25)); }
+.node.locked .node-face { border-color: var(--p-stone-300); background: radial-gradient(circle at 35% 28%, var(--p-stone-300) 0 8%, var(--p-stone-500) 60%, var(--p-stone-700)); box-shadow: 0 5px 0 var(--p-stone-700), 0 8px 12px var(--p-alpha-black-25); color: var(--p-stone-300); }
+.node.locked { cursor: default; }
+.node .hard { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); padding: 1px 6px; border-radius: 6px; background: var(--p-red-500); color: var(--p-white); border: 2px solid var(--p-white); }
+.node:not(.locked):active .node-face { transform: translateY(3px); }
+@keyframes pulse { 50% { transform: scale(1.15); opacity: .6; } }
+@keyframes bob { 50% { transform: translateY(-6px); } }
+.node-dragon.left { right: calc(100% - 4px); } .node-dragon.right { left: calc(100% - 4px); transform: scaleX(-1); animation-name: bob-flip; }
+@keyframes bob-flip { 50% { transform: scaleX(-1) translateY(-6px); } }
+
+/* the bottom: Egg Chest bar, Play, the banner */
+.home-foot { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 14px; padding: 36px 16px 0;
+  background: linear-gradient(180deg, transparent, var(--p-night-950) 42%); }
+.home-foot .banner-ad { margin: 0 -16px; }
+.chest-bar { position: relative; display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 16px 0 76px; border: 2px solid var(--p-alpha-white-30); border-radius: 20px; text-align: left;
+  background: linear-gradient(180deg, var(--p-night-800), var(--p-night-900)); box-shadow: 0 6px 16px var(--p-alpha-black-25), inset 0 2px 0 var(--p-alpha-white-15); color: var(--p-white); }
+.chest-bar .chest { position: absolute; left: 6px; bottom: 8px; width: 66px; height: 58px; filter: drop-shadow(0 4px 4px var(--p-alpha-black-25)); }
+.chest-bar .chest.bounce { animation: hop 1s ease-in-out infinite; }
+.cb-body { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.cb-top { display: flex; align-items: center; justify-content: space-between; }
+.cb-time { display: inline-flex; align-items: center; gap: 4px; color: var(--p-alpha-white-70); } .cb-time .icon { width: 16px; height: 16px; stroke-width: 2.4; }
+.cb-lock { color: var(--p-alpha-white-70); }
+.bar { position: relative; display: block; height: 20px; border-radius: 999px; background: var(--p-alpha-black-25); box-shadow: inset 0 2px 3px var(--p-alpha-black-25); overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(180deg, var(--p-yellow-300), var(--p-orange-500)); box-shadow: inset 0 2px 0 var(--p-alpha-white-30); transition: width var(--dur-slow) var(--ease-out); }
+.bar > b { position: absolute; inset: 0; display: grid; place-items: center; color: var(--p-white); }

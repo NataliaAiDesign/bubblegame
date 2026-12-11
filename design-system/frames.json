@@ -1,0 +1,27 @@
+{
+  "note": "Every screen and state the app can show, one entry per future Figma frame (393 x 852). The name is the Figma frame's name. The app opens on any of them with ?frame=<id> (app/src/core/frames-run.js), the debug panel lists them, and the website's Screens section shows them in the phone. tools/build.py writes app/src/frames.js and the website's list from this file.",
+  "frames": [
+    { "id": "loading", "name": "Loading", "group": "Main screens", "about": "The launch: the logo, the baby dragon and the loading bar." },
+    { "id": "home-first", "name": "Home - First time", "group": "Main screens", "about": "The journey map on a first launch: level 1, 200 coins, the Egg Chest still locked." },
+    { "id": "home", "name": "Home", "group": "Main screens", "about": "The journey map on level 12: done levels coloured, the dragon on the current one, the Egg Chest filling." },
+    { "id": "settings", "name": "Popup - Settings", "group": "Main screens", "about": "Sound, music, vibration, shapes on bubbles, privacy and terms, the version (tap it for the debug panel)." },
+    { "id": "game-tutorial", "name": "Gameplay - Level 1 tutorial", "group": "Gameplay", "about": "The first level: a hand drags the aim line, 'Drag to aim, let go to shoot!'." },
+    { "id": "game-start", "name": "Gameplay - Start", "group": "Gameplay", "about": "A level as it opens: the full board, every egg in reach, the powerup bar." },
+    { "id": "game-aim", "name": "Gameplay - Aiming", "group": "Gameplay", "about": "A finger on the screen: the dotted aim line bounces off the wall to where the bubble will land." },
+    { "id": "game-eggs", "name": "Gameplay - Eggs rescued", "group": "Gameplay", "about": "Most of the board cleared: two eggs in the eyrie, one greyed (too few shots left for it)." },
+    { "id": "game-low", "name": "Gameplay - Low bubbles", "group": "Gameplay", "about": "Four bubbles left: the counter turns red and +10 lights up." },
+    { "id": "game-picker", "name": "Gameplay - Swap colour", "group": "Gameplay", "about": "The Swap colour powerup: a picker of the colours still on the board, over the dragon." },
+    { "id": "game-fire", "name": "Gameplay - Fire breath", "group": "Gameplay", "about": "Fire breath armed: the aim line is a straight beam to the top." },
+    { "id": "game-obstacles", "name": "Gameplay - Chains and rocks", "group": "Gameplay", "about": "A later level with chained bubbles and rocks." },
+    { "id": "game-hint", "name": "Gameplay - New powerup", "group": "Gameplay", "about": "The level a powerup unlocks on: its hint and its 2 free uses." },
+    { "id": "complete", "name": "Popup - Level complete", "group": "Popups", "about": "The board is clear: the eggs won, the shots left, +20 coins, Double coins (ad) or Continue." },
+    { "id": "continue", "name": "Popup - Continue?", "group": "Popups", "about": "Out of bubbles: +5 by ad or for 100 coins; X gives up." },
+    { "id": "failed", "name": "Popup - Level failed", "group": "Popups", "about": "Given up: the eggs are lost; Try again (free) or Home." },
+    { "id": "leave", "name": "Popup - Leave level?", "group": "Popups", "about": "From Pause: Keep playing is the main button; leaving counts as failed." },
+    { "id": "buy", "name": "Popup - Buy powerup", "group": "Popups", "about": "A powerup with none left: buy one for coins, or one for an ad when short." },
+    { "id": "chest-info", "name": "Popup - Egg Chest", "group": "Popups", "about": "Tap the chest bar: the eggs so far, the timer, the rewards." },
+    { "id": "chest-open", "name": "Popup - Egg Chest open", "group": "Popups", "about": "25 eggs: the chest opens; Double all (ad) or Claim." },
+    { "id": "rate", "name": "Popup - Rate us", "group": "Popups", "about": "After a win at set levels: Rate us or No thanks." },
+    { "id": "debug", "name": "Debug panel", "group": "Popups", "about": "QA only: set level, win, lose, coins, powerups, eggs, the chest, config presets, the event log." }
+  ]
+}

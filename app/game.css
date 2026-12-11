@@ -1,0 +1,110 @@
+/* Gameplay (screens/game.js): top bar, egg bar, the board, the aim line, the dragon shooter, the eyrie, the powerup bar, the effects */
+.game { display: flex; flex-direction: column; }
+.game > * { position: relative; }
+.game > .sky { position: absolute; }
+.game-top { position: relative; top: auto; left: auto; right: auto; flex: none; padding: calc(var(--safe-t) + 10px) 12px 0 12px; justify-content: space-between; }
+.game-top .lvl { padding: 0 16px; gap: 8px; }
+.hard { padding: 1px 6px; border-radius: 6px; background: var(--p-red-500); color: var(--p-white); }
+
+/* Game/Egg bar */
+.egg-bar { flex: none; position: relative; height: 40px; margin: 12px 34px 4px 26px; }
+.egg-bar .bar { position: absolute; left: 0; right: 0; top: 14px; height: 14px; }
+.egg-bar .bar > i { background: linear-gradient(180deg, var(--p-blue-300), var(--p-blue-500)); }
+.bar-egg { position: absolute; top: -2px; transform: translateX(-50%); transition: transform var(--dur-base) var(--ease-spring); }
+.bar-egg .egg { width: 30px; height: 35px; }
+.bar-egg.got .egg { animation: egg-pop .5s var(--ease-spring); }
+
+/* the playfield: the board at the top, the dragon at the bottom */
+.playfield { flex: 1; width: 360px; margin: 4px auto 0; touch-action: none; cursor: crosshair; }
+.board { position: absolute; inset: 0; pointer-events: none; }
+.board.shake-1 { animation: shake .32s ease; } .board.shake-0 { animation: shake2 .32s ease; }
+@keyframes shake { 25% { transform: translate(-4px, 2px); } 50% { transform: translate(4px, -2px); } 75% { transform: translate(-2px, 1px); } }
+@keyframes shake2 { 25% { transform: translate(4px, 2px); } 50% { transform: translate(-4px, -2px); } 75% { transform: translate(2px, 1px); } }
+.board-edge { position: absolute; left: -6px; right: -6px; height: 0; border-top: 2px dashed var(--p-alpha-white-15); pointer-events: none; }
+
+/* the aim line: dots that run along it, and the ghost of where the bubble lands */
+.guide { position: absolute; left: 0; top: 0; height: 100%; pointer-events: none; overflow: visible; }
+.guide polyline { fill: none; stroke: var(--p-teal-400); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0 14; animation: march .5s linear infinite; filter: drop-shadow(0 0 4px var(--p-teal-400)); }
+.guide .ghost { fill: var(--p-alpha-white-15); stroke: var(--p-white); stroke-width: 2; stroke-dasharray: 5 5; }
+.guide.fire polyline { stroke: var(--p-orange-500); stroke-width: 16; stroke-dasharray: none; opacity: .55; animation: none; filter: drop-shadow(0 0 10px var(--p-yellow-500)); }
+@keyframes march { to { stroke-dashoffset: -14; } }
+
+.shot { z-index: 3; filter: drop-shadow(0 0 8px var(--p-alpha-white-70)); }
+
+/* Game/Shooter: the dragon holds the loaded bubble; the next one and the counter beside it */
+.shooter { position: absolute; z-index: 2; width: 0; height: 0; }
+.dragon-btn { position: absolute; left: -58px; top: -66px; width: 116px; height: 116px; padding: 0; border: 0; background: none; touch-action: manipulation; }
+.dragon-btn .dragon { width: 116px; height: 116px; filter: drop-shadow(0 8px 8px var(--p-alpha-black-25)); }
+.dragon-btn:active .dragon { transform: scale(.95); }
+.dragon.breathing { animation: breathe .6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: translateY(-3px) scale(1.03); } }
+.shooter .loaded { z-index: 2; filter: drop-shadow(0 0 10px var(--p-alpha-white-30)); animation: settle .3s var(--ease-spring); pointer-events: none; }
+@keyframes settle { from { transform: translate(-20px, 10px) scale(.4); } }
+.flame-ball { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 50% 60%, var(--p-yellow-300) 0 20%, var(--p-orange-500) 50%, transparent 72%); animation: throb2 .4s ease-in-out infinite alternate; }
+@keyframes throb2 { to { transform: scale(1.18); } }
+.next { position: absolute; left: 62px; top: 4px; width: 40px; height: 40px; border-radius: 50%; background: var(--p-alpha-night-950-60); border: 2px solid var(--p-alpha-white-30); pointer-events: none; }
+.next .bubble.mini { left: 18px; top: 18px; transform: translate(-20px, -20px) scale(.72) !important; }
+.counter { position: absolute; left: 112px; top: 2px; display: grid; place-items: center; min-width: 52px; height: 44px; padding: 0 10px; border-radius: 16px; pointer-events: none;
+  background: linear-gradient(180deg, var(--p-blue-500), var(--p-blue-700)); border: 3px solid var(--p-white); box-shadow: 0 4px 0 var(--p-blue-700), 0 8px 12px var(--p-alpha-black-25); }
+.counter.low { background: linear-gradient(180deg, var(--p-red-500), var(--p-red-700)); box-shadow: 0 4px 0 var(--p-red-700); animation: throb2 .5s ease-in-out infinite alternate; }
+
+/* Swap colour's picker */
+.picker { position: absolute; z-index: 6; display: flex; gap: 8px; padding: 10px 12px; transform: translateX(-50%); border-radius: 999px; background: var(--p-alpha-night-950-60); border: 2px solid var(--p-alpha-white-30); backdrop-filter: blur(6px); animation: logo-in .3s var(--ease-spring); }
+.pick { position: relative; width: 44px; height: 44px; padding: 0; border: 0; background: none; }
+.pick .bubble { left: 22px; top: 22px; } .pick:active { transform: scale(.9); }
+
+/* Game/Eyrie: the nest at the bottom left, the rescued eggs in it */
+.eyrie { position: absolute; left: -4px; bottom: 6px; width: 112px; pointer-events: none; }
+.eyrie .nest { width: 112px; height: 47px; }
+.eyrie-eggs { position: absolute; left: 14px; right: 14px; bottom: 22px; display: flex; justify-content: center; gap: 0; }
+.eyrie-eggs .egg { width: 30px; height: 35px; margin: 0 -1px; }
+.eyrie-eggs .egg.landed { animation: fly-in .8s var(--ease-out) both; }
+@keyframes fly-in { from { transform: translate(120px, -320px) scale(.6) rotate(30deg); opacity: 0; } 70% { transform: translate(0, -12px) scale(1.1); opacity: 1; } }
+
+/* Game/Powerup bar: Slot State=Owned (a badge) | Buy (+) | Locked | Armed | Glow (+10 at low bubbles) | Dim */
+.pu-bar { flex: none; display: flex; justify-content: space-evenly; align-items: center; height: 80px; padding: 0 10px;
+  background: linear-gradient(180deg, var(--p-night-800), var(--p-night-900)); border-top: 2px solid var(--p-alpha-white-15); box-shadow: 0 -8px 20px var(--p-alpha-black-25); }
+.pu { position: relative; display: grid; place-items: center; width: 60px; height: 60px; padding: 0; border-radius: 18px; border: 2px solid var(--p-alpha-white-30);
+  background: radial-gradient(circle at 40% 25%, var(--p-night-600), var(--p-night-900)); box-shadow: 0 4px 0 var(--p-night-950), inset 0 2px 0 var(--p-alpha-white-15); transition: transform var(--dur-fast) var(--ease-spring); }
+.pu .pu-icon { width: 42px; height: 42px; }
+.pu:active { transform: translateY(3px); }
+.pu-badge { position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 999px;
+  background: var(--p-red-500); border: 2px solid var(--p-white); color: var(--p-white); }
+.pu-badge.plus { background: var(--p-green-500); } .pu-badge .icon { width: 14px; height: 14px; stroke-width: 3.4; }
+.pu-badge.lock { background: var(--p-stone-700); }
+.pu.locked { cursor: default; } .pu.locked .pu-icon { filter: grayscale(1) brightness(.6); opacity: .6; }
+.pu.dim .pu-icon { filter: grayscale(.9); opacity: .45; }
+.pu.armed { border-color: var(--p-yellow-300); transform: translateY(-6px) scale(1.06); box-shadow: 0 0 0 4px color-mix(in srgb, var(--p-yellow-300) 45%, transparent), 0 0 22px var(--p-yellow-500); }
+.pu.glow { animation: glow 1s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--p-green-300) 60%, transparent), 0 0 20px var(--p-green-500); } }
+
+/* the tutorial hand, and a hint card */
+.tutorial { position: absolute; inset: 0; pointer-events: none; }
+.tutorial .hand { position: absolute; left: 180px; bottom: 120px; width: 56px; height: 56px; animation: drag 2.4s ease-in-out infinite; }
+.tutorial .hand svg { width: 56px; height: 56px; fill: var(--p-white); stroke: var(--p-ink-900); stroke-width: 2; filter: drop-shadow(0 4px 4px var(--p-alpha-black-25)); }
+.tutorial .tip { position: absolute; left: 0; right: 0; bottom: 196px; text-align: center; animation: hop 1.6s ease-in-out infinite; }
+@keyframes drag { 0%, 15% { transform: translate(0, 0); } 50% { transform: translate(-90px, -40px); } 85%, 100% { transform: translate(60px, -60px); opacity: .2; } }
+.hint { position: absolute; left: 0; right: 0; top: 34%; display: flex; justify-content: center; z-index: 7; animation: logo-in .4s var(--ease-spring); }
+.hint-card { display: flex; align-items: center; gap: 12px; max-width: 320px; padding: 14px 18px; border-radius: 22px; border: 3px solid var(--p-white); text-align: left; color: var(--p-ink-900);
+  background: linear-gradient(180deg, var(--p-cream-50), var(--p-cream-200)); box-shadow: 0 8px 0 var(--p-alpha-black-25), 0 16px 30px var(--p-alpha-black-25); }
+.hint-card > span { display: flex; flex-direction: column; gap: 2px; } .hint-card .t-bold-14 { color: var(--p-ink-600); }
+.hint-icon .pu-icon { width: 52px; height: 52px; }
+
+/* effects: pop, drop, burn, the blast, the beam, chains cracking */
+.fx-pop, .fx-burn, .fx-drop { z-index: 4; pointer-events: none; }
+.fx-pop { animation: fx-pop .34s var(--ease-out) both; }
+.fx-burn { animation: fx-burn .4s ease-out both; }
+.fx-drop { animation: fx-drop .95s cubic-bezier(.45, 0, .85, .55) both; }
+@keyframes fx-pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes fx-burn { 0% { filter: brightness(1); } 50% { filter: brightness(2) sepia(1) hue-rotate(-20deg); transform: scale(1.1); } 100% { transform: scale(.4); opacity: 0; filter: brightness(2.5) sepia(1); } }
+@keyframes fx-drop { 0% { transform: none; } 100% { transform: translate(var(--dx), 560px) rotate(40deg); opacity: 0; } }
+.fx-blast { position: absolute; z-index: 5; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, var(--p-yellow-300) 0 30%, color-mix(in srgb, var(--p-orange-500) 60%, transparent) 55%, transparent 70%); animation: blast .55s var(--ease-out) both; }
+@keyframes blast { to { transform: scale(26); opacity: 0; } }
+.fx-beam { position: absolute; z-index: 5; left: 0; top: 0; height: 100%; overflow: visible; pointer-events: none; animation: fade .6s ease-out both; }
+.fx-beam polyline { fill: none; stroke: var(--p-yellow-300); stroke-width: 26; stroke-linecap: round; filter: drop-shadow(0 0 14px var(--p-orange-500)); }
+@keyframes fade { to { opacity: 0; } }
+.fx-crack, .fx-unchain { position: absolute; z-index: 5; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 4px dashed var(--p-stone-300); pointer-events: none; animation: ring .45s ease-out both; }
+.fx-unchain { border-color: var(--p-yellow-300); }
+@keyframes ring { to { transform: scale(1.8) rotate(30deg); opacity: 0; } }

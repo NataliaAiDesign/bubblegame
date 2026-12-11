@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bubble Burst: Dragon Rescue</title>
+<meta name="description" content="Bubble Burst: Dragon Rescue, a dragon-themed bubble shooter. Play it in the browser, see every screen, and the design system behind it.">
+<meta name="theme-color" content="#1a0f52">
+<link rel="icon" href="app/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="app/tokens.css">
+<style>
+/* The website: one page on the night sky. Its colours and type are the game's (app/tokens.css); its own layout is here. */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; } }
+body { margin: 0; color: var(--p-white); font-family: var(--font-display); font-weight: 700; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(70% 50% at 80% 0%, color-mix(in srgb, var(--p-dawn-400) 22%, transparent), transparent 70%), radial-gradient(60% 40% at 0% 30%, color-mix(in srgb, var(--p-night-600) 60%, transparent), transparent 70%), linear-gradient(180deg, var(--p-night-800), var(--p-night-950) 70%) fixed; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; } ul, ol { list-style: none; }
+a { color: var(--p-yellow-300); }
+:focus-visible { outline: 3px solid var(--p-yellow-300); outline-offset: 3px; }
+.wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+.outlined { color: var(--p-white); -webkit-text-stroke: 6px var(--p-ink-900); paint-order: stroke fill; text-shadow: 0 4px 0 var(--p-ink-900); }
+.muted { color: var(--p-alpha-white-70); }
+
+/* the bar */
+.bar { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(10px); background: color-mix(in srgb, var(--p-night-950) 70%, transparent); border-bottom: 1px solid var(--p-alpha-white-15); }
+.bar .wrap { display: flex; align-items: center; gap: 24px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--p-white); text-decoration: none; }
+.brand img { width: 36px; height: 36px; border-radius: 10px; }
+.bar nav { display: flex; gap: 4px; margin-left: auto; }
+.bar nav a { padding: 10px 14px; border-radius: 999px; color: var(--p-alpha-white-70); text-decoration: none; }
+.bar nav a:hover { color: var(--p-white); background: var(--p-alpha-white-15); }
+
+/* the hero: the pitch on the left, the game in a phone on the right */
+.hero .wrap { display: grid; grid-template-columns: 1fr 380px; gap: 56px; align-items: center; padding: 64px 0 40px; }
+.kicker { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--p-alpha-white-15); border: 1px solid var(--p-alpha-white-30); color: var(--p-yellow-300); }
+.hero h1 { margin: 18px 0 6px; display: flex; flex-direction: column; transform: rotate(-2deg); transform-origin: left; }
+.hero h1 .l1 { font-size: 76px; line-height: 80px; font-weight: 900; background: linear-gradient(180deg, var(--p-yellow-300), var(--p-orange-500)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 5px 0 var(--p-ink-900)); }
+.hero h1 .l2 { font-size: 44px; line-height: 50px; font-weight: 900; }
+.hero .pitch { max-width: 520px; margin: 20px 0 28px; font-size: 20px; line-height: 30px; }
+.ctas { display: flex; flex-wrap: wrap; gap: 14px; }
+.cta { display: inline-flex; align-items: center; gap: 10px; height: 60px; padding: 0 30px; border-radius: 999px; color: var(--p-white); font-size: 22px; font-weight: 900; text-decoration: none;
+  background: linear-gradient(180deg, var(--p-green-500), var(--p-green-700)); box-shadow: 0 6px 0 var(--p-alpha-black-25), 0 6px 0 var(--p-green-700), 0 12px 20px var(--p-alpha-black-25), inset 0 3px 0 var(--p-alpha-white-30); text-shadow: 0 2px 0 var(--p-green-700); }
+.cta.alt { background: linear-gradient(180deg, var(--p-blue-500), var(--p-blue-700)); box-shadow: 0 6px 0 var(--p-alpha-black-25), 0 6px 0 var(--p-blue-700), inset 0 3px 0 var(--p-alpha-white-30); text-shadow: 0 2px 0 var(--p-blue-700); }
+.cta:active { transform: translateY(4px); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 30px; }
+.facts li { display: flex; align-items: center; gap: 8px; color: var(--p-alpha-white-70); }
+.facts b { color: var(--p-white); font-size: 22px; font-weight: 900; }
+
+.phone { position: relative; width: 380px; height: 806px; padding: 14px; border-radius: 56px; background: linear-gradient(160deg, var(--p-night-600), var(--p-night-950)); box-shadow: 0 0 0 2px var(--p-alpha-white-30), 0 40px 80px var(--p-alpha-black-25), 0 0 120px color-mix(in srgb, var(--p-night-600) 70%, transparent); }
+.phone iframe { display: block; width: 352px; height: 778px; border: 0; border-radius: 44px; background: var(--p-night-900); }
+.phone .caption { position: absolute; left: 0; right: 0; bottom: -36px; text-align: center; font-size: 14px; }
+
+section.block { padding: 80px 0; }
+.block h2 { font-size: 44px; line-height: 50px; font-weight: 900; margin-bottom: 10px; }
+.block .lede { max-width: 640px; font-size: 18px; line-height: 28px; margin-bottom: 36px; }
+
+/* how it plays */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.steps li { padding: 24px 22px; border-radius: 28px; background: linear-gradient(180deg, var(--p-night-800), var(--p-night-900)); border: 2px solid var(--p-alpha-white-15); }
+.steps b { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 16px; border-radius: 50%; font-size: 22px; font-weight: 900; background: linear-gradient(180deg, var(--p-yellow-500), var(--p-orange-500)); box-shadow: 0 4px 0 var(--p-orange-700); }
+.steps h3 { font-size: 20px; font-weight: 900; margin-bottom: 8px; }
+.steps p { color: var(--p-alpha-white-70); font-size: 16px; line-height: 24px; }
+
+/* screens: the frames on the left, the phone on the right */
+.screens { display: grid; grid-template-columns: 1fr 380px; gap: 48px; align-items: start; }
+.frames-list h3 { margin: 22px 0 10px; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--p-yellow-300); }
+.frames-list h3:first-child { margin-top: 0; }
+.frames { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.frames button { display: flex; flex-direction: column; gap: 4px; width: 100%; min-height: 76px; padding: 12px 16px; border: 2px solid var(--p-alpha-white-15); border-radius: 18px; text-align: left; color: var(--p-white); background: var(--p-alpha-night-950-60); font: inherit; cursor: pointer; }
+.frames button:hover { border-color: var(--p-alpha-white-30); }
+.frames button[aria-pressed="true"] { border-color: var(--p-yellow-300); background: var(--p-night-800); }
+.frames button b { font-size: 16px; font-weight: 800; }
+.frames button span { font-size: 13px; line-height: 18px; color: var(--p-alpha-white-70); }
+.sticky { position: sticky; top: 90px; }
+
+/* design system */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.sw { display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto auto; column-gap: 12px; padding: 12px; border-radius: 18px; background: var(--p-alpha-night-950-60); border: 1px solid var(--p-alpha-white-15); }
+.sw i { grid-row: 1 / 4; width: 44px; height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--p-alpha-white-30); background-image: none; }
+.sw b { font-size: 15px; } .sw code { font-size: 12px; color: var(--p-yellow-300); } .sw span { grid-column: 1 / 3; margin-top: 8px; font-size: 12px; line-height: 17px; color: var(--p-alpha-white-70); font-weight: 700; }
+.typestyles { display: flex; flex-direction: column; gap: 8px; margin-top: 40px; }
+.ts { display: grid; grid-template-columns: 1fr 220px; gap: 4px 24px; align-items: center; padding: 16px 20px; border-radius: 18px; background: var(--p-alpha-night-950-60); border: 1px solid var(--p-alpha-white-15); }
+.ts > span { grid-row: 1 / 4; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ts code { color: var(--p-yellow-300); font-size: 12px; } .ts small { color: var(--p-alpha-white-70); font-size: 12px; }
+h3.sub { font-size: 22px; font-weight: 900; margin: 40px 0 14px; }
+
+footer { padding: 40px 0 60px; border-top: 1px solid var(--p-alpha-white-15); color: var(--p-alpha-white-70); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; }
+
+@media (max-width: 960px) {
+  .hero .wrap, .screens { grid-template-columns: 1fr; }
+  .hero .phone, .screens .phone-col { display: none; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .frames button { cursor: default; }
+}
+@media (max-width: 560px) {
+  .bar nav { display: none; }
+  .hero h1 .l1 { font-size: 54px; line-height: 58px; } .hero h1 .l2 { font-size: 32px; line-height: 38px; }
+  .steps, .frames { grid-template-columns: 1fr; }
+  .ts { grid-template-columns: 1fr; } .ts > span { grid-row: auto; }
+  .block h2 { font-size: 34px; line-height: 40px; }
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="#top"><img src="app/icons/icon-192.png" alt=""><span class="t-extrabold-20">Bubble Burst</span></a>
+  <nav aria-label="Sections"><a href="#play">How it plays</a><a href="#screens">Screens</a><a href="#design">Design system</a></nav>
+</div></header>
+
+<main id="top">
+  <section class="hero"><div class="wrap">
+    <div>
+      <span class="kicker t-bold-14">A bubble shooter for iOS and Android</span>
+      <h1><span class="l1">Bubble Burst</span><span class="l2 outlined">Dragon Rescue</span></h1>
+      <p class="pitch muted">Aim, shoot, match three. Clear the board to rescue the dragon eggs: the fewer shots it takes, the more eggs fly home to the eyrie.</p>
+      <div class="ctas">
+        <a class="cta" href="app/">▶ Play now</a>
+        <a class="cta alt" href="#screens">See every screen</a>
+      </div>
+      <ul class="facts">
+        <li><b>30</b> levels</li><li><b>5</b> powerups</li><li><b>2</b> obstacles</li><li><b>0</b> lives to wait for</li>
+      </ul>
+    </div>
+    <div class="phone"><iframe src="app/" title="Bubble Burst, playable" loading="lazy"></iframe><p class="caption muted">Playable: drag to aim, let go to shoot.</p></div>
+  </div></section>
+
+  <section class="block" id="play"><div class="wrap">
+    <h2>How it plays</h2>
+    <p class="lede muted">One tap on Play starts the next level: no lives, no pre-level screen. The baby dragon holds the loaded bubble and the next one.</p>
+    <ol class="steps">
+      <li><b>1</b><h3>Aim and shoot</h3><p>Drag to aim: the dotted line bounces off the walls. Let go to shoot. Tap the dragon to swap the two bubbles.</p></li>
+      <li><b>2</b><h3>Match three</h3><p>Three or more of a colour touching pop. Bubbles left hanging fall and count as cleared.</p></li>
+      <li><b>3</b><h3>Rescue the eggs</h3><p>As the board clears, eggs fly to the eyrie. Win with shots to spare for all three; they fill the Egg Chest on Home.</p></li>
+      <li><b>4</b><h3>Powerups</h3><p>Swap colour, Rainbow bubble, Fire breath, Mega bubble and +10 bubbles unlock as you go. Chains and rocks come later.</p></li>
+    </ol>
+  </div></section>
+
+  <section class="block" id="screens"><div class="wrap">
+    <h2>Every screen</h2>
+    <p class="lede muted">Each one is a future Figma frame, named as it will be there. Pick one to open the game on it, in the phone.</p>
+    <div class="screens">
+      <div class="frames-list">
+<!-- @frames -->
+<h3>Main screens</h3>
+<ul class="frames">
+<li><button type="button" data-frame="loading"><b>Loading</b><span>The launch: the logo, the baby dragon and the loading bar.</span></button></li>
+<li><button type="button" data-frame="home-first"><b>Home - First time</b><span>The journey map on a first launch: level 1, 200 coins, the Egg Chest still locked.</span></button></li>
+<li><button type="button" data-frame="home"><b>Home</b><span>The journey map on level 12: done levels coloured, the dragon on the current one, the Egg Chest filling.</span></button></li>
+<li><button type="button" data-frame="settings"><b>Popup - Settings</b><span>Sound, music, vibration, shapes on bubbles, privacy and terms, the version (tap it for the debug panel).</span></button></li>
+</ul>
+<h3>Gameplay</h3>
+<ul class="frames">
+<li><button type="button" data-frame="game-tutorial"><b>Gameplay - Level 1 tutorial</b><span>The first level: a hand drags the aim line, &#x27;Drag to aim, let go to shoot!&#x27;.</span></button></li>
+<li><button type="button" data-frame="game-start"><b>Gameplay - Start</b><span>A level as it opens: the full board, every egg in reach, the powerup bar.</span></button></li>
+<li><button type="button" data-frame="game-aim"><b>Gameplay - Aiming</b><span>A finger on the screen: the dotted aim line bounces off the wall to where the bubble will land.</span></button></li>
+<li><button type="button" data-frame="game-eggs"><b>Gameplay - Eggs rescued</b><span>Most of the board cleared: two eggs in the eyrie, one greyed (too few shots left for it).</span></button></li>
+<li><button type="button" data-frame="game-low"><b>Gameplay - Low bubbles</b><span>Four bubbles left: the counter turns red and +10 lights up.</span></button></li>
+<li><button type="button" data-frame="game-picker"><b>Gameplay - Swap colour</b><span>The Swap colour powerup: a picker of the colours still on the board, over the dragon.</span></button></li>
+<li><button type="button" data-frame="game-fire"><b>Gameplay - Fire breath</b><span>Fire breath armed: the aim line is a straight beam to the top.</span></button></li>
+<li><button type="button" data-frame="game-obstacles"><b>Gameplay - Chains and rocks</b><span>A later level with chained bubbles and rocks.</span></button></li>
+<li><button type="button" data-frame="game-hint"><b>Gameplay - New powerup</b><span>The level a powerup unlocks on: its hint and its 2 free uses.</span></button></li>
+</ul>
+<h3>Popups</h3>
+<ul class="frames">
+<li><button type="button" data-frame="complete"><b>Popup - Level complete</b><span>The board is clear: the eggs won, the shots left, +20 coins, Double coins (ad) or Continue.</span></button></li>
+<li><button type="button" data-frame="continue"><b>Popup - Continue?</b><span>Out of bubbles: +5 by ad or for 100 coins; X gives up.</span></button></li>
+<li><button type="button" data-frame="failed"><b>Popup - Level failed</b><span>Given up: the eggs are lost; Try again (free) or Home.</span></button></li>
+<li><button type="button" data-frame="leave"><b>Popup - Leave level?</b><span>From Pause: Keep playing is the main button; leaving counts as failed.</span></button></li>
+<li><button type="button" data-frame="buy"><b>Popup - Buy powerup</b><span>A powerup with none left: buy one for coins, or one for an ad when short.</span></button></li>
+<li><button type="button" data-frame="chest-info"><b>Popup - Egg Chest</b><span>Tap the chest bar: the eggs so far, the timer, the rewards.</span></button></li>
+<li><button type="button" data-frame="chest-open"><b>Popup - Egg Chest open</b><span>25 eggs: the chest opens; Double all (ad) or Claim.</span></button></li>
+<li><button type="button" data-frame="rate"><b>Popup - Rate us</b><span>After a win at set levels: Rate us or No thanks.</span></button></li>
+<li><button type="button" data-frame="debug"><b>Debug panel</b><span>QA only: set level, win, lose, coins, powerups, eggs, the chest, config presets, the event log.</span></button></li>
+</ul>
+<!-- @/frames -->
+      </div>
+      <div class="phone-col"><div class="phone sticky"><iframe id="framePhone" src="app/?frame=home" title="The game, on the chosen screen" loading="lazy"></iframe></div></div>
+    </div>
+  </div></section>
+
+  <section class="block" id="design"><div class="wrap">
+    <h2>Design system</h2>
+    <p class="lede muted">Every colour is a palette token and every text a type style, in the game, on this page and, next, in Figma. Generated from <code>design-system/tokens.json</code>.</p>
+    <h3 class="sub">Palette</h3>
+<!-- @palette -->
+<ul class="swatches">
+<li class="sw"><i style="background:var(--p-night-950)"></i><b>night/950</b><code>#0f0833</code><span>The deepest sky: the bottom of the backgrounds, the scrim&#x27;s colour.</span></li>
+<li class="sw"><i style="background:var(--p-night-900)"></i><b>night/900</b><code>#1a0f52</code><span>The sky behind the board and the map.</span></li>
+<li class="sw"><i style="background:var(--p-night-800)"></i><b>night/800</b><code>#2b1880</code><span>The top of the sky gradient, panels on the sky.</span></li>
+<li class="sw"><i style="background:var(--p-night-600)"></i><b>night/600</b><code>#4a32c4</code><span>Glows and the map&#x27;s path.</span></li>
+<li class="sw"><i style="background:var(--p-dawn-400)"></i><b>dawn/400</b><code>#ff8fd0</code><span>The pink glow on the horizon and the clouds&#x27; edges.</span></li>
+<li class="sw"><i style="background:var(--p-red-300)"></i><b>red/300</b><code>#ff9aa8</code><span>Light: the top of the gradient. Bubble: red. 500 also the Close button and warnings.</span></li>
+<li class="sw"><i style="background:var(--p-red-500)"></i><b>red/500</b><code>#ff3b57</code><span>Base. Bubble: red. 500 also the Close button and warnings.</span></li>
+<li class="sw"><i style="background:var(--p-red-700)"></i><b>red/700</b><code>#b80d2e</code><span>Dark: the rim, a button&#x27;s edge. Bubble: red. 500 also the Close button and warnings.</span></li>
+<li class="sw"><i style="background:var(--p-orange-300)"></i><b>orange/300</b><code>#ffd08a</code><span>Light: the top of the gradient. Bubble: orange. Also the dragon&#x27;s belly and fire.</span></li>
+<li class="sw"><i style="background:var(--p-orange-500)"></i><b>orange/500</b><code>#ff8a1f</code><span>Base. Bubble: orange. Also the dragon&#x27;s belly and fire.</span></li>
+<li class="sw"><i style="background:var(--p-orange-700)"></i><b>orange/700</b><code>#c2520a</code><span>Dark: the rim, a button&#x27;s edge. Bubble: orange. Also the dragon&#x27;s belly and fire.</span></li>
+<li class="sw"><i style="background:var(--p-yellow-300)"></i><b>yellow/300</b><code>#fff3a0</code><span>Light: the top of the gradient. Bubble: yellow. Also coins, the ribbons and the lit eggs&#x27; glow.</span></li>
+<li class="sw"><i style="background:var(--p-yellow-500)"></i><b>yellow/500</b><code>#ffd21f</code><span>Base. Bubble: yellow. Also coins, the ribbons and the lit eggs&#x27; glow.</span></li>
+<li class="sw"><i style="background:var(--p-yellow-700)"></i><b>yellow/700</b><code>#c79100</code><span>Dark: the rim, a button&#x27;s edge. Bubble: yellow. Also coins, the ribbons and the lit eggs&#x27; glow.</span></li>
+<li class="sw"><i style="background:var(--p-green-300)"></i><b>green/300</b><code>#b8ff8a</code><span>Light: the top of the gradient. Bubble: green. Also the primary button and the islands&#x27; grass.</span></li>
+<li class="sw"><i style="background:var(--p-green-500)"></i><b>green/500</b><code>#3fd94a</code><span>Base. Bubble: green. Also the primary button and the islands&#x27; grass.</span></li>
+<li class="sw"><i style="background:var(--p-green-700)"></i><b>green/700</b><code>#138a2a</code><span>Dark: the rim, a button&#x27;s edge. Bubble: green. Also the primary button and the islands&#x27; grass.</span></li>
+<li class="sw"><i style="background:var(--p-blue-300)"></i><b>blue/300</b><code>#a6dcff</code><span>Light: the top of the gradient. Bubble: blue. Also the secondary button and the progress fills.</span></li>
+<li class="sw"><i style="background:var(--p-blue-500)"></i><b>blue/500</b><code>#2e95ff</code><span>Base. Bubble: blue. Also the secondary button and the progress fills.</span></li>
+<li class="sw"><i style="background:var(--p-blue-700)"></i><b>blue/700</b><code>#0b4fc2</code><span>Dark: the rim, a button&#x27;s edge. Bubble: blue. Also the secondary button and the progress fills.</span></li>
+<li class="sw"><i style="background:var(--p-purple-300)"></i><b>purple/300</b><code>#e2b3ff</code><span>Light: the top of the gradient. Bubble: purple. Also the rewarded-ad button and the dragon.</span></li>
+<li class="sw"><i style="background:var(--p-purple-500)"></i><b>purple/500</b><code>#a04dff</code><span>Base. Bubble: purple. Also the rewarded-ad button and the dragon.</span></li>
+<li class="sw"><i style="background:var(--p-purple-700)"></i><b>purple/700</b><code>#5d18b8</code><span>Dark: the rim, a button&#x27;s edge. Bubble: purple. Also the rewarded-ad button and the dragon.</span></li>
+<li class="sw"><i style="background:var(--p-teal-400)"></i><b>teal/400</b><code>#3fe0d0</code><span>The dragon&#x27;s wings and spikes, the aim line.</span></li>
+<li class="sw"><i style="background:var(--p-stone-300)"></i><b>stone/300</b><code>#d3cde3</code><span>Rocks&#x27; light side, locked map nodes.</span></li>
+<li class="sw"><i style="background:var(--p-stone-500)"></i><b>stone/500</b><code>#8a83a0</code><span>Rocks, chains, empty egg slots.</span></li>
+<li class="sw"><i style="background:var(--p-stone-700)"></i><b>stone/700</b><code>#4e4766</code><span>Rocks&#x27; shadow, chains&#x27; links.</span></li>
+<li class="sw"><i style="background:var(--p-earth-500)"></i><b>earth/500</b><code>#b5734a</code><span>The islands&#x27; earth.</span></li>
+<li class="sw"><i style="background:var(--p-earth-700)"></i><b>earth/700</b><code>#6e3b22</code><span>The islands&#x27; undersides.</span></li>
+<li class="sw"><i style="background:var(--p-cream-50)"></i><b>cream/50</b><code>#fff8ec</code><span>The popups&#x27; card. Ink text on it is 14.9:1.</span></li>
+<li class="sw"><i style="background:var(--p-cream-200)"></i><b>cream/200</b><code>#ffe7c2</code><span>Rows and wells on a popup, the eggs&#x27; shell.</span></li>
+<li class="sw"><i style="background:var(--p-ink-900)"></i><b>ink/900</b><code>#2a1458</code><span>Text on light. 14.9:1 on cream/50.</span></li>
+<li class="sw"><i style="background:var(--p-ink-600)"></i><b>ink/600</b><code>#6b5a92</code><span>Secondary text on light. 5.7:1 on cream/50.</span></li>
+<li class="sw"><i style="background:var(--p-white)"></i><b>white</b><code>#ffffff</code><span>Text and icons on the sky and on the buttons.</span></li>
+<li class="sw"><i style="background:var(--p-alpha-white-15)"></i><b>alpha/white-15</b><code>#ffffff26</code><span>Hairlines and empty tracks on the sky.</span></li>
+<li class="sw"><i style="background:var(--p-alpha-white-30)"></i><b>alpha/white-30</b><code>#ffffff4d</code><span>Borders of capsules on the sky, the bubbles&#x27; rim light.</span></li>
+<li class="sw"><i style="background:var(--p-alpha-white-70)"></i><b>alpha/white-70</b><code>#ffffffb3</code><span>Secondary text on the sky, the bubbles&#x27; shine.</span></li>
+<li class="sw"><i style="background:var(--p-alpha-black-25)"></i><b>alpha/black-25</b><code>#00000040</code><span>Shadows under bubbles, buttons and cards.</span></li>
+<li class="sw"><i style="background:var(--p-alpha-night-950-60)"></i><b>alpha/night-950-60</b><code>#0f083399</code><span>The capsules on the sky: coins, level, counters.</span></li>
+<li class="sw"><i style="background:var(--p-alpha-night-950-80)"></i><b>alpha/night-950-80</b><code>#0f0833cc</code><span>The scrim behind a popup.</span></li>
+</ul>
+<!-- @/palette -->
+    <h3 class="sub">Type: Nunito</h3>
+<!-- @type -->
+<ul class="typestyles">
+<li class="ts"><span class="t-black-48">Rescue the eggs</span><b>Nunito/Black/48</b><code>.t-black-48</code><small>The logo, a popup&#x27;s big moment (Level complete).</small></li>
+<li class="ts"><span class="t-black-32">Rescue the eggs</span><b>Nunito/Black/32</b><code>.t-black-32</code><small>Popup ribbons&#x27; titles, the map&#x27;s level numbers.</small></li>
+<li class="ts"><span class="t-black-24">Rescue the eggs</span><b>Nunito/Black/24</b><code>.t-black-24</code><small>Buttons, the shot counter.</small></li>
+<li class="ts"><span class="t-extrabold-20">Rescue the eggs</span><b>Nunito/ExtraBold/20</b><code>.t-extrabold-20</code><small>Counters in the capsules (coins, level), a popup&#x27;s lead line.</small></li>
+<li class="ts"><span class="t-extrabold-16">Rescue the eggs</span><b>Nunito/ExtraBold/16</b><code>.t-extrabold-16</code><small>Labels and running text, small buttons.</small></li>
+<li class="ts"><span class="t-bold-14">Rescue the eggs</span><b>Nunito/Bold/14</b><code>.t-bold-14</code><small>Secondary text, badges&#x27; numbers, prices.</small></li>
+<li class="ts"><span class="t-bold-11">Rescue the eggs</span><b>Nunito/Bold/11</b><code>.t-bold-11</code><small>The smallest text: the AD tag, the banner&#x27;s label.</small></li>
+</ul>
+<!-- @/type -->
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Bubble Burst: Dragon Rescue · web build of the game design document draft v0.1</span>
+  <span>Built from <code>app/</code>, <code>design-system/</code> and <code>website/</code></span>
+</div></footer>
+
+<script>
+// Screens: a frame button opens the game in the phone on that frame (app/?frame=<id>); on a narrow screen, full screen instead
+(function () {
+  var phone = document.getElementById("framePhone");
+  var wide = matchMedia("(min-width: 961px)");
+  document.querySelectorAll("[data-frame]").forEach(function (b) {
+    b.setAttribute("aria-pressed", b.dataset.frame === "home" ? "true" : "false");
+    b.addEventListener("click", function () {
+      if (!wide.matches) { location.href = "app/?frame=" + b.dataset.frame; return; }
+      phone.src = "app/?frame=" + b.dataset.frame;
+      document.querySelectorAll("[data-frame]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    });
+  });
+})();
+</script>
+</body>
+</html>
