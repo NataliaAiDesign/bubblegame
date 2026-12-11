@@ -1,5 +1,13 @@
 /* Bubble Burst design system: generated from design-system/tokens.json by tools/build.py. Do not edit. */
 :root {
+  --p-glass-950: #111d37;
+  --p-glass-800: #21395d;
+  --p-glass-600: #416d96;
+  --p-ice-50: #f3f9ff;
+  --p-ice-200: #cbeaff;
+  --p-ice-400: #86d9eb;
+  --p-gold-100: #ffe9ae;
+  --p-gold-400: #f4bb57;
   --p-night-950: #0f0833;
   --p-night-900: #1a0f52;
   --p-night-800: #2b1880;

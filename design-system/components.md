@@ -10,7 +10,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 |---|---|---|
 | `Button` | Kind = Primary, Secondary, Ad, Gold; Size = Large, Small; Label (text); Icon (boolean + instance swap); Ad tag (boolean); Disabled (boolean) | `Button` |
 | `Icon button` | Icon (instance swap) | `IconButton` (pause, settings) |
-| `Close` | — | `Close` (the red round X on popups) |
+| `Close` | — | `Close` (the glass close control on popups) |
 | `Capsule` | Icon (instance swap); Value (text); Plus (boolean) | `Capsule`, `CoinCapsule` |
 | `Bubble` | Colour = Red, Orange, Yellow, Green, Blue, Purple, Rainbow, Mega, Rock; Chained (boolean); Cracked (boolean); Shape (boolean: the colour-blind shapes setting) | `Bubble` |
 | `Toggle` | On (boolean) | `Toggle` |
@@ -40,6 +40,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Map/Path` | — (a trail, and the done part over it) | `MapPath` |
 | `Map/Island header` | Name (text) | in `Home` |
 | `Home/Chest bar` | State = Locked, Filling; Eggs (text, "17/25"); Time (text) | `ChestBar` |
+| `Home/Hero` | Title and subtitle (text); Dragon (instance) | in `Home` |
 | `Home/Top bar` | Coins (text) | in `Home` |
 
 ## Gameplay (`app/src/screens/game.js`)
@@ -47,7 +48,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | Figma name | Properties | App |
 |---|---|---|
 | `Game/Top bar` | Level (text); Hard (boolean); Coins (text) | `TopBar` |
-| `Game/Egg bar` | Progress (the fill's width); Egg 1–3 = Lit, Grey | `EggBar` |
+| `Game/Egg bar` | Progress (percentage and fill width); Egg 1–3 = Lit, Grey | `EggBar` |
 | `Game/Shooter` | Loaded (Bubble instance); Next (Bubble instance); Bubbles left (text); Low (boolean) | `Shooter` |
 | `Game/Eyrie` | Eggs (0–3) | `Eyrie` |
 | `Game/Aim line` | Kind = Dots, Fire | `Guide` |
@@ -65,4 +66,4 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Popup/Coin amount` | Amount (text) | `CoinAmount` |
 
 Each popup frame (Level complete, Continue?, Level failed, Paused / Leave level?, Buy powerup, Egg Chest, Egg Chest open, Rate
-us, Settings, Debug) is a `Popup` instance with its content, over the screen it opens on dimmed by the scrim (`alpha/night-950-80`).
+us, Settings, Debug) is a `Popup` instance with its content, over the screen it opens on dimmed by the glass scrim.

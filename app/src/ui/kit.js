@@ -28,7 +28,7 @@ const PATHS = {
 /** Icon: Name */
 export const Icon = ({ name, fill }) => html`<svg class=${"icon" + (fill ? " fill" : "")} viewBox="0 0 24 24" aria-hidden="true"><path d=${PATHS[name]} /></svg>`;
 
-/** Button: Kind=Primary (green) | Secondary (blue) | Ad (purple, with the AD tag) | Gold; Size=Large | Small. A chunky button with a 6-point edge */
+/** Button: Kind=Primary | Secondary | Ad (with the AD tag) | Gold; Size=Large | Small */
 export const Button = ({ kind = "primary", size = "large", icon, onClick, children, label, wide, ad, disabled }) => html`
   <button class=${`btn btn-${kind} btn-${size}${wide ? " wide" : ""}`} onClick=${onClick} aria-label=${label} disabled=${disabled}>
     <span class=${"face " + (size === "small" ? "t-extrabold-16" : "t-black-24")}>
@@ -38,10 +38,10 @@ export const Button = ({ kind = "primary", size = "large", icon, onClick, childr
     </span>
   </button>`;
 
-/** IconButton: Icon. A 44-point round glossy button on the sky */
+/** IconButton: Icon. A glass button on the sky */
 export const IconButton = ({ icon, label, onClick, cls = "" }) => html`<button class=${"ibtn " + cls} aria-label=${label} onClick=${onClick}><${Icon} name=${icon} /></button>`;
 
-/** Close: the round red X a popup always has */
+/** Close: the popup close control */
 export const Close = ({ onClick, label = "Close" }) => html`<button class="close-x" aria-label=${label} onClick=${onClick}><${Icon} name="close" /></button>`;
 
 /** Capsule: an icon, a value, and an optional + (the coin balance) */
@@ -68,4 +68,4 @@ export const EggRow = ({ count, size = "l", flying }) => html`<div class=${"egg-
 </div>`;
 
 /** BannerAd: the bottom 320 x 50 banner's place (the ad SDK fills it) */
-export const BannerAd = () => html`<div class="banner-ad" role="complementary" aria-label="Advertisement"><span class="t-bold-11">AD · 320 × 50 banner</span></div>`;
+export const BannerAd = () => html`<div class="banner-ad" role="complementary" aria-label="Advertisement"><span class="t-bold-11">Advertisement</span></div>`;

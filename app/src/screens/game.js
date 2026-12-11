@@ -27,7 +27,7 @@ const TEACH = {
   rocks: { title: "Rocks!", text: "Nothing pops a rock. Pop what holds it up to drop it." },
 };
 
-function TopBar({ nav }) {
+function TopBar() {
   useStore(save);
   return html`<header class="topbar game-top">
     <${IconButton} icon="pause" label="Pause" onClick=${() => { sound.tap(); popups.open("leave"); }} />
@@ -39,9 +39,13 @@ function TopBar({ nav }) {
 /** Game/Egg bar: how much of the board is cleared, with the three eggs at their rescue points; an egg out of reach is grey */
 function EggBar() {
   const at = config.get().eggRescue;
-  return html`<div class="egg-bar" role="img" aria-label=${`${Math.round(game.cleared * 100)}% cleared, ${game.eggsInReach} eggs in reach`}>
-    <span class="bar"><i style=${`width:${game.cleared * 100}%`}></i></span>
-    ${at.map((x, i) => html`<span class=${"bar-egg" + (game.rescued > i ? " got" : "")} style=${`left:${x * 100}%`}><${Egg} state=${game.inReach(i) ? "lit" : "grey"} tint=${["r", "y", "b"][i]} /></span>`)}
+  const progress = Math.round(game.cleared * 100);
+  return html`<div class="egg-hud" role="img" aria-label=${`${progress}% cleared, ${game.eggsInReach} eggs in reach`}>
+    <div class="egg-hud-label t-bold-14"><span>Egg rescue</span><span>${progress}%</span></div>
+    <div class="egg-bar">
+      <span class="bar"><i style=${`width:${game.cleared * 100}%`}></i></span>
+      ${at.map((x, i) => html`<span class=${"bar-egg" + (game.rescued > i ? " got" : "")} style=${`left:${x * 100}%`}><${Egg} state=${game.inReach(i) ? "lit" : "grey"} tint=${["r", "y", "b"][i]} /></span>`)}
+    </div>
   </div>`;
 }
 
@@ -121,7 +125,7 @@ function PowerupBar() {
 function Tutorial() {
   return html`<div class="tutorial" aria-live="polite">
     <div class="hand" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M18 44c-4-4-9-10-10-14-1-3 2-5 5-3l4 4V10a3 3 0 0 1 6 0v12l1-4a3 3 0 0 1 6 1l1-1a3 3 0 0 1 5 2l1 1a3 3 0 0 1 5 2v9c0 6-3 10-6 12z" /></svg></div>
-    <p class="tip t-extrabold-20 outlined">Drag to aim, let go to shoot!</p>
+    <p class="tip t-extrabold-16">Drag to aim, let go to shoot!</p>
   </div>`;
 }
 
@@ -131,7 +135,7 @@ function Hint({ title, text, icon, onClose }) {
   </button></div>`;
 }
 
-export function Game({ params, nav }) {
+export function Game({ params }) {
   useStore(game);
   const n = +params.n;
   const field = useRef(null);
@@ -181,8 +185,8 @@ export function Game({ params, nav }) {
   // opened straight on /play/n (a link, a reload): the level starts in the effect above; until then, only the sky
   if (!game.board || !game.level || game.level.n !== n) return html`<div class="screen game"><div class="sky" aria-hidden="true"></div></div>`;
   return html`<div class="screen game">
-    <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i></div>
-    <${TopBar} nav=${nav} />
+    <div class="sky" aria-hidden="true"></div>
+    <${TopBar} />
     <${EggBar} />
     <div class="playfield" ref=${field} onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerLeave=${leave}
         onPointerCancel=${() => game.aim(null)}>

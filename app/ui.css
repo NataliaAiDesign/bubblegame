@@ -7,11 +7,22 @@
 .b-g { --l: var(--bubble-g-light); --m: var(--bubble-g-base); --d: var(--bubble-g-dark); }
 .b-b { --l: var(--bubble-b-light); --m: var(--bubble-b-base); --d: var(--bubble-b-dark); }
 .b-p { --l: var(--bubble-p-light); --m: var(--bubble-p-base); --d: var(--bubble-p-dark); }
-.bubble { position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, var(--l) 0 9%, var(--m) 52%, var(--d) 100%);
-  box-shadow: inset 0 -4px 6px var(--p-alpha-black-25), inset 0 2px 1px var(--p-alpha-white-30), 0 3px 4px var(--p-alpha-black-25); }
-.bubble::before { content: ""; position: absolute; left: 8px; top: 7px; width: 13px; height: 8px; border-radius: 50%; background: var(--p-alpha-white-70); transform: rotate(-35deg); }
-.bubble::after { content: ""; position: absolute; right: 8px; top: 9px; width: 6px; height: 6px; background: var(--p-white); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: .85; }
+.bubble {
+  position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 75% 86%, color-mix(in srgb, var(--l) 62%, transparent) 0%, transparent 40%),
+    radial-gradient(circle at 32% 24%, var(--l) 0 8%, var(--m) 52%, var(--d) 100%);
+  box-shadow: inset 0 0 0 1px var(--p-alpha-white-30), inset 0 -4px 6px var(--p-alpha-black-25), 0 3px 4px var(--p-alpha-black-25);
+}
+.bubble::before {
+  content: ""; position: absolute; left: 7px; top: 5px; width: 17px; height: 10px; border-radius: 50%;
+  background: linear-gradient(160deg, var(--p-alpha-white-70), var(--p-alpha-white-15));
+  transform: rotate(-32deg);
+}
+.bubble::after {
+  content: ""; position: absolute; right: 8px; top: 9px; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--p-alpha-white-70);
+}
 /* rainbow: every colour, turning */
 .bubble.b-w { background: conic-gradient(from 0deg, var(--p-red-500), var(--p-orange-500), var(--p-yellow-500), var(--p-green-500), var(--p-blue-500), var(--p-purple-500), var(--p-red-500)); animation: spin 2.4s linear infinite; }
 .bubble.b-w::before { animation: spin 2.4s linear infinite reverse; }
@@ -39,57 +50,68 @@
 .icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .icon.fill { fill: currentColor; stroke-width: 1.5; }
 
-/* ---------- Button: chunky, glossy, a 6-point edge under it that the press pushes into ---------- */
-.btn { --hi: var(--p-green-500); --lo: var(--p-green-700); --edge: var(--p-green-700);
-  position: relative; display: inline-flex; padding: 0 0 6px; border: 0; background: none; border-radius: 999px; min-height: 44px; }
-.btn .face { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 58px; padding: 0 28px; overflow: hidden;
-  border-radius: 999px; color: var(--p-white); background: linear-gradient(180deg, var(--hi) 0%, var(--lo) 100%);
-  box-shadow: 0 6px 0 var(--p-alpha-black-25), 0 6px 0 var(--edge), 0 12px 18px var(--p-alpha-black-25), inset 0 3px 0 var(--p-alpha-white-30), inset 0 -3px 0 var(--p-alpha-black-25);
-  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
-.btn .face::before { content: ""; position: absolute; left: 14px; right: 14px; top: 5px; height: 40%; border-radius: 999px; background: linear-gradient(180deg, var(--p-alpha-white-30), transparent); pointer-events: none; }
-.btn .label { position: relative; text-shadow: 0 2px 0 var(--edge); white-space: nowrap; }
-.btn .icon { position: relative; width: 26px; height: 26px; filter: drop-shadow(0 2px 0 var(--edge)); }
-.btn:active .face { transform: translateY(5px); box-shadow: 0 1px 0 var(--p-alpha-black-25), 0 1px 0 var(--edge), 0 4px 8px var(--p-alpha-black-25), inset 0 3px 0 var(--p-alpha-white-30), inset 0 -3px 0 var(--p-alpha-black-25); }
+/* ---------- Button ---------- */
+.btn {
+  --hi: var(--p-gold-100); --lo: var(--p-gold-400); --edge: var(--p-yellow-700); --ink: var(--p-glass-950);
+  position: relative; display: inline-flex; padding: 0 0 3px; border: 0; background: none; border-radius: 13px; min-height: 44px;
+}
+.btn .face {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 61px; padding: 0 24px;
+  overflow: hidden; border: 1px solid var(--p-alpha-white-70); border-radius: inherit; color: var(--ink);
+  background: linear-gradient(132deg, var(--hi), var(--lo) 74%);
+  box-shadow: inset 0 1px 0 var(--p-alpha-white-70), 0 3px 0 var(--edge), 0 7px 15px var(--p-alpha-black-25);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.btn .face::before {
+  content: ""; position: absolute; inset: 0 0 55%;
+  background: linear-gradient(180deg, var(--p-alpha-white-30), transparent); pointer-events: none;
+}
+.btn .label { position: relative; text-shadow: none; }
+.btn .icon { position: relative; width: 22px; height: 22px; }
+.btn:active .face { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--p-alpha-white-30), 0 1px 0 var(--edge); }
 .btn.wide { display: flex; width: 100%; }
-.btn-small .face { height: 44px; padding: 0 20px; }
-.btn-secondary { --hi: var(--p-blue-500); --lo: var(--p-blue-700); --edge: var(--p-blue-700); }
-.btn-ad { --hi: var(--p-purple-500); --lo: var(--p-purple-700); --edge: var(--p-purple-700); }
-.btn-gold { --hi: var(--p-yellow-500); --lo: var(--p-orange-500); --edge: var(--p-orange-700); }
-.btn:disabled { cursor: default; } .btn:disabled .face { filter: grayscale(.85) brightness(.85); opacity: .7; }
-.ad-tag { position: relative; padding: 2px 6px; border-radius: 6px; background: var(--p-yellow-300); color: var(--p-ink-900); text-shadow: none; }
-.btn .price { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 4px; border-radius: 999px; background: var(--p-alpha-black-25); }
+.btn-small .face { height: 44px; padding: 0 17px; }
+.btn-secondary { --hi: var(--p-ice-200); --lo: var(--p-ice-400); --edge: var(--p-glass-600); }
+.btn-ad { --hi: var(--p-purple-300); --lo: var(--p-blue-300); --edge: var(--p-glass-600); }
+.btn:disabled { cursor: default; }
+.btn:disabled .face { filter: grayscale(.8); opacity: .65; }
+.ad-tag { position: relative; padding: 2px 6px; border-radius: 4px; background: var(--p-ice-50); color: var(--p-glass-800); }
+.btn .price { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px; border-radius: 6px; background: var(--p-alpha-white-30); }
 .btn .price .coin { width: 22px; height: 22px; }
 
 /* ---------- IconButton and Close ---------- */
-.ibtn { position: relative; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 3px solid var(--p-alpha-white-30); border-radius: 50%; color: var(--p-white);
-  background: radial-gradient(circle at 35% 28%, var(--p-purple-300) 0 6%, var(--p-purple-500) 50%, var(--p-purple-700)); box-shadow: 0 4px 0 var(--p-purple-700), 0 8px 14px var(--p-alpha-black-25);
-  transition: transform var(--dur-fast); }
-.ibtn:active { transform: translateY(3px); }
-.close-x { position: absolute; z-index: 3; top: -22px; right: -10px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 4px solid var(--p-white); border-radius: 50%;
-  color: var(--p-white); background: radial-gradient(circle at 35% 28%, var(--p-red-300) 0 6%, var(--p-red-500) 50%, var(--p-red-700)); box-shadow: 0 4px 0 var(--p-red-700), 0 8px 14px var(--p-alpha-black-25); }
-.close-x .icon { width: 22px; height: 22px; stroke-width: 3.4; }
-.close-x:active { transform: translateY(3px); }
+.ibtn, .close-x {
+  display: grid; place-items: center; width: 46px; height: 46px; padding: 0;
+  border: 1px solid var(--p-alpha-white-30); border-radius: 13px; color: var(--p-ice-50);
+  background: var(--glass-fill); box-shadow: var(--glass-shadow);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.ibtn:active, .close-x:active { transform: translateY(2px); }
+.close-x { position: absolute; z-index: 3; top: 12px; right: 12px; }
+.close-x .icon { width: 22px; height: 22px; }
 
 /* ---------- Capsule: coins, the level ---------- */
-.capsule { position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 14px 0 40px; border-radius: 999px;
-  background: var(--p-alpha-night-950-60); border: 2px solid var(--p-alpha-white-15); box-shadow: inset 0 2px 0 var(--p-alpha-white-15); }
-.cap-icon { position: absolute; left: -6px; top: 50%; width: 42px; height: 42px; transform: translateY(-50%); }
-.cap-icon .coin { width: 42px; height: 42px; filter: drop-shadow(0 2px 3px var(--p-alpha-black-25)); }
+.capsule {
+  position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 13px 0 39px; border-radius: 11px;
+  color: var(--p-ice-50); background: var(--glass-fill); border: 1px solid var(--p-alpha-white-30); box-shadow: var(--glass-shadow);
+}
+.cap-icon { position: absolute; left: 6px; top: 50%; width: 28px; height: 28px; transform: translateY(-50%); }
+.cap-icon .coin { width: 28px; height: 28px; filter: drop-shadow(0 2px 3px var(--p-alpha-black-25)); }
 .cap-val { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.cap-plus { display: grid; place-items: center; width: 30px; height: 30px; margin: 0 -10px 0 8px; padding: 0; border: 0; border-radius: 50%; color: var(--p-white); background: linear-gradient(var(--p-green-500), var(--p-green-700)); }
+.cap-plus { display: grid; place-items: center; width: 30px; height: 30px; margin: 0 -8px 0 8px; padding: 0; border: 0; border-radius: 7px; color: var(--p-glass-950); background: var(--p-ice-400); }
 .cap-plus .icon { width: 18px; height: 18px; stroke-width: 3.4; }
 
 /* ---------- Toggle ---------- */
-.toggle { position: relative; width: 58px; height: 34px; flex: none; padding: 0; border: 0; border-radius: 999px; background: var(--p-stone-500); box-shadow: inset 0 2px 4px var(--p-alpha-black-25); transition: background var(--dur-base); }
+.toggle { position: relative; width: 58px; height: 34px; flex: none; padding: 0; border: 0; border-radius: 999px; background: var(--p-glass-600); box-shadow: inset 0 2px 4px var(--p-alpha-black-25); transition: background var(--dur-base); }
 .toggle i { position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: var(--p-white); box-shadow: 0 2px 4px var(--p-alpha-black-25); transition: transform var(--dur-base) var(--ease-spring); }
-.toggle.on { background: var(--p-green-500); } .toggle.on i { transform: translateX(24px); }
+.toggle.on { background: var(--p-glass-800); } .toggle.on i { background: var(--p-ice-400); } .toggle.on i { transform: translateX(24px); }
 
 /* ---------- the art ---------- */
 .art { display: block; overflow: visible; }
 .coin { width: 28px; height: 28px; }
 .egg { width: 36px; height: 42px; }
-.egg.grey { filter: grayscale(1) brightness(.75); opacity: .55; }
-.egg.lit { filter: drop-shadow(0 0 6px var(--p-yellow-300)); }
+.egg.grey { filter: grayscale(1); opacity: .65; }
+.egg.lit { filter: drop-shadow(0 0 5px var(--p-gold-100)); }
 .dragon .wing { transform-box: fill-box; animation: flap 1.6s ease-in-out infinite; }
 .dragon .wing.l { transform-origin: 100% 100%; } .dragon .wing.r { transform-origin: 0 100%; animation-delay: .05s; }
 .dragon .tail { transform-box: fill-box; transform-origin: 0 50%; animation: wag 2.2s ease-in-out infinite; }
@@ -105,9 +127,9 @@
 @keyframes egg-pop { from { transform: scale(0) rotate(-20deg); opacity: 0; } }
 
 /* ---------- BannerAd ---------- */
-.banner-ad { flex: none; display: grid; place-items: center; height: calc(50px + var(--safe-b)); padding-bottom: var(--safe-b); background: var(--p-night-950); border-top: 1px dashed var(--p-alpha-white-30); color: var(--p-alpha-white-70); }
+.banner-ad { flex: none; display: grid; place-items: center; height: calc(50px + var(--safe-b)); padding-bottom: var(--safe-b); background: var(--p-glass-950); border-top: 1px solid var(--p-alpha-white-15); color: var(--p-ice-200); }
 
 /* ---------- the simulated ad ---------- */
-.ad-layer { position: absolute; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--p-night-950); color: var(--p-white); }
+.ad-layer { position: absolute; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--p-glass-950); color: var(--p-white); }
 .ad-layer .close-x { top: calc(var(--safe-t) + 20px); right: 16px; }
 img.art.painted { display: block; object-fit: contain; -webkit-user-drag: none; }

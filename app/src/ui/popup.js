@@ -1,5 +1,5 @@
-/* Popup: a card over a scrim, in the middle of the stage, its title on a ribbon across its top, and the round red Close (X), always
-   shown. Tone (Figma: a variant of the ribbon's colour): default blue, win gold (with light rays behind), warn orange, lose red, debug.
+/* Popup: a frosted card over a scrim, with a tinted heading and a close control.
+   Tone is a variant of the heading colour.
    PopupLayer draws the open one (core/popups.js) from the table in screens/popups.js: { name: { view, dismiss } }, where dismiss
    (optional) is what a tap on the scrim or Escape does. */
 import { html, useEffect } from "../../vendor/htm-preact.js";
@@ -10,7 +10,7 @@ import { Close } from "./kit.js";
 export const Popup = ({ title, tone = "", onClose, children, rays }) => html`
   <div class=${"popup " + tone} role="dialog" aria-modal="true" aria-label=${title}>
     ${rays && html`<i class="rays" aria-hidden="true"></i>`}
-    <div class="ribbon"><h2 class="t-black-32 outlined">${title}</h2></div>
+    <div class="ribbon"><h2 class="t-black-24">${title}</h2></div>
     ${onClose && html`<${Close} onClick=${onClose} />`}
     <div class="popup-body">${children}</div>
   </div>`;
