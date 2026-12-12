@@ -34,6 +34,20 @@ wide (iPhone 15/16) and scaled to the window, so 1 CSS pixel is 1 Figma point; a
 
 The website's Screens section shows them all. The debug panel lists them too (Settings, tap the version 5 times).
 
+To export the screens, component variants, and design tokens as editable Figma layers, install Pillow and Playwright,
+then run the exporter. Chromium needs access to the Nunito web font during capture.
+
+```bash
+python3 -m pip install Pillow playwright
+python3 -m playwright install chromium
+python3 tools/figma_export.py
+```
+
+The exporter writes `dist/bubble-burst-figma.zip`. Extract the ZIP, open your target file in Figma Desktop, and choose
+**Plugins → Development → Import plugin from manifest**. Select `manifest.json`, then run **Bubble Burst: Dragon Rescue Import**.
+The import adds screens and reusable components on separate pages. Game illustrations are image layers, labels use editable
+Nunito text, and the plugin runs offline. Use `--output` to choose where the ZIP is saved or `--chromium` to use a local Chromium binary.
+
 ## Artwork
 
 Until the painted art exists, the dragon, eggs, coin, chest, islands, nest and powerup icons are drawn as SVG in the palette's
