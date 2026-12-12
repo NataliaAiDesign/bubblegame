@@ -10,6 +10,8 @@ function bubbleColor(value) {
   }
   if (typeof value !== "string") return null;
   if (value === "transparent") return { r: 0, g: 0, b: 0, a: 0 };
+  // Chrome serialises color-mix() as color(srgb r g b / a); the paint parser reads it.
+  if (/^color\(/i.test(value.trim())) return typeof parsePaintColor === "function" ? parsePaintColor(value) : null;
   const hex = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.exec(value);
   if (hex) {
     const normalized = hex[1].length < 5 ? Array.from(hex[1], (c) => c + c).join("") : hex[1];
@@ -22,6 +24,16 @@ function bubbleColor(value) {
   if ([r, g, b, a].some((part) => !Number.isFinite(parseFloat(part)))) return null;
   const channel = (v) => v.endsWith("%") ? parseFloat(v) / 100 : parseFloat(v) / 255;
   return { r: channel(r), g: channel(g), b: channel(b), a: a.endsWith("%") ? parseFloat(a) / 100 : parseFloat(a) };
+}
+
+/** Figma's SVG import reads rgb()/rgba() but not CSS color(srgb ...), which it draws black. */
+function bubbleSvgColors(svg) {
+  return String(svg).replace(/color\(srgb\s+([\d.e+-]+)\s+([\d.e+-]+)\s+([\d.e+-]+)(?:\s*\/\s*([\d.e+-]+%?))?\s*\)/gi,
+    (_, r, g, b, a) => {
+      const alpha = a === undefined ? 1 : a.endsWith("%") ? parseFloat(a) / 100 : parseFloat(a);
+      const channel = (v) => Math.round(Math.min(1, Math.max(0, parseFloat(v))) * 255);
+      return `rgba(${channel(r)}, ${channel(g)}, ${channel(b)}, ${+alpha.toFixed(4)})`;
+    });
 }
 
 function bubbleColorKey({ r, g, b, a = 1 }) {
@@ -101,10 +113,10 @@ async function prepareBubbleTokens(figma, tokens, created) {
     const name = "Bubble Burst / Palette";
     const collections = await api.getLocalVariableCollectionsAsync();
     let collection = collections.find((entry) => [name, name + " (capture)"].includes(entry.name)
-      && entry.getPluginData(BUBBLE_CAPTURE_KEY) === "palette");
+      && entry.getSharedPluginData("bubbleburst", BUBBLE_CAPTURE_KEY) === "palette");
     if (!collection) {
       collection = api.createVariableCollection(collections.some((entry) => entry.name === name) ? name + " (capture)" : name);
-      collection.setPluginData(BUBBLE_CAPTURE_KEY, "palette");
+      collection.setSharedPluginData("bubbleburst", BUBBLE_CAPTURE_KEY, "palette");
       created.collection = collection;
     }
     const variables = await api.getLocalVariablesAsync("COLOR");
@@ -171,7 +183,7 @@ function inspectBubblePage(page) {
   for (const section of page.children) {
     if (section.type !== "SECTION") continue;
     for (const screen of section.children) {
-      const screenId = screen.getPluginData("bubbleBurstFrame");
+      const screenId = screen.getSharedPluginData("bubbleburst", "bubbleBurstFrame");
       if (!screenId) continue;
       screens.push({ id: screenId, nodeId: screen.id, name: screen.name, width: screen.width, height: screen.height });
       walk(screen);
@@ -190,7 +202,7 @@ async function renderBubbleCapture(figma, capture, options = {}) {
   const pageName = options.pageName || "Bubble Burst / Screens";
   const existing = figma.root.children.find((entry) => entry.name === pageName);
   if (existing) {
-    if (existing.getPluginData(BUBBLE_CAPTURE_KEY) !== runId || existing.getPluginData("bubbleBurstStatus") !== "complete") {
+    if (existing.getSharedPluginData("bubbleburst", BUBBLE_CAPTURE_KEY) !== runId || existing.getSharedPluginData("bubbleburst", "bubbleBurstStatus") !== "complete") {
       throw new Error(`A page named "${pageName}" already exists. The importer leaves existing pages untouched.`);
     }
     await existing.loadAsync();
@@ -198,7 +210,7 @@ async function renderBubbleCapture(figma, capture, options = {}) {
     if (report.screens.length !== capture.frames.length || capture.frames.some((frame) => !report.screens.some((item) => item.id === frame.id))) {
       throw new Error("The prior Bubble Burst import has changed. The importer leaves edited pages untouched.");
     }
-    const libraryPageId = existing.getPluginData("bubbleBurstLibraryPage") || null;
+    const libraryPageId = existing.getSharedPluginData("bubbleburst", "bubbleBurstLibraryPage") || null;
     if (libraryPageId && !figma.root.children.some((entry) => entry.id === libraryPageId)) {
       throw new Error("The prior Bubble Burst component page is missing. The importer leaves edited pages untouched.");
     }
@@ -269,7 +281,7 @@ async function renderBubbleCapture(figma, capture, options = {}) {
             layer.strokeWeight = outside ? strokeWidth / 2 : strokeWidth;
           }
         } else if (kind === "svg") {
-          layer = figma.createNodeFromSvg(descriptor.svg);
+          layer = figma.createNodeFromSvg(bubbleSvgColors(descriptor.svg));
         } else {
           layer = figma.createRectangle();
           if (!asset) throw new Error(`Missing asset for image layer "${descriptor.name}".`);
@@ -296,8 +308,8 @@ async function renderBubbleCapture(figma, capture, options = {}) {
 
     page = figma.createPage();
     page.name = pageName;
-    page.setPluginData(BUBBLE_CAPTURE_KEY, runId);
-    page.setPluginData("bubbleBurstStatus", "building");
+    page.setSharedPluginData("bubbleburst", BUBBLE_CAPTURE_KEY, runId);
+    page.setSharedPluginData("bubbleburst", "bubbleBurstStatus", "building");
     await figma.setCurrentPageAsync(page);
 
     const grouped = new Map();
@@ -327,7 +339,7 @@ async function renderBubbleCapture(figma, capture, options = {}) {
         screen.y = margin + Math.floor(index / columns) * strideY;
         screen.fills = [];
         screen.clipsContent = true;
-        screen.setPluginData("bubbleBurstFrame", descriptor.id);
+        screen.setSharedPluginData("bubbleburst", "bubbleBurstFrame", descriptor.id);
         for (const node of descriptor.nodes) await renderNode(node, screen);
       }
     }
@@ -336,8 +348,8 @@ async function renderBubbleCapture(figma, capture, options = {}) {
       throw new Error("The Bubble Burst import did not create every screen with editable text.");
     }
     const libraryPageId = library?.page?.id || null;
-    if (libraryPageId) page.setPluginData("bubbleBurstLibraryPage", libraryPageId);
-    page.setPluginData("bubbleBurstStatus", "complete");
+    if (libraryPageId) page.setSharedPluginData("bubbleburst", "bubbleBurstLibraryPage", libraryPageId);
+    page.setSharedPluginData("bubbleburst", "bubbleBurstStatus", "complete");
     figma.currentPage.selection = [];
     const firstScreen = page.children[0]?.children[0];
     if (firstScreen) figma.viewport.scrollAndZoomIntoView([firstScreen]);

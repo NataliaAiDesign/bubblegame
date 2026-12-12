@@ -43,6 +43,11 @@ const bubbleVisibilitySlots = {
   Popup: [["Show close", /^Close$/i]],
 };
 
+/** A component property's name without the "#id" Figma appends to its key. */
+function bubblePropertyName(key) {
+  return String(key).replace(/#[^#]*$/, "");
+}
+
 function bubbleChildNodes(node) {
   return Array.isArray(node?.children) ? node.children : [];
 }
@@ -218,7 +223,7 @@ async function createCapturedComponentLibrary(frames, renderNode, context = {}) 
     const signature = bubbleComponentSignature(node);
     let entry = entries.get(signature);
     if (!entry) {
-      entry = { signature, source: node, role: node.role, component: null, labels: [], created: false };
+      entry = { signature, source: node, role: node.role, component: null, labels: [], labelNames: [], values: {}, created: false };
       entries.set(signature, entry);
       if (!groups.has(node.role)) groups.set(node.role, []);
       groups.get(node.role).push(entry);
@@ -240,6 +245,29 @@ async function createCapturedComponentLibrary(frames, renderNode, context = {}) 
     page.name = candidate;
   }
   const createdNodes = [];
+  const placed = [];
+
+  // Combining components into a variant set gives each property one set-wide key and default, and resets the overrides of
+  // instances made before. So every instance carries the values it needs by property name, applied with its current keys,
+  // and those made before the sets are combined (instances nested in masters) get them again afterwards.
+  function applyOverrides(record) {
+    const updates = {};
+    const current = record.instance.componentProperties;
+    for (const key of Object.keys(current)) {
+      if (current[key].type === "VARIANT") continue;
+      const name = bubblePropertyName(key);
+      if (!Object.prototype.hasOwnProperty.call(record.values, name)) continue;
+      if (current[key].value !== record.values[name]) updates[key] = record.values[name];
+    }
+    if (!Object.keys(updates).length) return true;
+    try {
+      record.instance.setProperties(updates);
+      return true;
+    } catch (error) {
+      warnings.push(record.entry.role + " overrides: " + String(error.message || error));
+      return false;
+    }
+  }
 
   function instantiate(node) {
     if (!node?.role) return null;
@@ -250,19 +278,16 @@ async function createCapturedComponentLibrary(frames, renderNode, context = {}) 
     if (entry.source !== node && labels.some((value, index) => value !== entry.defaults[index] && !entry.labels[index])) return null;
     const instance = entry.component.createInstance();
     byInstance.set(instance, entry);
-    const updates = {};
-    entry.labels.forEach((key, index) => {
-      if (key && labels[index] !== undefined && labels[index] !== entry.defaults[index]) updates[key] = labels[index];
+    const values = { ...entry.values };
+    entry.labelNames.forEach((name, index) => {
+      if (name && labels[index] !== undefined) values[name] = labels[index];
     });
-    if (Object.keys(updates).length) {
-      try {
-        instance.setProperties(updates);
-      } catch (error) {
-        warnings.push(entry.role + " text override: " + String(error.message || error));
-        instance.remove();
-        return null;
-      }
+    const record = { instance, entry, values };
+    if (!applyOverrides(record)) {
+      instance.remove();
+      return null;
     }
+    placed.push(record);
     return instance;
   }
 
@@ -278,6 +303,7 @@ async function createCapturedComponentLibrary(frames, renderNode, context = {}) 
       const key = entry.component.addComponentProperty(name, "TEXT", node.characters);
       node.componentPropertyReferences = { ...(node.componentPropertyReferences || {}), characters: key };
       entry.labels[index] = key;
+      entry.labelNames[index] = name;
     });
   }
 
@@ -294,9 +320,11 @@ async function createCapturedComponentLibrary(frames, renderNode, context = {}) 
       if (!label || used.has(label)) continue;
       used.add(label);
       const mainComponent = entry.component.addComponentProperty(label, "INSTANCE_SWAP", child.component.id);
+      entry.values[label] = child.component.id;
       const refs = { ...(node.componentPropertyReferences || {}), mainComponent };
       if (entry.role === "Button" || entry.role === "Capsule") {
         refs.visible = entry.component.addComponentProperty("Show icon", "BOOLEAN", node.visible);
+        entry.values["Show icon"] = node.visible;
       }
       node.componentPropertyReferences = refs;
     }
@@ -304,6 +332,7 @@ async function createCapturedComponentLibrary(frames, renderNode, context = {}) 
       const node = native.named.find(child => name.test(child.name)) || native.instances.find(child => name.test(child.name));
       if (!node) continue;
       const visible = entry.component.addComponentProperty(label, "BOOLEAN", node.visible);
+      entry.values[label] = node.visible;
       node.componentPropertyReferences = { ...(node.componentPropertyReferences || {}), visible };
     }
   }
@@ -362,6 +391,7 @@ async function createCapturedComponentLibrary(frames, renderNode, context = {}) 
         displayed.push(set);
       }
     }
+    for (const record of placed) if (!record.instance.removed) applyOverrides(record);
     // Reused libraries retain existing layouts. New component sets are placed below existing sections.
     const displayedIds = new Set(displayed.map(node => node.id));
     const previousHeight = page.children.reduce((bottom, node) => displayedIds.has(node.id) ? bottom : Math.max(bottom, node.y + node.height), 0);
