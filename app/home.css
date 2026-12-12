@@ -100,12 +100,7 @@
   object-fit: contain;
   filter: drop-shadow(0 13px 12px var(--p-alpha-black-25));
 }
-.map-trail {
-  position: absolute; left: 0; right: 0; z-index: -1; pointer-events: none;
-  display: flex; flex-direction: column; justify-content: flex-end;
-}
-.map-trail.reached { overflow: hidden; }
-.map-path { display: block; flex: none; overflow: visible; }
+.map-path { position: absolute; z-index: -1; pointer-events: none; overflow: visible; }
 .map-path .trail { fill: none; stroke-linecap: butt; }
 .map-path .edge { stroke: color-mix(in srgb, var(--p-glass-950) 35%, transparent); stroke-width: 17; }
 .map-path .ice { stroke: color-mix(in srgb, var(--p-ice-400) 70%, transparent); stroke-width: 11; }
