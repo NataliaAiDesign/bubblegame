@@ -266,6 +266,8 @@ async function renderBubbleCapture(figma, capture, options = {}) {
     }
     const bottom = () => page.children.reduce((max, node) => Math.max(max, node.y + node.height), 0);
     const zoneGap = 240;
+    // Every zone is as wide as a full row of screens: ten 393 pt screens with their gaps and margins.
+    const zoneWidth = 10 * (BUBBLE_SCREEN_WIDTH + 56) - 56 + 96;
 
     // Assets to export: each painted picture once, as a component with its image fill; the screens use instances of them.
     let y = await heading("Assets to export", 0);
@@ -291,16 +293,15 @@ async function renderBubbleCapture(figma, capture, options = {}) {
       if (members.length === 1 && members[0].name === setName) { assetTiles.push(members[0]); continue; }
       const set = figma.combineAsVariants(members, page);
       set.name = setName;
-      const grid = bubbleLibraryGrid([...set.children], 1200, 24);
-      set.resizeWithoutConstraints(grid.width, grid.height);
+      bubbleSetGrid(set);
       assetTiles.push(set);
     }
-    bubbleLibraryGrid(assetTiles, 2400, 0);
+    bubbleZoneGrid(assetTiles, zoneWidth, 0);
     for (const tile of assetTiles) tile.y += y;
 
     // Components: the game's components, captured once each; buttons the studio template supplies are not drawn again.
     y = await heading("Components", bottom() + zoneGap);
-    const context = { figma, assets: capture.assets, imageHash, boundColor, runId, libraryPageId: page.id,
+    const context = { figma, assets: capture.assets, imageHash, boundColor, runId, libraryPageId: page.id, zoneWidth,
       skipRoles: new Set(options.replacedRoles || []), replaceNode: options.replaceNode || null };
     let library = null;
 

@@ -188,6 +188,46 @@ function bubbleLibraryGrid(nodes, maxWidth, padding = 0) {
   return { width: width + padding, height: y + rowHeight + padding };
 }
 
+// A set's variants sit in one row until the row passes maxWidth, so a set of tall variants grows sideways, not down.
+function bubbleSetGrid(set, maxWidth = 2400, padding = 24) {
+  const children = [...set.children];
+  const row = children.reduce((sum, node) => sum + node.width + 28, padding * 2 - 28);
+  const size = bubbleLibraryGrid(children, Math.min(Math.max(row, 720), maxWidth), padding);
+  set.resizeWithoutConstraints(size.width, size.height);
+  return size;
+}
+
+// A zone of tiles packed tallest first, each into the highest free spot across the zone's width (a skyline), so small
+// tiles fill the room beside tall ones instead of starting below them.
+function bubbleZoneGrid(nodes, maxWidth, padding = 0) {
+  const gapX = 28, gapY = 36, inner = maxWidth - padding * 2;
+  let skyline = [{ x: 0, w: inner, y: 0 }];
+  let width = 0, height = 0;
+  for (const node of [...nodes].sort((a, b) => b.height - a.height || b.width - a.width)) {
+    const w = Math.min(node.width + gapX, inner);
+    let best = null;
+    for (const start of skyline) {
+      if (start.x + w > inner && start.x > 0) continue;
+      const top = Math.max(...skyline.filter(s => s.x < start.x + w && s.x + s.w > start.x).map(s => s.y));
+      if (!best || top < best.y) best = { x: start.x, y: top };
+    }
+    node.x = padding + best.x;
+    node.y = padding + best.y;
+    width = Math.max(width, best.x + node.width);
+    height = Math.max(height, best.y + node.height);
+    const bottom = best.y + node.height + gapY, end = best.x + w;
+    const next = [];
+    for (const s of skyline) {
+      if (s.x + s.w <= best.x || s.x >= end) { next.push(s); continue; }
+      if (s.x < best.x) next.push({ x: s.x, w: best.x - s.x, y: s.y });
+      if (s.x + s.w > end) next.push({ x: end, w: s.x + s.w - end, y: s.y });
+    }
+    next.push({ x: best.x, w, y: bottom });
+    skyline = next.sort((a, b) => a.x - b.x);
+  }
+  return { width: width + padding * 2, height: height + padding * 2 };
+}
+
 function bubbleNameVariants(role, entries) {
   const counts = new Map();
   const values = entries.map(entry => bubbleVariantValues(role, entry.source));
@@ -386,8 +426,7 @@ async function createCapturedComponentLibrary(frames, renderNode, context = {}) 
         createdNodes.push(set);
         set.name = role;
         set.description = "Captured Bubble Burst " + role.toLowerCase() + " variants and layouts.";
-        const size = bubbleLibraryGrid([...set.children], 720, 24);
-        set.resizeWithoutConstraints(size.width, size.height);
+        bubbleSetGrid(set);
         sets.push(set.id);
         displayed.push(set);
       }
@@ -396,7 +435,7 @@ async function createCapturedComponentLibrary(frames, renderNode, context = {}) 
     // Reused libraries retain existing layouts. New component sets are placed below existing sections.
     const displayedIds = new Set(displayed.map(node => node.id));
     const previousHeight = page.children.reduce((bottom, node) => displayedIds.has(node.id) ? bottom : Math.max(bottom, node.y + node.height), 0);
-    bubbleLibraryGrid(displayed, 1600, 36);
+    bubbleZoneGrid(displayed, context.zoneWidth || 1600, 36);
     if (previousHeight) for (const item of displayed) item.y += previousHeight + 48;
   } catch (error) {
     if (originalPage !== page) await api.setCurrentPageAsync(originalPage);
