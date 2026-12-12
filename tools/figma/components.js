@@ -218,6 +218,7 @@ async function createCapturedComponentLibrary(frames, renderNode, context = {}) 
   if (context.libraryPageId && requestPage?.type !== "PAGE") throw new Error("Could not resolve the Bubble Burst component page.");
 
   function collect(node) {
+    if (context.skipRoles?.has(node?.role)) return;
     for (const child of bubbleChildNodes(node)) collect(child);
     if (typeof node?.role !== "string" || !node.role || !(node.w > 0) || !(node.h > 0)) return;
     const signature = bubbleComponentSignature(node);

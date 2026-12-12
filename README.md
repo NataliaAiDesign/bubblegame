@@ -45,8 +45,9 @@ python3 tools/figma_export.py
 
 The exporter writes `dist/bubble-burst-figma.zip`. Extract the ZIP, open your target file in Figma Desktop, and choose
 **Plugins → Development → Import plugin from manifest**. Select `manifest.json`, then run **Bubble Burst: Dragon Rescue Import**.
-The import adds screens and reusable components on separate pages. Game illustrations are image layers, labels use editable
-Nunito text, and the plugin runs offline. Use `--output` to choose where the ZIP is saved or `--chromium` to use a local Chromium binary.
+The import adds one page, Bubble Burst, laid out like the studio's template page: Assets to export (the painted artwork as image
+components), Components, UI screens (each screen a component) and Visualization. Labels use editable Nunito text; when the file
+has the template page ("Page  template"), the screens use its buttons (Btn_green, Btn_ad, Btn_close...). The plugin runs offline. Use `--output` to choose where the ZIP is saved or `--chromium` to use a local Chromium binary.
 
 ## Artwork
 

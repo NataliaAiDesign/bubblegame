@@ -54,10 +54,14 @@ def package(capture, output, revision):
     }
     script = "\n\n".join([
         '"use strict";',
-        *[(FIGMA / name).read_text(encoding="utf-8") for name in ("paints.js", "components.js", "render.js")],
+        *[(FIGMA / name).read_text(encoding="utf-8") for name in ("paints.js", "components.js", "template-buttons.js", "render.js")],
         f"const bubbleCapture = {data};",
         f"const bubbleOptions = {json.dumps(options, ensure_ascii=True)};",
-        """renderBubbleCapture(figma, bubbleCapture, bubbleOptions).then(report => {
+        """(async () => {
+  // The studio template's buttons stand in for the game's when the file has the template page.
+  const template = figma.root.children.some(page => page.name === "Page  template") ? await bubbleTemplateButtons(figma) : {};
+  return renderBubbleCapture(figma, bubbleCapture, { ...bubbleOptions, ...template });
+})().then(report => {
   console.log("Bubble Burst Import", report);
   figma.closePlugin(report.reused ? "Bubble Burst is already imported." :
     "Imported " + report.screens.length + " editable Bubble Burst screens.");
@@ -83,8 +87,10 @@ Game revision {revision}
 3. Choose Plugins → Development → Import plugin from manifest and select manifest.json.
 4. Run Bubble Burst: Dragon Rescue Import from Plugins → Development.
 
-The plugin adds Bubble Burst / Screens and Bubble Burst · Components. It uses Nunito for
-editable text and keeps the illustrated Bubble Burst lettering and artwork as image layers.
+The plugin adds one page, Bubble Burst, laid out like the studio template: Assets to export,
+Components, UI screens (each screen a component) and Visualization. It uses Nunito for editable
+text, keeps the painted artwork as image components, and, when the file has the "Page  template"
+page, uses that template's buttons (Btn_green, Btn_ad, Btn_close...) in the screens.
 Existing pages are preserved. The same capture can be run again without creating duplicates.
 To import a newer capture alongside an earlier one, rename the earlier screens page first.
 The import runs offline in Figma Desktop.

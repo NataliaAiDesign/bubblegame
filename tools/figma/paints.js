@@ -28,6 +28,13 @@ function paintClamp(value, min = 0, max = 1) {
   return Math.min(max, Math.max(min, value));
 }
 
+/** Figma gives a newly bound colour variable's alpha to the paint as its opacity. Assigning the same paints a second time keeps
+    each paint's own opacity, so a palette colour at an opacity (CSS color-mix) stays the variable with that opacity. */
+function bubbleAssignPaints(node, key, paints) {
+  node[key] = paints;
+  if (paints.some(paint => paint?.boundVariables?.color && (paint.opacity ?? 1) !== 1)) node[key] = paints;
+}
+
 function parsePaintColor(value) {
   if (!value) return null;
   const input = value.trim().toLowerCase();
@@ -205,7 +212,7 @@ function polygonBackground(figma, node, clip, paint, width, height) {
     data: points.map(([x, y], i) => `${i ? "L" : "M"} ${x} ${y}`).join(" ") + " Z"}];
   polygon.x = polygon.y = 0;
   polygon.strokes = [];
-  polygon.fills = [paint];
+  bubbleAssignPaints(polygon, "fills", [paint]);
   return true;
 }
 
@@ -258,7 +265,7 @@ async function applyVisuals(figma, node, descriptor, context) {
     if (base?.a > 0) layers.unshift({paint: context.boundColor(base), name: "Base color"});
     const first = layers.shift();
     const isPolygon = first && !layers.length && polygonBackground(figma, node, css.clipPath, first.paint, width, height);
-    node.fills = first && !isPolygon ? [first.paint] : [];
+    bubbleAssignPaints(node, "fills", first && !isPolygon ? [first.paint] : []);
     // Figma child order is explicit here, so multi-layer CSS glazes stay in order.
     for (let i = 0; i < layers.length; i++) {
       const layer = layers[i];
@@ -268,7 +275,7 @@ async function applyVisuals(figma, node, descriptor, context) {
       rectangle.x = rectangle.y = 0;
       rectangle.resize(width, height);
       nativeCorners(rectangle, css, width, height);
-      rectangle.fills = [layer.paint];
+      bubbleAssignPaints(rectangle, "fills", [layer.paint]);
     }
     const sides = ["Top", "Right", "Bottom", "Left"];
     const borders = sides.map(side => {
@@ -280,7 +287,7 @@ async function applyVisuals(figma, node, descriptor, context) {
     });
     const firstBorder = borders.find(border => border.weight > 0);
     if (firstBorder) {
-      node.strokes = [context.boundColor(firstBorder.color)];
+      bubbleAssignPaints(node, "strokes", [context.boundColor(firstBorder.color)]);
       node.strokeAlign = "INSIDE";
       if (borders.every(border => border.weight === firstBorder.weight)) node.strokeWeight = firstBorder.weight;
       else if ("strokeTopWeight" in node) for (const border of borders) node["stroke" + border.side + "Weight"] = border.weight;

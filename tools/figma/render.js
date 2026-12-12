@@ -147,7 +147,9 @@ async function prepareBubbleTokens(figma, tokens, created) {
     const exact = colors.get(bubbleColorKey(color));
     const variable = exact || colors.get(bubbleColorKey({ r, g, b }));
     const paint = { type: "SOLID", color: { r, g, b }, opacity: exact ? 1 : a };
-    return variable ? figma.variables.setBoundVariableForPaint(paint, "color", variable) : paint;
+    if (!variable) return paint;
+    // The bound paint keeps its own opacity (a palette colour at an opacity); bubbleAssignPaints makes Figma keep it too.
+    return { ...figma.variables.setBoundVariableForPaint(paint, "color", variable), opacity: paint.opacity };
   }
 
   const styles = new Map();
@@ -173,25 +175,41 @@ async function prepareBubbleTokens(figma, tokens, created) {
   return { boundColor, fontFor, styles };
 }
 
+/* The painted artwork's Figma names (design-system/components.md): a set and its variant, or a single component. */
+const BUBBLE_ASSET_NAMES = {
+  "dragon-idle": ["Dragon", "Mood=Idle"], "dragon-happy": ["Dragon", "Mood=Happy"], "dragon-sad": ["Dragon", "Mood=Sad"],
+  "egg-red": ["Egg", "Tint=Red"], "egg-yellow": ["Egg", "Tint=Yellow"], "egg-blue": ["Egg", "Tint=Blue"],
+  "chest-closed": ["Chest", "Open=False"], "chest-open": ["Chest", "Open=True"],
+  "island-dawn": ["Island", "Kind=Dawn"], "island-ember": ["Island", "Kind=Ember"], "island-moon": ["Island", "Kind=Moon"],
+  "landmark-dawn": ["Landmark", "Kind=Dawn"], "landmark-ember": ["Landmark", "Kind=Ember"], "landmark-moon": ["Landmark", "Kind=Moon"],
+  "pu-swap": ["Powerup icon", "Kind=Swap"], "pu-rainbow": ["Powerup icon", "Kind=Rainbow"], "pu-fire": ["Powerup icon", "Kind=Fire"],
+  "pu-mega": ["Powerup icon", "Kind=Mega"], "pu-plus10": ["Powerup icon", "Kind=Plus10"],
+  "ribbon-gold": ["Ribbon", "Tone=Gold"], "ribbon-coral": ["Ribbon", "Tone=Coral"], "ribbon-violet": ["Ribbon", "Tone=Violet"],
+  "ribbon-sky": ["Ribbon", "Tone=Sky"],
+  nest: ["Nest"], sky: ["Sky"], "title-terrace": ["Title/Terrace"], "title-wordmark": ["Logo"],
+};
+
 function inspectBubblePage(page) {
-  const count = { FRAME: 0, TEXT: 0, INSTANCE: 0, VECTOR: 0, RECTANGLE: 0 };
+  const count = { FRAME: 0, TEXT: 0, INSTANCE: 0, VECTOR: 0, RECTANGLE: 0, COMPONENT: 0 };
   const screens = [];
   function walk(node) {
     if (Object.prototype.hasOwnProperty.call(count, node.type)) count[node.type]++;
-    for (const child of node.children || []) walk(child);
+    if (node.type !== "INSTANCE") for (const child of node.children || []) walk(child);
   }
   for (const section of page.children) {
     if (section.type !== "SECTION") continue;
     for (const screen of section.children) {
       const screenId = screen.getSharedPluginData("bubbleburst", "bubbleBurstFrame");
-      if (!screenId) continue;
+      if (!screenId || screen.type !== "COMPONENT") continue;  // instances in Visualization carry the same data
       screens.push({ id: screenId, nodeId: screen.id, name: screen.name, width: screen.width, height: screen.height });
-      walk(screen);
     }
   }
+  for (const node of page.children) walk(node);
   return { pageId: page.id, sections: page.children.filter((node) => node.type === "SECTION").length, screens, counts: count };
 }
 
+/* One page, laid out like the studio's template page: Assets to export (the painted artwork, one component each), Components
+   (the game's components), UI screens (each screen a component, by group) and Visualization (every screen again, as instances). */
 async function renderBubbleCapture(figma, capture, options = {}) {
   assertBubbleCapture(capture, options.expectedFrameCount);
   if (options.expectedFileKey && figma.fileKey && options.expectedFileKey !== figma.fileKey) {
@@ -199,29 +217,20 @@ async function renderBubbleCapture(figma, capture, options = {}) {
   }
 
   const runId = options.runId || "bubble-burst-dragon-rescue-v1";
-  const pageName = options.pageName || "Bubble Burst / Screens";
+  const pageName = options.pageName || "Bubble Burst";
   const existing = figma.root.children.find((entry) => entry.name === pageName);
   if (existing) {
-    if (existing.getSharedPluginData("bubbleburst", BUBBLE_CAPTURE_KEY) !== runId || existing.getSharedPluginData("bubbleburst", "bubbleBurstStatus") !== "complete") {
+    if (existing.getSharedPluginData("bubbleburst", BUBBLE_CAPTURE_KEY) !== runId
+        || existing.getSharedPluginData("bubbleburst", "bubbleBurstStatus") !== "complete") {
       throw new Error(`A page named "${pageName}" already exists. The importer leaves existing pages untouched.`);
     }
     await existing.loadAsync();
-    const report = inspectBubblePage(existing);
-    if (report.screens.length !== capture.frames.length || capture.frames.some((frame) => !report.screens.some((item) => item.id === frame.id))) {
-      throw new Error("The prior Bubble Burst import has changed. The importer leaves edited pages untouched.");
-    }
-    const libraryPageId = existing.getSharedPluginData("bubbleburst", "bubbleBurstLibraryPage") || null;
-    if (libraryPageId && !figma.root.children.some((entry) => entry.id === libraryPageId)) {
-      throw new Error("The prior Bubble Burst component page is missing. The importer leaves edited pages untouched.");
-    }
-    await figma.setCurrentPageAsync(existing);
-    return { ...report, libraryPageId, reused: true };
+    return { ...inspectBubblePage(existing), reused: true };
   }
 
   const originalPage = figma.currentPage;
   const created = { collection: null, variables: [], styles: [] };
   let page;
-  let library;
   try {
     const { boundColor, fontFor, styles } = await prepareBubbleTokens(figma, options.tokens, created);
     const images = new Map();
@@ -233,15 +242,80 @@ async function renderBubbleCapture(figma, capture, options = {}) {
       }
       return images.get(key);
     }
-    const context = { figma, assets: capture.assets, imageHash, boundColor, runId };
     const visuals = options.applyVisuals || (typeof applyVisuals === "function" ? applyVisuals : null);
     if (!visuals) throw new Error("The Bubble Burst import is missing its visual renderer.");
+
+    page = figma.createPage();
+    page.name = pageName;
+    page.setSharedPluginData("bubbleburst", BUBBLE_CAPTURE_KEY, runId);
+    page.setSharedPluginData("bubbleburst", "bubbleBurstStatus", "building");
+    await figma.setCurrentPageAsync(page);
+
+    const headingStyle = styles.get("900/48/50") || [...styles.values()][0];
+    const headingFont = await fontFor(900);
+    async function heading(text, y) {
+      const node = figma.createText();
+      node.fontName = headingFont;
+      if (headingStyle) await node.setTextStyleIdAsync(headingStyle.id);
+      node.characters = text;
+      node.fills = [boundColor("#2a1458") || { type: "SOLID", color: { r: 0.16, g: 0.08, b: 0.35 } }];
+      page.appendChild(node);
+      node.x = 0;
+      node.y = y;
+      return y + node.height + 48;
+    }
+    const bottom = () => page.children.reduce((max, node) => Math.max(max, node.y + node.height), 0);
+    const zoneGap = 240;
+
+    // Assets to export: each painted picture once, as a component with its image fill; the screens use instances of them.
+    let y = await heading("Assets to export", 0);
+    const assetComponents = new Map();
+    const assetGroups = new Map();
+    for (const key of Object.keys(capture.assets).sort()) {
+      const id = key.replace(/^.*\//, "").replace(/\.[a-z]+$/i, "");
+      const [setName, variant] = BUBBLE_ASSET_NAMES[id] || [id];
+      const hash = imageHash(key);
+      const size = await figma.getImageByHash(hash).getSizeAsync();
+      const component = figma.createComponent();
+      page.appendChild(component);
+      component.name = variant || setName;
+      component.resizeWithoutConstraints(Math.round(size.width / 2), Math.round(size.height / 2));
+      component.fills = [{ type: "IMAGE", imageHash: hash, scaleMode: "FIT" }];
+      component.description = `Painted artwork app/art/${id}.png (design-system/art.json). An image fill, not tokens.`;
+      assetComponents.set(key, component);
+      if (!assetGroups.has(setName)) assetGroups.set(setName, []);
+      assetGroups.get(setName).push(component);
+    }
+    const assetTiles = [];
+    for (const [setName, members] of assetGroups) {
+      if (members.length === 1 && members[0].name === setName) { assetTiles.push(members[0]); continue; }
+      const set = figma.combineAsVariants(members, page);
+      set.name = setName;
+      const grid = bubbleLibraryGrid([...set.children], 1200, 24);
+      set.resizeWithoutConstraints(grid.width, grid.height);
+      assetTiles.push(set);
+    }
+    bubbleLibraryGrid(assetTiles, 2400, 0);
+    for (const tile of assetTiles) tile.y += y;
+
+    // Components: the game's components, captured once each; buttons the studio template supplies are not drawn again.
+    y = await heading("Components", bottom() + zoneGap);
+    const context = { figma, assets: capture.assets, imageHash, boundColor, runId, libraryPageId: page.id,
+      skipRoles: new Set(options.replacedRoles || []), replaceNode: options.replaceNode || null };
+    let library = null;
 
     async function renderNode(descriptor, parent, settings = {}) {
       const { kind, css = {}, children = [], x, y, w, h, asset } = descriptor;
       const { originX = 0, originY = 0, skipComponent = false,
         instanceFactory = library?.instantiate } = settings;
       const width = Math.max(w, 0.01), height = Math.max(h, 0.01);
+      const replaced = context.replaceNode && skipComponent !== "root" ? await context.replaceNode(descriptor) : null;
+      if (replaced) {
+        parent.appendChild(replaced);
+        replaced.x = x - originX + (width - replaced.width) / 2;
+        replaced.y = y - originY + (height - replaced.height) / 2;
+        return replaced;
+      }
       let layer = !skipComponent && instanceFactory ? await instanceFactory(descriptor) : null;
       if (layer) {
         parent.appendChild(layer);
@@ -271,20 +345,21 @@ async function renderBubbleCapture(figma, capture, options = {}) {
           layer.characters = descriptor.text || "";
           const align = css.textAlign === "justify" ? "JUSTIFIED" : css.textAlign?.toUpperCase();
           if (["LEFT", "RIGHT", "CENTER", "JUSTIFIED"].includes(align)) layer.textAlignHorizontal = align;
-          layer.fills = [boundColor(css.webkitTextFillColor || css.color) || boundColor("#000000")];
+          bubbleAssignPaints(layer, "fills", [boundColor(css.webkitTextFillColor || css.color) || boundColor("#000000")]);
           const strokeWidth = bubblePixels(css.webkitTextStrokeWidth, 0);
           const strokeColor = bubbleColor(css.webkitTextStrokeColor);
           if (strokeWidth && strokeColor?.a > 0) {
             const outside = /^stroke(?:\s|$)/.test(css.paintOrder || "");
-            layer.strokes = [boundColor(strokeColor)];
+            bubbleAssignPaints(layer, "strokes", [boundColor(strokeColor)]);
             layer.strokeAlign = outside ? "OUTSIDE" : "CENTER";
             layer.strokeWeight = outside ? strokeWidth / 2 : strokeWidth;
           }
         } else if (kind === "svg") {
           layer = figma.createNodeFromSvg(bubbleSvgColors(descriptor.svg));
         } else {
-          layer = figma.createRectangle();
           if (!asset) throw new Error(`Missing asset for image layer "${descriptor.name}".`);
+          const art = assetComponents.get(asset);
+          layer = art ? art.createInstance() : figma.createRectangle();
           const scaleMode = ["contain", "scale-down"].includes(css.objectFit) ? "FIT" : "FILL";
           layer.fills = [{ type: "IMAGE", imageHash: imageHash(asset), scaleMode }];
         }
@@ -296,7 +371,7 @@ async function renderBubbleCapture(figma, capture, options = {}) {
           await renderNode(child, layer, { originX: x, originY: y, skipComponent: skipComponent === true, instanceFactory });
         }
       }
-      layer.name = descriptor.name || kind;
+      if (layer.type !== "INSTANCE" || kind !== "image") layer.name = descriptor.name || kind;
       layer.x = x - originX;
       layer.y = y - originY;
       return layer;
@@ -306,34 +381,30 @@ async function renderBubbleCapture(figma, capture, options = {}) {
       library = await createCapturedComponentLibrary([...capture.frames, ...(capture.libraryFrames || [])], renderNode, context);
     }
 
-    page = figma.createPage();
-    page.name = pageName;
-    page.setSharedPluginData("bubbleburst", BUBBLE_CAPTURE_KEY, runId);
-    page.setSharedPluginData("bubbleburst", "bubbleBurstStatus", "building");
-    await figma.setCurrentPageAsync(page);
-
+    // UI screens: a section per group, each screen a component of the frame's name.
+    y = await heading("UI screens", bottom() + zoneGap);
     const grouped = new Map();
     for (const frame of capture.frames) {
       if (!grouped.has(frame.group)) grouped.set(frame.group, []);
       grouped.get(frame.group).push(frame);
     }
     const margin = 48, gap = 56, strideX = BUBBLE_SCREEN_WIDTH + gap, strideY = BUBBLE_SCREEN_HEIGHT + gap;
-    let sectionY = 0;
+    const screenComponents = [];
     for (const [group, frames] of grouped) {
-      const columns = Math.min(5, frames.length);
+      const columns = Math.min(10, frames.length);
       const rows = Math.ceil(frames.length / columns);
       const section = figma.createSection();
       section.name = group;
       section.x = 0;
-      section.y = sectionY;
+      section.y = y;
       const sectionHeight = rows * strideY - gap + margin * 2;
       section.resizeWithoutConstraints(columns * strideX - gap + margin * 2, sectionHeight);
-      sectionY += sectionHeight + 160;
-
+      y += sectionHeight + 120;
       for (const [index, descriptor] of frames.entries()) {
-        const screen = figma.createFrame();
+        const screen = figma.createComponent();
         section.appendChild(screen);
         screen.name = descriptor.name;
+        screen.description = `Frame ${descriptor.id}: the app at ?frame=${descriptor.id} (design-system/frames.json).`;
         screen.resizeWithoutConstraints(BUBBLE_SCREEN_WIDTH, BUBBLE_SCREEN_HEIGHT);
         screen.x = margin + (index % columns) * strideX;
         screen.y = margin + Math.floor(index / columns) * strideY;
@@ -341,21 +412,48 @@ async function renderBubbleCapture(figma, capture, options = {}) {
         screen.clipsContent = true;
         screen.setSharedPluginData("bubbleburst", "bubbleBurstFrame", descriptor.id);
         for (const node of descriptor.nodes) await renderNode(node, screen);
+        screenComponents.push({ group, screen });
       }
     }
+
+    // Visualization: every screen at the iPhone 15/16 size, as instances, a row per group.
+    y = await heading("Visualization", bottom() + zoneGap);
+    const board = figma.createSection();
+    board.name = "Visualization";
+    board.x = 0;
+    board.y = y;
+    let rowY = margin, boardWidth = 0;
+    for (const group of grouped.keys()) {
+      const label = figma.createText();
+      label.fontName = headingFont;
+      if (headingStyle) await label.setTextStyleIdAsync(headingStyle.id);
+      label.characters = `${group} · 393x852`;
+      label.fills = [boundColor("#2a1458") || { type: "SOLID", color: { r: 0.16, g: 0.08, b: 0.35 } }];
+      board.appendChild(label);
+      label.x = margin;
+      label.y = rowY;
+      rowY += label.height + 32;
+      let x = margin;
+      for (const { screen } of screenComponents.filter((item) => item.group === group)) {
+        const instance = screen.createInstance();
+        board.appendChild(instance);
+        instance.x = x;
+        instance.y = rowY;
+        x += strideX;
+      }
+      boardWidth = Math.max(boardWidth, x - gap + margin);
+      rowY += BUBBLE_SCREEN_HEIGHT + 96;
+    }
+    board.resizeWithoutConstraints(boardWidth, rowY - 96 + margin);
+
     const report = inspectBubblePage(page);
     if (report.screens.length !== capture.frames.length || !report.counts.TEXT) {
       throw new Error("The Bubble Burst import did not create every screen with editable text.");
     }
-    const libraryPageId = library?.page?.id || null;
-    if (libraryPageId) page.setSharedPluginData("bubbleburst", "bubbleBurstLibraryPage", libraryPageId);
     page.setSharedPluginData("bubbleburst", "bubbleBurstStatus", "complete");
     figma.currentPage.selection = [];
-    const firstScreen = page.children[0]?.children[0];
-    if (firstScreen) figma.viewport.scrollAndZoomIntoView([firstScreen]);
     return {
       ...report,
-      libraryPageId,
       componentIds: library?.componentIds || [],
       componentSetIds: library?.setIds || [],
       componentWarnings: library?.warnings || [],
@@ -365,7 +463,6 @@ async function renderBubbleCapture(figma, capture, options = {}) {
   } catch (error) {
     await figma.setCurrentPageAsync(originalPage);
     if (page) page.remove();
-    if (library?.created && library.page) library.page.remove();
     for (const style of created.styles) style.remove();
     for (const variable of created.variables) variable.remove();
     if (created.collection) created.collection.remove();
