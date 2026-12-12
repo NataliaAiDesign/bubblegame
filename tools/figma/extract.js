@@ -201,6 +201,17 @@
     return new XMLSerializer().serializeToString(copy);
   }
 
+  /* A rotated layer (a bubble's highlight, a rock's crack): its own size, placed so its centre is the centre of the box it turns
+     in, and the rotation as a 2 x 2 matrix. getBoundingClientRect gives only the box around the turned shape. */
+  function rotation(box,transform,width,height) {
+    const m=/^matrix\(([^)]*)\)$/.exec(transform||"");
+    if (!m || !width || !height) return null;
+    const [a,b,c,d]=m[1].split(",").map(Number);
+    if (Math.abs(b)<1e-4 && Math.abs(c)<1e-4) return null;
+    const cx=box.x+box.w/2, cy=box.y+box.h/2;
+    return {x:round(cx-width/2),y:round(cy-height/2),w:round(width),h:round(height),matrix:[a,b,c,d]};
+  }
+
   function pseudo(e, pseudoName, clip) {
     const source = getComputedStyle(e,pseudoName);
     if (["none","normal"].includes(source.content) || source.display==="none" || source.visibility==="hidden" || Number(source.opacity)===0) return null;
@@ -218,9 +229,10 @@
     e.append(surrogate);
     const b=rect(surrogate.getBoundingClientRect());
     const children=text?[textNode(surrogate,text,b,source,clip)].filter(Boolean):[];
+    const turned=text?null:rotation(b,css.transform,surrogate.offsetWidth,surrogate.offsetHeight);
     surrogate.remove();
     if (!intersects(b,clip)) return null;
-    return {kind:"frame",name:pseudoName==="::before"?"Surface highlight":"Surface detail",...b,css,backgroundAssets:backgroundAssets(css),children};
+    return {kind:"frame",name:pseudoName==="::before"?"Surface highlight":"Surface detail",...b,...turned,css,backgroundAssets:backgroundAssets(css),children};
   }
 
   function scan(e, clip) {

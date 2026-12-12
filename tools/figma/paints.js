@@ -197,23 +197,58 @@ function nativeCorners(node, css, width, height) {
   else for (let i = 0; i < corners.length; i++) node[corners[i]] = values[i];
 }
 
-function polygonBackground(figma, node, clip, paint, width, height) {
-  const match = /^polygon\((.*)\)$/.exec(clip || "");
+/* A clip-path drawn as its shape, filled with the background: polygon(), circle(), ellipse() and inset(), as the bubbles' shape marks
+   use them (app/ui.css: .shapes .b-*::after). */
+function clipShapeBackground(figma, node, clip, paint, width, height) {
+  const match = /^(polygon|circle|ellipse|inset)\((.*)\)$/.exec((clip || "").trim());
   if (!match || !paint) return false;
-  const points = cssParts(match[1]).map(point => {
-    const [x, y] = cssParts(point, " ");
-    return [fraction(x, width, 0) * width, fraction(y, height, 0) * height];
-  });
-  if (points.length < 3) return false;
-  const polygon = figma.createVector();
-  polygon.name = "Shape";
-  node.insertChild(0, polygon);
-  polygon.vectorPaths = [{windingRule: "NONZERO",
-    data: points.map(([x, y], i) => `${i ? "L" : "M"} ${x} ${y}`).join(" ") + " Z"}];
-  polygon.x = polygon.y = 0;
-  polygon.constraints = { horizontal: "SCALE", vertical: "SCALE" };
-  polygon.strokes = [];
-  bubbleAssignPaints(polygon, "fills", [paint]);
+  const [, kind, body] = match;
+  const length = (value, size) => value === undefined ? 0 : fraction(value, size, 0) * size;
+  let shape;
+  if (kind === "polygon") {
+    const points = cssParts(body).map(point => {
+      const [x, y] = cssParts(point, " ");
+      return [fraction(x, width, 0) * width, fraction(y, height, 0) * height];
+    });
+    if (points.length < 3) return false;
+    shape = figma.createVector();
+    node.insertChild(0, shape);
+    shape.vectorPaths = [{windingRule: "NONZERO",
+      data: points.map(([x, y], i) => `${i ? "L" : "M"} ${x} ${y}`).join(" ") + " Z"}];
+    shape.x = shape.y = 0;
+  } else if (kind === "inset") {
+    const [edges, round] = body.split(/\s+round\s+/);
+    const values = cssParts(edges, " ");
+    const [top, right = top, bottom = top, left = right] = values;
+    const x = length(left, width), y = length(top, height);
+    const w = width - x - length(right, width), h = height - y - length(bottom, height);
+    if (w <= 0 || h <= 0) return false;
+    shape = figma.createRectangle();
+    node.insertChild(0, shape);
+    shape.resize(w, h);
+    shape.x = x;
+    shape.y = y;
+    if (round) shape.cornerRadius = Math.min(w / 2, h / 2, length(cssParts(round, " ")[0], Math.min(width, height)));
+  } else {
+    const [radii, at = "50% 50%"] = body.split(/\s+at\s+/);
+    const [cx, cy] = cssParts(at, " ");
+    const sizes = cssParts(radii, " ");
+    const diagonal = Math.sqrt(width * width + height * height) / Math.SQRT2;
+    const side = Math.min(width, height) / 2;   // closest-side, the default
+    const rx = kind === "circle" ? (sizes[0] && sizes[0] !== "closest-side" ? length(sizes[0], diagonal) : side)
+      : (sizes[0] && sizes[0] !== "closest-side" ? length(sizes[0], width) : width / 2);
+    const ry = kind === "circle" ? rx : (sizes[1] && sizes[1] !== "closest-side" ? length(sizes[1], height) : height / 2);
+    if (rx <= 0 || ry <= 0) return false;
+    shape = figma.createEllipse();
+    node.insertChild(0, shape);
+    shape.resize(rx * 2, ry * 2);
+    shape.x = length(cx, width) - rx;
+    shape.y = length(cy, height) - ry;
+  }
+  shape.name = "Shape";
+  shape.constraints = { horizontal: "SCALE", vertical: "SCALE" };
+  shape.strokes = [];
+  bubbleAssignPaints(shape, "fills", [paint]);
   return true;
 }
 
@@ -265,8 +300,8 @@ async function applyVisuals(figma, node, descriptor, context) {
     const base = parsePaintColor(css.backgroundColor);
     if (base?.a > 0) layers.unshift({paint: context.boundColor(base), name: "Base color"});
     const first = layers.shift();
-    const isPolygon = first && !layers.length && polygonBackground(figma, node, css.clipPath, first.paint, width, height);
-    bubbleAssignPaints(node, "fills", first && !isPolygon ? [first.paint] : []);
+    const isShape = first && !layers.length && clipShapeBackground(figma, node, css.clipPath, first.paint, width, height);
+    bubbleAssignPaints(node, "fills", first && !isShape ? [first.paint] : []);
     // Figma child order is explicit here, so multi-layer CSS glazes stay in order.
     for (let i = 0; i < layers.length; i++) {
       const layer = layers[i];

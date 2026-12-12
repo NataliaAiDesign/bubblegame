@@ -418,6 +418,12 @@ async function renderBubbleCapture(figma, capture, options = {}) {
       if (layer.type !== "INSTANCE" || kind !== "image") layer.name = descriptor.name || kind;
       layer.x = x - originX;
       layer.y = y - originY;
+      if (descriptor.matrix) {
+        // Turn the layer about its centre, as CSS does: the capture's x, y, w, h are its own, unturned box.
+        const [a, b, c, d] = descriptor.matrix;
+        const cx = x - originX + width / 2, cy = y - originY + height / 2;
+        layer.relativeTransform = [[a, c, cx - (a * width + c * height) / 2], [b, d, cy - (b * width + d * height) / 2]];
+      }
       constrain(layer, descriptor);
       return layer;
     }
