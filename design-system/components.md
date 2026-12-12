@@ -30,7 +30,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Nest` | — | `Nest` |
 | `Powerup icon` | Kind = Swap, Rainbow, Fire, Mega, Plus10 | `PowerupIcon` |
 | `Chains` | Cracked (boolean) | `Chains` |
-| `Logo` | — | `Logo` (and the loading screen's) |
+| `Logo` | Bubble Burst wordmark (image); Dragon Rescue subtitle (text) | `Logo` and the loading screen |
 
 ## Title and journey map (`app/src/screens/title.js`, `app/src/screens/home.js`)
 

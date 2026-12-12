@@ -37,9 +37,9 @@ a { color: var(--p-yellow-300); }
 /* the hero: the pitch on the left, the game in a phone on the right */
 .hero .wrap { display: grid; grid-template-columns: 1fr 380px; gap: 56px; align-items: center; padding: 64px 0 40px; }
 .kicker { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--p-alpha-white-15); border: 1px solid var(--p-alpha-white-30); color: var(--p-yellow-300); }
-.hero h1 { margin: 18px 0 6px; display: flex; flex-direction: column; transform: rotate(-2deg); transform-origin: left; }
-.hero h1 .l1 { font-size: 76px; line-height: 80px; font-weight: 900; background: linear-gradient(180deg, var(--p-yellow-300), var(--p-orange-500)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 5px 0 var(--p-ink-900)); }
-.hero h1 .l2 { font-size: 44px; line-height: 50px; font-weight: 900; }
+.hero h1 { margin: 18px 0 6px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.hero-wordmark { display: block; width: min(100%, 415px); height: auto; filter: drop-shadow(0 6px 8px var(--p-alpha-black-25)); }
+.hero-subtitle { font-size: 38px; line-height: 44px; font-weight: 900; color: var(--p-gold-100); }
 .hero .pitch { max-width: 520px; margin: 20px 0 28px; font-size: 20px; line-height: 30px; }
 .ctas { display: flex; flex-wrap: wrap; gap: 14px; }
 .cta { display: inline-flex; align-items: center; gap: 10px; height: 60px; padding: 0 30px; border-radius: 999px; color: var(--p-white); font-size: 22px; font-weight: 900; text-decoration: none;
@@ -99,7 +99,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
 }
 @media (max-width: 560px) {
   .bar nav { display: none; }
-  .hero h1 .l1 { font-size: 54px; line-height: 58px; } .hero h1 .l2 { font-size: 32px; line-height: 38px; }
+  .hero-subtitle { font-size: 32px; line-height: 38px; }
   .steps, .frames { grid-template-columns: 1fr; }
   .ts { grid-template-columns: 1fr; } .ts > span { grid-row: auto; }
   .block h2 { font-size: 34px; line-height: 40px; }
@@ -116,7 +116,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
   <section class="hero"><div class="wrap">
     <div>
       <span class="kicker t-bold-14">A bubble shooter for iOS and Android</span>
-      <h1><span class="l1">Bubble Burst</span><span class="l2 outlined">Dragon Rescue</span></h1>
+      <h1>
+        <img class="hero-wordmark" src="app/art/title-wordmark.png" alt="Bubble Burst" width="838" height="348" draggable="false" />
+        <span class="hero-subtitle outlined">Dragon Rescue</span>
+      </h1>
       <p class="pitch muted">Aim, shoot, match three. Clear the board to rescue the dragon eggs: the fewer shots it takes, the more eggs fly home to the eyrie.</p>
       <div class="ctas">
         <a class="cta" href="app/">▶ Play now</a>

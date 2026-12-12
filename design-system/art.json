@@ -93,6 +93,10 @@
       "prompt": "A game power-up icon: a small stack of three glossy bubbles (red, blue, yellow) with a bold green plus sign beside them. No numbers or letters."
     },
     {
+      "id": "title-wordmark", "replaces": "The Bubble Burst wordmark on the title, loading screen, and website", "size": [307, 128], "gen": "1536x1024",
+      "prompt": "Original sculpted wordmark on transparent alpha. Exact words Bubble BURST, stacked closely in ice cyan and honey gold with deep indigo depth, a little lavender dragon-tail curl and a few glass bubbles. No subtitle or backdrop."
+    },
+    {
       "id": "title-terrace", "replaces": "The title screen's backdrop", "size": [393, 852], "gen": "1024x1536", "opaque": true,
       "prompt": "The original purple baby dragon sits on a sunlit crystal-island terrace. Feet and tail rest on a broad sandstone shelf with natural contact shadows. Aqua crystals, soft flowers and misty floating islands frame the scene, with a clear blue top third for live title text."
     },

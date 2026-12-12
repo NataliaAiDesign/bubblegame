@@ -15,7 +15,7 @@ import { POPUPS, setPopupNav } from "./screens/popups.js";
 import { PopupLayer } from "./ui/popup.js";
 import { AdLayer } from "./ui/ad-layer.js";
 
-const app = document.getElementById("app"), stage = document.getElementById("stage");
+const app = document.getElementById("app"), stage = document.getElementById("stage"), layers = document.getElementById("layers");
 startStage(app, stage);
 
 const routes = [
@@ -27,7 +27,7 @@ const frame = new URLSearchParams(location.search).get("frame");
 if (frame) history.replaceState(null, "", "#/");
 // Keep older level links working, with the journey map as their parent.
 const levelPath = (path) => /^\/play\/\d+$/.test(path) ? "/map" + path : path;
-const nav = createNav(document.getElementById("layers"), routes, levelPath);
+const nav = createNav(layers, routes, levelPath);
 setPopupNav(nav);
 
 // the popups and the ad go over every screen; "Shapes on bubbles" is a class on the stage
@@ -46,6 +46,11 @@ const SPLASH_MS = frame ? 0 : reducedMotion() ? 500 : 1500;
 setTimeout(() => {
   if (app.classList.contains("hold-splash")) return;
   app.classList.add("launched");
+  layers.inert = false;
   const splash = document.getElementById("splash");
-  if (splash) { splash.classList.add("gone"); setTimeout(() => splash.remove(), 450); }
+  if (splash) {
+    splash.inert = true;
+    splash.classList.add("gone");
+    setTimeout(() => splash.remove(), 450);
+  }
 }, SPLASH_MS);

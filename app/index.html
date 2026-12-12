@@ -27,12 +27,15 @@
 <body>
 <div id="app">
   <div id="stage">
-    <div id="layers"></div>
+    <div id="layers" inert></div>
     <div id="overlay"></div>
     <!-- Loading: plain HTML and CSS, so it shows before any script has loaded; src/main.js fades it out. Figma: "Loading". -->
     <div id="splash" aria-label="Loading">
       <div class="sp-sky"></div>
-      <div class="sp-logo"><span class="l1 t-black-48 outlined">Bubble Burst</span><span class="l2 t-black-32 outlined">Dragon Rescue</span></div>
+      <h1 class="sp-logo game-name">
+        <img class="game-wordmark" src="art/title-wordmark.png" alt="Bubble Burst" width="838" height="348" draggable="false" />
+        <span class="game-subtitle t-black-24">Dragon Rescue</span>
+      </h1>
       <div class="sp-bubbles" aria-hidden="true"><i class="b-r"></i><i class="b-y"></i><i class="b-b"></i><i class="b-g"></i><i class="b-p"></i></div>
       <img class="sp-dragon" src="art/dragon-idle.png" alt="" width="162" height="162" />
       <div class="sp-bar"><i></i></div>

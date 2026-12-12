@@ -24,27 +24,7 @@
 .title-hero {
   position: relative;
   align-self: start;
-  padding: 54px 18px 0;
-}
-.game-name {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: center;
-  color: var(--p-ice-50);
-  text-align: center;
-  text-shadow: 0 2px 0 var(--p-glass-950), 0 5px 15px var(--p-glass-950);
-}
-.game-name > :first-child {
-  letter-spacing: -.035em;
-  transform: skewX(-5deg);
-  -webkit-text-stroke: 3px var(--p-glass-800);
-  paint-order: stroke fill;
-}
-.game-name > :last-child {
-  color: var(--p-gold-100);
-  -webkit-text-stroke: 2px var(--p-glass-800);
-  paint-order: stroke fill;
+  padding: 16px 18px 0;
 }
 .title-actions {
   position: relative;

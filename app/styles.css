@@ -68,9 +68,28 @@ ul, ol { list-style: none; }
 #splash { position: absolute; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; transition: opacity .4s ease; }
 #splash.gone { opacity: 0; pointer-events: none; }
 #splash .sp-sky { z-index: -1; }
-.sp-logo, .logo { display: flex; flex-direction: column; align-items: center; text-align: center; transform: skewX(-5deg); animation: logo-in .7s var(--ease-spring) both; }
-.sp-logo .l1, .logo .l1 { color: var(--p-gold-100); }
-.sp-logo .l2, .logo .l2 { margin-top: -2px; }
+.game-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+}
+.game-wordmark {
+  display: block;
+  width: min(100%, 307px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 5px var(--p-alpha-black-25));
+}
+.game-subtitle {
+  color: var(--p-gold-100);
+  -webkit-text-stroke: 2px var(--p-glass-800);
+  paint-order: stroke fill;
+  text-shadow: 0 2px 4px var(--p-glass-950);
+}
+.sp-logo { animation: logo-in .7s var(--ease-spring) both; }
+.sp-logo .game-wordmark { width: 272px; }
 .sp-bubbles { display: flex; gap: 8px; }
 .sp-bubbles i { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, var(--l) 0 8%, var(--m) 50%, var(--d)); animation: hop 1s ease-in-out infinite; }
 .sp-bubbles i:nth-child(2) { animation-delay: .12s; } .sp-bubbles i:nth-child(3) { animation-delay: .24s; } .sp-bubbles i:nth-child(4) { animation-delay: .36s; } .sp-bubbles i:nth-child(5) { animation-delay: .48s; }
