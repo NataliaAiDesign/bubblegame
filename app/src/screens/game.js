@@ -182,7 +182,7 @@ export function Game({ params }) {
 
   const shake = game.shake;
   const tutorial = game.level && game.level.teach === "aim" && !save.seen("aim") && game.shots === game.level.shots;
-  // opened straight on /play/n (a link, a reload): the level starts in the effect above; until then, only the sky
+  // opened straight on /map/play/n (a link, a reload): the level starts in the effect above; until then, only the sky
   if (!game.board || !game.level || game.level.n !== n) return html`<div class="screen game"><div class="sky" aria-hidden="true"></div></div>`;
   return html`<div class="screen game">
     <div class="sky" aria-hidden="true"></div>

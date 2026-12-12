@@ -50,10 +50,10 @@ Then run `python3 tools/build.py`: the app uses each picture that exists and the
 
 ```
 app/                 the game (index.html, styles: styles.css, ui.css, home.css, game.css, popups.css)
-  src/main.js        the stage, the routes (/ is the map, /play/<n> a level), the popups and the ad layer
+  src/main.js        the stage, the routes (/, /map and /map/play/<n>), the popups and the ad layer
   src/core/          stage scaling, navigation, save, config (remote config defaults), analytics, ads, sound, frames
   src/game/          levels.js (the 30 levels), board.js (the hex grid), engine.js (the game's state and rules)
-  src/screens/       home.js (the journey map), game.js (gameplay), popups.js (every popup, Settings and Debug)
+  src/screens/       title.js (the title), home.js (the journey map), game.js (gameplay), popups.js (popups, Settings and Debug)
   src/ui/            kit.js (buttons, capsules, bubbles, toggles), art.js (the illustrations), popup.js, ad-layer.js
 design-system/       tokens.json, frames.json, components.md, art.json; tokens.css is generated
 website/index.html   the website

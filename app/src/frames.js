@@ -6,13 +6,23 @@ export const FRAMES = [
     "group": "Main screens"
   },
   {
+    "id": "title",
+    "name": "Title",
+    "group": "Main screens"
+  },
+  {
     "id": "home-first",
-    "name": "Home - First time",
+    "name": "Journey map - First time",
     "group": "Main screens"
   },
   {
     "id": "home",
-    "name": "Home",
+    "name": "Journey map",
+    "group": "Main screens"
+  },
+  {
+    "id": "map-moon",
+    "name": "Journey map - Moonlit Isles",
     "group": "Main screens"
   },
   {

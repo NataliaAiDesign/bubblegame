@@ -26,21 +26,21 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Egg` | State = Lit, Grey, Empty; Tint = Red, Yellow, Blue; Wings (boolean) | `Egg` |
 | `Coin` | — | `Coin` |
 | `Chest` | Open (boolean) | `Chest` |
-| `Island` | Kind = Dawn, Ember, Moon | `Island` |
+| `Island` | Kind = Dawn, Ember, Moon; Landmark (boolean) | `Island` |
 | `Nest` | — | `Nest` |
 | `Powerup icon` | Kind = Swap, Rainbow, Fire, Mega, Plus10 | `PowerupIcon` |
 | `Chains` | Cracked (boolean) | `Chains` |
 | `Logo` | — | `Logo` (and the loading screen's) |
 
-## Home (`app/src/screens/home.js`)
+## Title and journey map (`app/src/screens/title.js`, `app/src/screens/home.js`)
 
 | Figma name | Properties | App |
 |---|---|---|
+| `Title/Hero` | Title and subtitle (text); Dragon (instance) | `Title` |
 | `Map/Node` | State = Done, Current, Locked; Level (text); Hard (boolean) | `MapNode` |
 | `Map/Path` | — (a trail, and the done part over it) | `MapPath` |
-| `Map/Island header` | Name (text) | in `Home` |
+| `Map/Island header` | Name (text); Landmark (instance) | `MapIsland` |
 | `Home/Chest bar` | State = Locked, Filling; Eggs (text, "17/25"); Time (text) | `ChestBar` |
-| `Home/Hero` | Title and subtitle (text); Dragon (instance) | in `Home` |
 | `Home/Top bar` | Coins (text) | in `Home` |
 
 ## Gameplay (`app/src/screens/game.js`)

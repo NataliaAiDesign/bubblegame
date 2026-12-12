@@ -94,8 +94,8 @@ export function Chest({ open = false, cls = "" }) {
 }
 
 /** Island: Kind=Dawn | Ember | Moon. A floating island for the journey map */
-export function Island({ kind = "dawn", cls = "", w = 140 }) {
-  const pic = painted("island-" + kind, "island " + cls); if (pic) return pic;
+export function Island({ kind = "dawn", landmark = false, cls = "", w = 140 }) {
+  const pic = painted((landmark ? "landmark-" : "island-") + kind, "island " + cls); if (pic) return pic;
   const top = kind === "ember" ? "orange-500" : kind === "moon" ? "blue-300" : "green-500";
   const topL = kind === "ember" ? "yellow-300" : kind === "moon" ? "white" : "green-300";
   return html`<svg class=${"art island " + cls} viewBox="0 0 140 90" width=${w} aria-hidden="true">

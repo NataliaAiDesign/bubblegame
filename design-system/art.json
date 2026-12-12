@@ -50,15 +50,27 @@
     },
     {
       "id": "island-dawn", "replaces": "Island kind=dawn", "size": [140, 90], "gen": "1536x1024",
-      "prompt": "A small floating island for a level map: bright green grassy top with a round little tree and a couple of flowers, rocky earth underside tapering to a point, tiny pebbles falling, sunny cheerful mood."
+      "prompt": "An oval floating stepping stone: pale sandstone, mint meadow grass, small cyan crystals along the far edge, and a tapered underside with a clear place for a level marker."
     },
     {
       "id": "island-ember", "replaces": "Island kind=ember", "size": [140, 90], "gen": "1536x1024",
-      "prompt": "A small floating volcanic island for a level map: dark rock with glowing orange lava cracks, a tiny smoking volcano peak, warm ember particles, rocky underside tapering to a point."
+      "prompt": "An oval floating stepping stone: lavender basalt with warm amber seams, tiny coral crystals, and a clear place for a level marker."
     },
     {
       "id": "island-moon", "replaces": "Island kind=moon", "size": [140, 90], "gen": "1536x1024",
-      "prompt": "A small floating island for a level map at night: silvery blue-violet grass, glowing teal crystals and a small crescent-moon shaped rock, rocky underside tapering to a point, soft moonlight glow."
+      "prompt": "An oval floating stepping stone: periwinkle slate, frosted silvery moss, blue crystals and a clear place for a level marker."
+    },
+    {
+      "id": "landmark-dawn", "replaces": "Island kind=dawn landmark=true", "size": [192, 189], "gen": "1024x1024",
+      "prompt": "Sunny Shores: a floating grass terrace with a sandstone arch, cyan crystals, and a small waterfall spilling off its edge."
+    },
+    {
+      "id": "landmark-ember", "replaces": "Island kind=ember landmark=true", "size": [192, 189], "gen": "1024x1024",
+      "prompt": "Emberpeak: a tiny volcanic arch with warm peach light in its hollow, coral crystals and terraced purple rock."
+    },
+    {
+      "id": "landmark-moon", "replaces": "Island kind=moon landmark=true", "size": [192, 189], "gen": "1024x1024",
+      "prompt": "Moonlit Isles: a periwinkle slate ledge with two glowing teal crystal clusters, a silver arch and lavender moss."
     },
     {
       "id": "pu-swap", "replaces": "PowerupIcon kind=swap", "size": [40, 40], "gen": "1024x1024",

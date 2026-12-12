@@ -22,7 +22,10 @@ import { timeLeft } from "./home.js";
 let nav = null;   // main.js gives the popups the navigation
 export const setPopupNav = (n) => { nav = n; };
 const close = () => popups.close();
-const goHome = () => { popups.close(); nav.replace("/"); };
+const returnToMap = () => {
+  if (nav.route?.pattern === "/map/play/:n") nav.back();
+  else if (nav.path !== "/map") nav.replace("/map");
+};
 const CoinAmount = ({ n, cls = "" }) => html`<span class=${"coin-amount " + cls}><${Coin} /><b class="t-black-24">${n}</b></span>`;
 
 // ---- Level complete: 0-3 eggs by shots left; +20 coins; Double coins (ad) or Continue ----
@@ -34,7 +37,7 @@ function LevelComplete() {
     popups.close();
     if (!wasDoubled) await ads.interstitial("afterWin");
     if (save.shouldAskRate(game.level.n)) { popups.open("rate", { level: game.level.n }); return; }
-    nav.replace("/");
+    returnToMap();
   };
   const double = async () => {
     if (await ads.rewarded("double_coins")) {
@@ -82,14 +85,14 @@ function Continue() {
 // ---- Level failed: eggs from this try are lost; Try again (free) or Home ----
 function LevelFailed() {
   const again = async () => { popups.close(); await ads.interstitial("afterFail"); game.restart(); };
-  const home = async () => { popups.close(); await ads.interstitial("afterFail"); nav.replace("/"); };
+  const home = async () => { popups.close(); await ads.interstitial("afterFail"); returnToMap(); };
   return html`<${Popup} title="Level failed" tone="lose" onClose=${home}>
     <${PopupArt}><${Dragon} mood="sad" /></${PopupArt}>
     <p class="lead t-extrabold-20">Level ${game.level.n}</p>
     <p class="body t-bold-14">The eggs from this try are lost. Try again: no lives needed.</p>
     <div class="popup-actions">
       <${Button} kind="primary" icon="restart" wide onClick=${again}>Try again</${Button}>
-      <${Button} kind="secondary" icon="home" wide onClick=${home}>Home</${Button}>
+      <${Button} kind="secondary" icon="home" wide onClick=${home}>Journey map</${Button}>
     </div>
   </${Popup}>`;
 }
@@ -97,7 +100,7 @@ function LevelFailed() {
 // ---- Leave level?: from Pause; leaving counts as failed; Keep playing is the main button ----
 function LeaveLevel() {
   useStore(save);
-  const leave = async () => { failLevel("quit"); popups.close(); await ads.interstitial("afterLeave"); nav.replace("/"); };
+  const leave = async () => { failLevel("quit"); popups.close(); await ads.interstitial("afterLeave"); returnToMap(); };
   const s = save.settings;
   return html`<${Popup} title="Paused" onClose=${close}>
     <p class="lead t-extrabold-20">Leave level?</p>
@@ -176,7 +179,7 @@ function ChestOpen() {
 // ---- Rate us: after a win at set levels ----
 function RateUs() {
   const n = popups.data.level;
-  const answer = (rated) => { save.askedRate(n, rated); track("rate_us", { level: n, choice: rated ? "rate" : "no" }); popups.close(); if (nav.path !== "/") nav.replace("/"); };
+  const answer = (rated) => { save.askedRate(n, rated); track("rate_us", { level: n, choice: rated ? "rate" : "no" }); popups.close(); returnToMap(); };
   return html`<${Popup} title="Enjoying Bubble Burst?" compactTitle onClose=${() => answer(false)}>
     <${PopupArt}><${Dragon} mood="happy" /></${PopupArt}>
     <p class="body t-bold-14">Your baby dragon would love a few stars on the store.</p>
@@ -214,7 +217,7 @@ function Settings() {
 // ---- Debug panel (QA builds): set level, win, lose, bubbles left, coins and powerups, eggs and the chest, frames, the event log ----
 function Debug() {
   useStore(save); useStore(analytics); useStore(config);
-  const inGame = nav && nav.route && nav.route.pattern === "/play/:n" && game.level;
+  const inGame = nav && nav.route && nav.route.pattern === "/map/play/:n" && game.level;
   const [lvl, setLvl] = useState(save.level);
   const cfg = config.get();
   const B = ({ onClick, children }) => html`<button class="dbg-b" onClick=${onClick}>${children}</button>`;
@@ -222,8 +225,8 @@ function Debug() {
     <div class="dbg-scroll">
       <section><h3 class="t-bold-11">Level</h3><div class="dbg-row">
         <label class="dbg-num"><input type="number" min="1" max=${LEVELS.length} value=${lvl} onInput=${(e) => setLvl(+e.target.value)} /></label>
-        <${B} onClick=${() => { save.sample({ level: lvl, coins: save.coins }); close(); nav.replace("/"); }}>Set level</${B}>
-        <${B} onClick=${() => { close(); nav.replace("/play/" + lvl); }}>Play it</${B}>
+        <${B} onClick=${() => { save.sample({ level: lvl, coins: save.coins }); close(); returnToMap(); }}>Set level</${B}>
+        <${B} onClick=${() => { close(); nav.replace("/map/play/" + lvl); }}>Play it</${B}>
         ${inGame && html`<${B} onClick=${() => { close(); game.end("win"); }}>Win level</${B}><${B} onClick=${() => { close(); game.end("lose"); }}>Lose level</${B}>
           <${B} onClick=${() => { close(); game.setShots(5); }}>5 bubbles left</${B}><${B} onClick=${() => { close(); game.setShots(1); }}>1 left</${B}>`}
       </div></section>

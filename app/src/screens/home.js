@@ -1,19 +1,16 @@
-/* Home: the journey map. A winding path up over floating islands, a node a level: done ones coloured, the current one in gold, the next ones locked. Top: coins and Settings. Bottom: the Egg Chest bar with its timer, Play ("Level 12") and the
-   banner. Play starts the level at once: no pre-level popup, no lives (design document, "Journey map").
-   Figma: "Home" frames, built from Home/Top bar, Map/Node (State=Done | Current | Locked), Map/Island header, Home/Chest bar, Button,
-   BannerAd. */
+/* Journey map: 30 levels across three floating islands. The chest, coins and next playable level stay within reach. */
 import { html, useEffect, useRef } from "../../vendor/htm-preact.js";
 import { useStore } from "../core/store.js";
 import { save } from "../core/save.js";
 import { config } from "../core/config.js";
 import { popups } from "../core/popups.js";
 import { sound } from "../core/sound.js";
-import { LEVELS, ISLANDS } from "../game/levels.js";
+import { LEVELS, ISLANDS, islandOf } from "../game/levels.js";
 import { Button, IconButton, CoinCapsule, BannerAd, Icon } from "../ui/kit.js";
-import { Dragon, Chest } from "../ui/art.js";
+import { Dragon, Island, Chest } from "../ui/art.js";
 
-const STEP = 92, TOP = 128, BOTTOM = 89;                    // the map's spacing, its room above the last node and below the first
-const nodeX = (n) => 196 + Math.sin(n * 1.1) * 82;
+const STEP = 111, TOP = 124, BOTTOM = 105;
+const nodeX = (n) => 196 + Math.sin(n * 1.1) * 93;
 const mapH = () => TOP + (LEVELS.length - 1) * STEP + BOTTOM;
 const nodeY = (n) => mapH() - BOTTOM - (n - 1) * STEP;
 
@@ -22,27 +19,49 @@ export function timeLeft(ms) {
   return d ? `${d}d ${h % 24}h` : `${h}h ${Math.max(0, Math.floor(ms / 6e4) % 60)}m`;
 }
 
-function MapPath() {
-  const pts = LEVELS.map((l) => [nodeX(l.n), nodeY(l.n)]);
-  let d = `M${pts[0][0]} ${pts[0][1]}`;
-  for (let i = 1; i < pts.length; i++) {
-    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], my = (y0 + y1) / 2;
-    d += ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`;
+function trail(lastLevel) {
+  let path = `M${nodeX(1)} ${nodeY(1)}`;
+  for (let n = 2; n <= lastLevel; n++) {
+    const x0 = nodeX(n - 1), x1 = nodeX(n), y0 = nodeY(n - 1), y1 = nodeY(n);
+    const bend = (y0 + y1) / 2;
+    path += ` C${x0} ${bend} ${x1} ${bend} ${x1} ${y1}`;
   }
-  const doneTo = Math.min(save.level, LEVELS.length) - 1;
-  let dDone = `M${pts[0][0]} ${pts[0][1]}`;
-  for (let i = 1; i <= doneTo; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], my = (y0 + y1) / 2; dDone += ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`; }
+  return path;
+}
+
+function MapPath({ level }) {
+  const path = trail(LEVELS.length), reached = trail(level);
   return html`<svg class="map-path" width="393" height=${mapH()} aria-hidden="true">
-    <path d=${d} class="trail" /><path d=${dDone} class="trail done" />
+    <path d=${path} class="trail edge" />
+    <path d=${path} class="trail ice" />
+    <path d=${reached} class="trail done" />
+    <path d=${path} class="trail lights" />
   </svg>`;
 }
 
+function MapIsland({ island, next }) {
+  const y = nodeY(island.from), start = next ? nodeY(next.from) + 93 : 0;
+  const side = nodeX(island.from) > 196 ? "left" : "right";
+  return html`
+    <div class=${"zone " + island.sky} style=${`top:${start}px;height:${y + 93 - start}px`} aria-hidden="true"></div>
+    <div class=${"island-landmark " + side} style=${`top:${y - 117}px`} aria-hidden="true">
+      <${Island} kind=${island.sky} landmark cls="landmark-art" />
+    </div>
+    <div class=${`island-head ${island.sky} ${side}`} style=${`top:${y + 42}px`}>
+      <h2 class="t-extrabold-16">${island.name}</h2>
+    </div>`;
+}
+
 export function MapNode({ n, state, onClick }) {
-  const label = state === "locked" ? `Level ${n}, locked` : state === "current" ? `Level ${n}, play` : `Level ${n}, done`;
-  return html`<button class=${"node " + state} style=${`left:${nodeX(n)}px;top:${nodeY(n)}px`} onClick=${onClick} disabled=${state === "locked"} aria-label=${label}>
-    <span class="node-face"><b class=${state === "locked" ? "t-extrabold-16" : "t-black-24"}>${n}</b></span>
-    ${state === "locked" && html`<span class="node-lock"><${Icon} name="lock" /></span>`}
-    ${LEVELS[n - 1].hard && state !== "locked" && html`<span class="hard t-bold-11">HARD</span>`}
+  const x = nodeX(n), current = state === "current", locked = state === "locked", island = islandOf(n);
+  const label = `Level ${n}, ${locked ? "locked" : current ? "play" : "done"}`;
+  return html`<button class=${"node " + state} style=${`left:${x}px;top:${nodeY(n)}px`}
+      onClick=${onClick} disabled=${locked} aria-label=${label} aria-current=${current ? "step" : undefined}>
+    <${Island} kind=${island.sky} cls="node-island" />
+    ${current && html`<${Dragon} cls=${"node-guide " + (x > 196 ? "left" : "right")} />`}
+    <span class="node-face"><b class=${locked ? "t-extrabold-16" : "t-black-24"}>${n}</b></span>
+    ${locked && html`<span class="node-lock"><${Icon} name="lock" /></span>`}
+    ${LEVELS[n - 1].hard && !locked && html`<span class="hard t-bold-11">HARD</span>`}
   </button>`;
 }
 
@@ -62,42 +81,46 @@ export function ChestBar({ onClick }) {
 
 export function Home({ nav }) {
   useStore(save);
+  useStore(nav);
   const scroller = useRef(null);
   const n = save.level;
-  // open on the current level
+  const reached = Math.min(n, LEVELS.length);
+  const onMap = nav.path === "/map";
+
   useEffect(() => {
-    const el = scroller.current; if (!el) return;
-    el.scrollTop = nodeY(n) - el.clientHeight * 0.55;
-  }, []);
-  // a full chest opens itself
-  useEffect(() => { if (save.chestOpen && save.chest.eggs >= config.get().chestEggs && !popups.name) setTimeout(() => popups.open("chest-open"), 500); }, [save.chest.eggs]);
-  const play = () => { sound.tap(); nav.go("/play/" + n); };
+    const el = scroller.current;
+    if (el) el.scrollTop = nodeY(reached) - el.clientHeight * .59;
+  }, [reached]);
+
+  const chestReady = save.chestOpen && save.chest.eggs >= config.get().chestEggs;
+  useEffect(() => {
+    if (!onMap || !chestReady || popups.name) return;
+    const timer = setTimeout(() => {
+      if (nav.path === "/map" && !popups.name) popups.open("chest-open");
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [onMap, chestReady]);
+
+  const play = (level) => { sound.tap(); nav.go("/map/play/" + level); };
   const state = (k) => (k < n || (save.finished && k <= n) ? "done" : k === n ? "current" : "locked");
   return html`<div class="screen home">
     <div class="sky" aria-hidden="true"></div>
-    <header class="topbar">
+    <header class="topbar map-top">
+      <${IconButton} icon="back" label="Back to title" onClick=${() => { sound.tap(); nav.back(); }} />
+      <h1 class="t-extrabold-20">Journey map</h1>
       <${CoinCapsule} coins=${save.coins} />
-      <span class="grow"></span>
       <${IconButton} icon="gear" label="Settings" onClick=${() => popups.open("settings")} />
     </header>
-    <section class="home-hero" aria-labelledby="game-title">
-      <h1 id="game-title"><span class="t-black-48">Bubble<br />Burst</span><span class="t-extrabold-16">Dragon Rescue</span></h1>
-      <${Dragon} cls="home-dragon" />
-    </section>
-    <div class="map-scroll" ref=${scroller} role="region" aria-label="Journey map">
+    <div class="map-scroll" ref=${scroller} role="region" aria-label="Levels">
       <div class="map" style=${`height:${mapH()}px`}>
-        ${ISLANDS.map((isl, i) => {
-          const y0 = nodeY(isl.from) + 68, y1 = i + 1 < ISLANDS.length ? nodeY(ISLANDS[i + 1].from) + 68 : 0;
-          return html`<div class=${"zone " + isl.sky} style=${`top:${y1}px;height:${y0 - y1}px`}></div>`;
-        })}
-        <${MapPath} />
-        ${ISLANDS.map((isl) => html`<div class="island-head" style=${`top:${nodeY(isl.from) + 48}px`}><span class="t-extrabold-16 outlined-soft">${isl.name}</span></div>`)}
-        ${LEVELS.map((l) => html`<${MapNode} key=${l.n} n=${l.n} state=${state(l.n)} onClick=${() => { sound.tap(); nav.go("/play/" + l.n); }} />`)}
+        ${ISLANDS.map((island, i) => html`<${MapIsland} key=${island.sky} island=${island} next=${ISLANDS[i + 1]} />`)}
+        <${MapPath} level=${reached} />
+        ${LEVELS.map(({ n: level }) => html`<${MapNode} key=${level} n=${level} state=${state(level)} onClick=${() => play(level)} />`)}
       </div>
     </div>
     <footer class="home-foot">
-      <${ChestBar} onClick=${() => popups.open(save.chest.eggs >= config.get().chestEggs ? "chest-open" : "chest-info")} />
-      <${Button} kind="primary" icon="play" wide onClick=${play}>${save.finished ? "Play again" : `Play level ${n}`}</${Button}>
+      <${ChestBar} onClick=${() => popups.open(chestReady ? "chest-open" : "chest-info")} />
+      <${Button} kind="primary" icon="play" wide onClick=${() => play(reached)}>${save.finished ? "Play again" : `Play level ${reached}`}</${Button}>
       <${BannerAd} />
     </footer>
   </div>`;

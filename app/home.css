@@ -1,7 +1,7 @@
-/* Home: the journey map (screens/home.js) */
-.home {
+/* The title and the illustrated journey map share the crystal sky. */
+.title-screen, .home {
   display: grid;
-  grid-template-rows: auto 225px minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
 }
 .topbar {
   position: relative;
@@ -10,50 +10,74 @@
   align-items: center;
   gap: 10px;
 }
-.home .topbar { grid-row: 1; padding: calc(var(--safe-t) + 12px) 16px 0; }
-
-.home-hero {
+.title-top {
+  justify-content: flex-end;
+  padding: calc(var(--safe-t) + 12px) 16px 0;
+}
+.title-hero {
   position: relative;
   isolation: isolate;
   display: flex;
-  align-items: center;
-  padding: 0 0 18px 24px;
-}
-.home-hero h1 {
-  position: relative;
-  z-index: 1;
-  display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  color: var(--p-ice-50);
-  text-shadow: 0 3px 16px var(--p-glass-950), 0 1px 3px var(--p-glass-950);
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  padding: 8px 18px 0;
 }
-.home-hero h1 > :first-child {
-  line-height: .88;
-  letter-spacing: -.055em;
-  transform: skewX(-7deg);
-}
-.home-hero h1 > :last-child {
-  color: var(--p-gold-100);
-  letter-spacing: .045em;
-}
-.home-dragon {
-  position: absolute;
-  right: 11px;
-  bottom: 2px;
-  width: 225px;
-  height: 225px;
-  object-fit: contain;
-  filter: drop-shadow(0 14px 14px color-mix(in srgb, var(--p-glass-950) 48%, transparent));
-}
-.home-hero::after {
+.title-hero::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 14px 0 0;
-  background: radial-gradient(ellipse at 69% 48%, color-mix(in srgb, var(--p-ice-400) 45%, transparent), transparent 62%);
+  inset: 8% 0 0;
+  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--p-ice-400) 56%, transparent), transparent 62%);
 }
+.game-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  color: var(--p-ice-50);
+  text-align: center;
+  text-shadow: 0 2px 0 var(--p-glass-950), 0 5px 15px var(--p-glass-950);
+}
+.game-name > :first-child {
+  letter-spacing: -.035em;
+  transform: skewX(-5deg);
+  -webkit-text-stroke: 3px var(--p-glass-800);
+  paint-order: stroke fill;
+}
+.game-name > :last-child {
+  color: var(--p-gold-100);
+  -webkit-text-stroke: 2px var(--p-glass-800);
+  paint-order: stroke fill;
+}
+.title-dragon {
+  width: 306px;
+  height: 306px;
+  object-fit: contain;
+  filter: drop-shadow(0 19px 15px color-mix(in srgb, var(--p-glass-950) 44%, transparent));
+}
+.title-actions {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 26px 20px calc(var(--safe-b) + 49px);
+  background: linear-gradient(transparent, color-mix(in srgb, var(--p-glass-950) 78%, transparent));
+}
+.title-actions .btn { max-width: 270px; }
+
+.map-top {
+  gap: 8px;
+  padding: calc(var(--safe-t) + 12px) 12px 12px;
+  background: linear-gradient(color-mix(in srgb, var(--p-glass-950) 67%, transparent), transparent);
+}
+.map-top h1 {
+  flex: 1;
+  min-width: 0;
+  color: var(--p-ice-50);
+  text-shadow: 0 2px 4px var(--p-glass-950);
+}
+.map-top .capsule { padding-right: 9px; }
 
 .map-scroll {
   position: relative;
@@ -61,61 +85,119 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  mask-image: linear-gradient(transparent, black 27px);
+  mask-image: linear-gradient(transparent, black 20px, black calc(100% - 14px), transparent);
 }
 .map-scroll::-webkit-scrollbar { display: none; }
-.map { position: relative; width: 393px; }
-.zone { position: absolute; inset-inline: 0; pointer-events: none; }
-.zone.dawn { background: radial-gradient(ellipse at 50% 76%, color-mix(in srgb, var(--p-ice-400) 24%, transparent), transparent 70%); }
-.zone.ember { background: radial-gradient(ellipse at 50% 64%, color-mix(in srgb, var(--p-gold-400) 30%, transparent), transparent 72%); }
-.zone.moon { background: radial-gradient(ellipse at 50% 64%, color-mix(in srgb, var(--p-purple-300) 34%, transparent), transparent 72%); }
+.map { position: relative; width: 393px; isolation: isolate; }
+.zone { position: absolute; inset-inline: 0; z-index: -3; pointer-events: none; }
+.zone.dawn { background: radial-gradient(ellipse at 32% 79%, color-mix(in srgb, var(--p-ice-400) 32%, transparent), transparent 70%); }
+.zone.ember { background: radial-gradient(ellipse at 62% 74%, color-mix(in srgb, var(--p-orange-300) 38%, transparent), transparent 74%); }
+.zone.moon { background: radial-gradient(ellipse at 38% 55%, color-mix(in srgb, var(--p-purple-300) 40%, transparent), transparent 72%); }
+.island-landmark {
+  position: absolute;
+  z-index: -2;
+  width: 192px;
+  height: 189px;
+  pointer-events: none;
+}
+.island-landmark.left { left: 3px; }
+.island-landmark.right { right: 3px; }
+.island-landmark .landmark-art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 13px 12px var(--p-alpha-black-25));
+}
+.map-path { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: visible; }
+.map-path .trail { fill: none; stroke-linecap: round; }
+.map-path .edge { stroke: color-mix(in srgb, var(--p-glass-950) 35%, transparent); stroke-width: 17; }
+.map-path .ice { stroke: color-mix(in srgb, var(--p-ice-400) 70%, transparent); stroke-width: 11; }
+.map-path .done { stroke: var(--p-gold-400); stroke-width: 11; filter: drop-shadow(0 0 5px var(--p-gold-100)); }
+.map-path .lights { stroke: var(--p-cream-50); stroke-width: 2.5; stroke-dasharray: .1 8; }
 
-.map-path { position: absolute; inset: 0; pointer-events: none; }
-.map-path .trail { fill: none; stroke: var(--p-alpha-white-30); stroke-width: 2.5; stroke-dasharray: 3 7; stroke-linecap: round; }
-.map-path .trail.done { stroke: var(--p-gold-100); stroke-width: 3; filter: drop-shadow(0 0 5px var(--p-gold-400)); }
-.island-head { position: absolute; inset-inline: 0; display: flex; justify-content: center; pointer-events: none; }
-.island-head span {
-  padding: 5px 19px;
-  border: 1px solid var(--p-alpha-white-30);
-  border-radius: 8px;
-  background: var(--glass-fill);
-  color: var(--p-ice-50);
-  letter-spacing: .035em;
-  box-shadow: var(--glass-shadow);
+.island-head {
+  --island-ribbon: url("art/ribbon-sky.png");
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 180px;
+  height: 51px;
+  pointer-events: none;
+  background: var(--island-ribbon) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 4px 4px var(--p-alpha-black-25));
+}
+.island-head.ember { --island-ribbon: url("art/ribbon-coral.png"); }
+.island-head.moon { --island-ribbon: url("art/ribbon-violet.png"); }
+.island-head.left { left: 9px; }
+.island-head.right { right: 9px; }
+.island-head h2 {
+  transform: translateY(-4px);
+  color: var(--p-cream-50);
+  text-shadow: 0 1px 2px var(--p-glass-950);
+  -webkit-text-stroke: 1.5px var(--p-glass-950);
+  paint-order: stroke fill;
 }
 
-/* Map/Node: State=Done | Current | Locked */
+/* Map/Node: the jewel sits on its painted island. */
 .node {
   position: absolute;
-  width: 57px;
-  height: 57px;
+  width: 55px;
+  height: 55px;
   padding: 0;
   border: 0;
-  border-radius: 20px;
+  border-radius: 50%;
   background: none;
   transform: translate(-50%, -50%);
 }
+.node-island {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: 138px;
+  height: 92px;
+  transform: translate(-50%, -12%);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 6px var(--p-alpha-black-25));
+}
+.node-guide {
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  width: 56px;
+  height: 56px;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 3px var(--p-alpha-black-25));
+}
+.node-guide.left { right: calc(100% - 4px); }
+.node-guide.right { left: calc(100% - 4px); }
 .node-face {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
   height: 100%;
-  border: 1px solid var(--p-ice-200);
+  border: 2px solid var(--p-ice-200);
   border-radius: inherit;
-  background: linear-gradient(145deg, var(--p-ice-400), var(--p-glass-600) 66%);
-  color: var(--p-white);
-  box-shadow: var(--glass-shadow);
+  background: radial-gradient(ellipse at 29% 12%, var(--p-ice-200), var(--p-ice-400) 34%, var(--p-glass-600) 76%);
+  color: var(--p-glass-950);
+  box-shadow: inset 0 1px 1px var(--p-white), 0 4px 0 var(--p-glass-800), 0 7px 8px var(--p-alpha-black-25);
   transition: transform var(--dur-fast) var(--ease-out);
 }
-.node.current { z-index: 2; width: 66px; height: 66px; }
+.node.current { z-index: 2; width: 65px; height: 65px; }
 .node.current .node-face {
   border-color: var(--p-gold-100);
-  background: linear-gradient(145deg, var(--p-gold-100), var(--p-gold-400));
-  color: var(--p-glass-950);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--p-gold-100) 30%, transparent), 0 0 22px color-mix(in srgb, var(--p-gold-100) 44%, transparent), var(--glass-shadow);
+  background: radial-gradient(ellipse at 31% 11%, var(--p-cream-50), var(--p-gold-100) 33%, var(--p-gold-400) 78%);
+  box-shadow: inset 0 1px 1px var(--p-white), 0 4px 0 var(--p-yellow-700),
+    0 0 0 4px color-mix(in srgb, var(--p-gold-100) 30%, transparent), 0 0 20px var(--p-gold-100);
 }
 .node.locked { cursor: default; }
-.node.locked .node-face { border-color: var(--p-alpha-white-30); background: var(--glass-fill); color: var(--p-ice-200); }
+.node.locked .node-face {
+  border-color: var(--p-alpha-white-30);
+  background: radial-gradient(ellipse at 33% 10%, var(--p-glass-600), var(--p-glass-800) 70%);
+  color: var(--p-ice-50);
+}
+.node.locked .node-island { opacity: .88; }
 .node-lock {
   position: absolute;
   right: -4px;
@@ -124,13 +206,13 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  border: 1px solid var(--p-alpha-white-30);
-  border-radius: 7px;
+  border: 1px solid var(--p-alpha-white-70);
+  border-radius: 50%;
   background: var(--p-glass-800);
   color: var(--p-ice-200);
 }
-.node-lock .icon { width: 14px; height: 14px; }
-.node .hard { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); }
+.node-lock .icon { width: 13px; height: 13px; }
+.node .hard { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); }
 .node:not(.locked):active .node-face { transform: translateY(2px); }
 
 /* Egg Chest, Play and the ad slot */
