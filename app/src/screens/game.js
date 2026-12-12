@@ -1,5 +1,5 @@
 /* Gameplay (design document, "Gameplay elements"): 1 the top bar (Pause, the level, coins), 2 the egg bar, 3 the board, 4 the aim line,
-   5 the dragon shooter (loaded and next bubble, the bubbles-left counter; tap it to swap), 6 the eyrie, 7 the powerup bar, 8 the banner.
+   5 the dragon shooter (loaded and next bubble, a free swap and the bubbles-left counter), 6 the eyrie, 7 the powerup bar, 8 the banner.
    Figma: "Gameplay" frames, built from Game/Top bar, Game/Egg bar, Bubble, Game/Shooter, Game/Eyrie, Game/Powerup slot (State=Owned |
    Buy | Locked | Armed | Glow), BannerAd. */
 import { html, useEffect, useRef, useState } from "../../vendor/htm-preact.js";
@@ -27,7 +27,7 @@ const TEACH = {
   rocks: { title: "Rocks!", text: "Nothing pops a rock. Pop what holds it up to drop it." },
 };
 
-function TopBar({ nav }) {
+function TopBar() {
   useStore(save);
   return html`<header class="topbar game-top">
     <${IconButton} icon="pause" label="Pause" onClick=${() => { sound.tap(); popups.open("leave"); }} />
@@ -39,9 +39,13 @@ function TopBar({ nav }) {
 /** Game/Egg bar: how much of the board is cleared, with the three eggs at their rescue points; an egg out of reach is grey */
 function EggBar() {
   const at = config.get().eggRescue;
-  return html`<div class="egg-bar" role="img" aria-label=${`${Math.round(game.cleared * 100)}% cleared, ${game.eggsInReach} eggs in reach`}>
-    <span class="bar"><i style=${`width:${game.cleared * 100}%`}></i></span>
-    ${at.map((x, i) => html`<span class=${"bar-egg" + (game.rescued > i ? " got" : "")} style=${`left:${x * 100}%`}><${Egg} state=${game.inReach(i) ? "lit" : "grey"} tint=${["r", "y", "b"][i]} /></span>`)}
+  const progress = Math.round(game.cleared * 100);
+  return html`<div class="egg-hud" role="img" aria-label=${`${progress}% cleared, ${game.eggsInReach} eggs in reach`}>
+    <div class="egg-hud-label t-bold-14"><span>Egg rescue</span><span>${progress}%</span></div>
+    <div class="egg-bar">
+      <span class="bar"><i style=${`width:${game.cleared * 100}%`}></i></span>
+      ${at.map((x, i) => html`<span class=${"bar-egg" + (game.rescued > i ? " got" : "")} style=${`left:${x * 100}%`}><${Egg} state=${game.inReach(i) ? "lit" : "grey"} tint=${["r", "y", "b"][i]} /></span>`)}
+    </div>
   </div>`;
 }
 
@@ -82,14 +86,18 @@ function Eyrie() {
 function Shooter({ onSwap }) {
   const loaded = game.armed === "rainbow" ? "w" : game.armed === "mega" ? "m" : game.current;
   const low = game.shots <= config.get().plus10At;
+  const canSwap = game.phase === "ready" && game.next && config.get().freeSwap && !game.armed;
   return html`<div class="shooter" style=${`left:${game.launcher.x}px;top:${game.launcher.y}px`}>
-    <button class="dragon-btn" aria-label="Swap the loaded and next bubble" onClick=${onSwap}>
+    <button class="dragon-btn" aria-label="Swap bubbles with the dragon" tabIndex="-1" onClick=${onSwap} disabled=${!canSwap}>
       <${Dragon} mood=${game.phase === "won" ? "happy" : game.phase === "lost" ? "sad" : "idle"} cls=${game.armed === "fire" ? "breathing" : ""} />
     </button>
     ${loaded && !game.shot && game.armed !== "fire" && html`<${Bubble} v=${loaded} x=${0} y=${0} cls="loaded" />`}
     ${game.armed === "fire" && html`<i class="flame-ball" aria-hidden="true"></i>`}
-    ${game.next && html`<div class="next" aria-label=${"Next bubble"}><${Bubble} v=${game.next} x=${0} y=${0} cls="mini" /></div>`}
-    <div class=${"counter" + (low ? " low" : "")} aria-label=${`${game.shots} bubbles left`}><b class="t-black-24 outlined-soft">${game.shots}</b></div>
+    ${game.next && html`<button class="next" aria-label="Swap the loaded and next bubble" onClick=${onSwap} disabled=${!canSwap}>
+      <${Bubble} v=${game.next} x=${0} y=${0} cls="mini" />
+      <span class="next-label t-bold-11"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h11m-3-3 3 3-3 3m4 3H3m3-3-3 3 3 3" /></svg>Swap</span>
+    </button>`}
+    <div class=${"counter" + (low ? " low" : "")}><b class="t-black-24 outlined-soft">${game.shots}</b><span class="t-bold-11">Shots left</span></div>
   </div>`;
 }
 
@@ -103,25 +111,33 @@ function ColorPicker() {
 
 function PowerupBar() {
   useStore(save);
-  const pu = config.get().powerups, n = game.level.n;
+  const { powerups: pu, plus10At, plus10MaxUses } = config.get(), n = game.level.n;
   return html`<nav class="pu-bar" aria-label="Powerups">${POWERUPS.map((p) => {
     const locked = n < pu[p.id].unlock, owned = save.owned(p.id), armed = game.armed === p.id || (p.id === "swap" && game.picker);
-    const usable = p.id !== "plus10" || (game.shots <= config.get().plus10At && game.plus10Used < config.get().plus10MaxUses);
-    const state = locked ? "locked" : armed ? "armed" : !usable ? "dim" : owned ? "owned" : "buy";
-    const tap = () => { if (locked || !usable) return; sound.tap(); if (!owned && !armed) popups.open("buy", { powerup: p.id }); else game.arm(p.id); };
-    return html`<button class=${"pu " + state + (p.id === "plus10" && usable && !locked ? " glow" : "")} onClick=${tap} disabled=${locked}
-        aria-label=${locked ? `${p.name}, unlocks at level ${pu[p.id].unlock}` : `${p.name}${owned ? `, ${owned} left` : ", buy"}`}>
+    const capped = p.id === "plus10" && game.plus10Used >= plus10MaxUses;
+    const needsFewerShots = p.id === "plus10" && game.shots > plus10At;
+    const unavailable = locked || capped || needsFewerShots;
+    const state = locked ? "locked" : armed ? "armed" : unavailable ? "dim" : owned ? "owned" : "buy";
+    const detail = locked ? `unlocks at level ${pu[p.id].unlock}` : capped ? "use limit reached for this level" :
+      needsFewerShots ? `available at ${plus10At} shots or fewer` : owned ? `${owned} left` : "buy";
+    const tap = () => { sound.tap(); if (!owned && !armed) popups.open("buy", { powerup: p.id }); else game.arm(p.id); };
+    return html`<button class=${"pu " + state + (p.id === "plus10" && !unavailable ? " glow" : "")} onClick=${tap} disabled=${unavailable}
+        aria-label=${`${p.name}, ${detail}`} aria-pressed=${owned && p.id !== "plus10" && p.id !== "swap" ? armed : undefined}
+        aria-expanded=${p.id === "swap" && owned ? armed : undefined}>
       <${PowerupIcon} kind=${p.id} />
-      ${locked ? html`<span class="pu-badge lock"><${Icon} name="lock" /></span>` : owned ? html`<span class="pu-badge t-bold-14">${owned}</span>` : html`<span class="pu-badge plus"><${Icon} name="plus" /></span>`}
+      ${locked || capped ? html`<span class="pu-badge lock"><${Icon} name="lock" /></span>` :
+        needsFewerShots ? html`<span class="pu-badge t-bold-11">≤${plus10At}</span>` :
+        armed ? html`<span class="pu-badge ready"><${Icon} name="check" /></span>` :
+        owned ? html`<span class="pu-badge t-bold-14">${owned}</span>` : html`<span class="pu-badge plus"><${Icon} name="plus" /></span>`}
     </button>`;
   })}</nav>`;
 }
 
-/** Level 1: a hand drags the aim line, with "Drag to aim, let go to shoot!" until the first shot */
+/** Level 1: matching and aiming basics until the first shot */
 function Tutorial() {
   return html`<div class="tutorial" aria-live="polite">
     <div class="hand" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M18 44c-4-4-9-10-10-14-1-3 2-5 5-3l4 4V10a3 3 0 0 1 6 0v12l1-4a3 3 0 0 1 6 1l1-1a3 3 0 0 1 5 2l1 1a3 3 0 0 1 5 2v9c0 6-3 10-6 12z" /></svg></div>
-    <p class="tip t-extrabold-20 outlined">Drag to aim, let go to shoot!</p>
+    <p class="tip"><b class="t-extrabold-16">Match 3 bubbles of the same colour</b><span class="t-bold-14">Drag to aim. Release to shoot.</span></p>
   </div>`;
 }
 
@@ -131,10 +147,11 @@ function Hint({ title, text, icon, onClose }) {
   </button></div>`;
 }
 
-export function Game({ params, nav }) {
+export function Game({ params }) {
   useStore(game);
   const n = +params.n;
   const field = useRef(null);
+  const aimingPointer = useRef(null);
   const [hint, setHint] = useState(null);
 
   useEffect(() => {
@@ -165,27 +182,44 @@ export function Game({ params, nav }) {
     if (p.y > game.launcher.y - 24) return null;
     return Math.atan2(p.x - game.launcher.x, game.launcher.y - p.y);
   };
-  const down = (e) => { if (e.button > 0 || e.target.closest("button")) return; field.current.setPointerCapture(e.pointerId); game.aim(angleAt(e)); };
-  const move = (e) => { if (e.pointerType === "mouse" || e.buttons) game.aim(angleAt(e)); };
+  const down = (e) => {
+    if (e.button !== 0 || !e.isPrimary || aimingPointer.current !== null || e.target.closest("button")) return;
+    aimingPointer.current = e.pointerId;
+    field.current.setPointerCapture(e.pointerId);
+    game.aim(angleAt(e));
+  };
+  const move = (e) => {
+    if (e.pointerId === aimingPointer.current || (aimingPointer.current === null && e.pointerType === "mouse")) game.aim(angleAt(e));
+  };
   const up = (e) => {
-    if (e.target.closest && e.target.closest("button")) return;
-    const a = angleAt(e);
+    if (e.pointerId !== aimingPointer.current) return;
+    aimingPointer.current = null;
+    const a = e.button === 0 ? angleAt(e) : null;
     if (a == null) { game.aim(null); return; }
-    game.aim(a); game.fire(); if (hint && game.level.n > 1) setHint(null);
+    const before = game.shots;
+    game.aim(a);
+    game.fire();
+    if (game.shots >= before) return;
+    if (hint && game.level.n > 1) setHint(null);
     if (game.level.teach === "aim") save.see("aim");
   };
-  const leave = (e) => { if (e.pointerType === "mouse") game.aim(null); };
+  const cancel = (e) => {
+    if (e.pointerId !== aimingPointer.current) return;
+    aimingPointer.current = null;
+    game.aim(null);
+  };
+  const leave = (e) => { if (e.pointerType === "mouse" && aimingPointer.current === null) game.aim(null); };
 
   const shake = game.shake;
   const tutorial = game.level && game.level.teach === "aim" && !save.seen("aim") && game.shots === game.level.shots;
-  // opened straight on /play/n (a link, a reload): the level starts in the effect above; until then, only the sky
+  // opened straight on /map/play/n (a link, a reload): the level starts in the effect above; until then, only the sky
   if (!game.board || !game.level || game.level.n !== n) return html`<div class="screen game"><div class="sky" aria-hidden="true"></div></div>`;
   return html`<div class="screen game">
-    <div class="sky" aria-hidden="true"><i class="cloud c1"></i><i class="cloud c2"></i></div>
-    <${TopBar} nav=${nav} />
+    <div class="sky" aria-hidden="true"></div>
+    <${TopBar} />
     <${EggBar} />
     <div class="playfield" ref=${field} onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerLeave=${leave}
-        onPointerCancel=${() => game.aim(null)}>
+        onPointerCancel=${cancel} onLostPointerCapture=${cancel}>
       <div class=${"board shake-" + (shake % 2)} key=${"b" + shake}>
         ${B.cells(game.board).map((q) => html`<${Bubble} key=${q.r + "," + q.c} v=${q.v} x=${q.x} y=${q.y} />`)}
       </div>

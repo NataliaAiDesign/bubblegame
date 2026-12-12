@@ -1,5 +1,16 @@
 /* Bubble Burst design system: generated from design-system/tokens.json by tools/build.py. Do not edit. */
 :root {
+  --p-leaf-300: #daf787;
+  --p-leaf-500: #8bdb44;
+  --p-leaf-800: #397726;
+  --p-glass-950: #111d37;
+  --p-glass-800: #21395d;
+  --p-glass-600: #416d96;
+  --p-ice-50: #f3f9ff;
+  --p-ice-200: #cbeaff;
+  --p-ice-400: #86d9eb;
+  --p-gold-100: #ffe9ae;
+  --p-gold-400: #f4bb57;
   --p-night-950: #0f0833;
   --p-night-900: #1a0f52;
   --p-night-800: #2b1880;
@@ -17,6 +28,9 @@
   --p-green-300: #b8ff8a;
   --p-green-500: #3fd94a;
   --p-green-700: #138a2a;
+  --p-green-900: #17431d;
+  --p-berry-500: #e743aa;
+  --p-berry-800: #892166;
   --p-blue-300: #a6dcff;
   --p-blue-500: #2e95ff;
   --p-blue-700: #0b4fc2;

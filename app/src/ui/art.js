@@ -94,8 +94,8 @@ export function Chest({ open = false, cls = "" }) {
 }
 
 /** Island: Kind=Dawn | Ember | Moon. A floating island for the journey map */
-export function Island({ kind = "dawn", cls = "", w = 140 }) {
-  const pic = painted("island-" + kind, "island " + cls); if (pic) return pic;
+export function Island({ kind = "dawn", landmark = false, cls = "", w = 140 }) {
+  const pic = painted((landmark ? "landmark-" : "island-") + kind, "island " + cls); if (pic) return pic;
   const top = kind === "ember" ? "orange-500" : kind === "moon" ? "blue-300" : "green-500";
   const topL = kind === "ember" ? "yellow-300" : kind === "moon" ? "white" : "green-300";
   return html`<svg class=${"art island " + cls} viewBox="0 0 140 90" width=${w} aria-hidden="true">
@@ -141,11 +141,11 @@ export const Chains = ({ cracked }) => html`<svg class=${"chains" + (cracked ? "
   ${cracked && html`<path d="M17 15l3 4-2 3 3 3" stroke=${v("white")} stroke-width="1.6" fill="none" />`}
 </svg>`;
 
-/** Logo: the title, two lines, with the baby dragon's egg in the O */
-export const Logo = ({ cls = "" }) => html`<div class=${"logo " + cls}>
-  <span class="l1 t-black-48 outlined">Bubble Burst</span>
-  <span class="l2 t-black-32 outlined">Dragon Rescue</span>
-</div>`;
+/** The illustrated Bubble Burst name with an accessible wordmark and live subtitle. */
+export const Logo = () => html`<h1 class="game-name">
+  <img class="game-wordmark" src="art/title-wordmark.png" alt="Bubble Burst" width="838" height="348" draggable="false" />
+  <span class="game-subtitle t-black-24">Dragon Rescue</span>
+</h1>`;
 
 /** Sparkles: a few twinkling four-point stars, scattered over an area (decoration) */
 export const Sparkles = ({ n = 8, cls = "" }) => html`<div class=${"sparkles " + cls} aria-hidden="true">${Array.from({ length: n }, (_, i) => html`<i class=${"sp s" + (i % 8)}></i>`)}</div>`;

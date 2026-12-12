@@ -1,6 +1,6 @@
 {
   "about": "The painted artwork of Bubble Burst: Dragon Rescue. Until it is made, the app draws each piece as a simple SVG (app/src/ui/art.js), so every screen works without it. Each asset here has the prompt that makes it (tools/art.py sends them to OpenAI's image API; or paste the prompt into ChatGPT and save the picture as app/art/<id>.png), the size it is drawn at in the app (points, 1 pt = 1 px on the 393-wide stage), and the SVG component it replaces. Pictures are illustrations: in Figma they are image fills, not vectors, and they carry no colour tokens.",
-  "style": "Cute, glossy, premium mobile-game illustration for a bubble shooter called Bubble Burst: Dragon Rescue. Soft 3D look like a modern casual game: rounded chunky shapes, thick clean silhouette, soft rim light, bright saturated candy colours, gentle sparkle highlights, no outlines thicker than the shapes need. Night-sky fantasy world with floating islands. Friendly for all ages. Centered subject, fully inside the frame with a small margin, on a fully transparent background. No text, no letters, no watermark, no border, no drop shadow on the background.",
+  "style": "Soft 3D casual-game illustration for Bubble Burst: Dragon Rescue. Rounded, clean silhouettes with frosted blue, lavender and teal reflected light, subdued highlights and warm gold accents. The world is a luminous crystal archipelago. Friendly for all ages. Centered subject, fully inside the frame with a small margin, on a fully transparent background. No text, no letters, no watermark, no border, no drop shadow on the background.",
   "palette": "Deep night purples (#1a0f52, #2b1880, #4a32c4), warm pink dawn (#ff8fd0), bubble colours red #ff3b57, orange #ff8a1f, yellow #ffd21f, green #3fd94a, blue #2e95ff, purple #a04dff, teal accents #3fe0d0, cream #fff8ec, gold coins #ffd21f to #c79100.",
   "out": "app/art",
   "assets": [
@@ -42,23 +42,35 @@
     },
     {
       "id": "chest-closed", "replaces": "Chest open=false", "size": [92, 80], "gen": "1024x1024",
-      "prompt": "A closed treasure chest, purple wood (#a04dff) with gold metal bands and a gold egg-shaped lock, rounded chunky proportions, seen from the front and slightly above."
+      "prompt": "A closed silver-blue and indigo ceramic chest with restrained gold metal bands and an aqua diamond latch, viewed in rounded three-quarter perspective."
     },
     {
       "id": "chest-open", "replaces": "Chest open=true", "size": [120, 104], "gen": "1024x1024",
-      "prompt": "The same purple treasure chest with gold bands, lid flung open, warm golden light and sparkles bursting out, gold coins and a small rainbow orb peeking over the rim."
+      "prompt": "The same silver-blue and indigo chest with gold bands and an aqua diamond latch, open to reveal three cream dragon eggs lit by soft golden light."
     },
     {
       "id": "island-dawn", "replaces": "Island kind=dawn", "size": [140, 90], "gen": "1536x1024",
-      "prompt": "A small floating island for a level map: bright green grassy top with a round little tree and a couple of flowers, rocky earth underside tapering to a point, tiny pebbles falling, sunny cheerful mood."
+      "prompt": "An oval floating stepping stone: pale sandstone, mint meadow grass, small cyan crystals along the far edge, and a tapered underside with a clear place for a level marker."
     },
     {
       "id": "island-ember", "replaces": "Island kind=ember", "size": [140, 90], "gen": "1536x1024",
-      "prompt": "A small floating volcanic island for a level map: dark rock with glowing orange lava cracks, a tiny smoking volcano peak, warm ember particles, rocky underside tapering to a point."
+      "prompt": "An oval floating stepping stone: lavender basalt with warm amber seams, tiny coral crystals, and a clear place for a level marker."
     },
     {
       "id": "island-moon", "replaces": "Island kind=moon", "size": [140, 90], "gen": "1536x1024",
-      "prompt": "A small floating island for a level map at night: silvery blue-violet grass, glowing teal crystals and a small crescent-moon shaped rock, rocky underside tapering to a point, soft moonlight glow."
+      "prompt": "An oval floating stepping stone: periwinkle slate, frosted silvery moss, blue crystals and a clear place for a level marker."
+    },
+    {
+      "id": "landmark-dawn", "replaces": "Island kind=dawn landmark=true", "size": [192, 189], "gen": "1024x1024",
+      "prompt": "Sunny Shores: a floating grass terrace with a sandstone arch, cyan crystals, and a small waterfall spilling off its edge."
+    },
+    {
+      "id": "landmark-ember", "replaces": "Island kind=ember landmark=true", "size": [192, 189], "gen": "1024x1024",
+      "prompt": "Emberpeak: a tiny volcanic arch with warm peach light in its hollow, coral crystals and terraced purple rock."
+    },
+    {
+      "id": "landmark-moon", "replaces": "Island kind=moon landmark=true", "size": [192, 189], "gen": "1024x1024",
+      "prompt": "Moonlit Isles: a periwinkle slate ledge with two glowing teal crystal clusters, a silver arch and lavender moss."
     },
     {
       "id": "pu-swap", "replaces": "PowerupIcon kind=swap", "size": [40, 40], "gen": "1024x1024",
@@ -81,8 +93,32 @@
       "prompt": "A game power-up icon: a small stack of three glossy bubbles (red, blue, yellow) with a bold green plus sign beside them. No numbers or letters."
     },
     {
+      "id": "title-wordmark", "replaces": "The Bubble Burst wordmark on the title, loading screen, and website", "size": [307, 128], "gen": "1536x1024",
+      "prompt": "Original sculpted wordmark on transparent alpha. Exact words Bubble BURST, stacked closely in ice cyan and honey gold with deep indigo depth, a little lavender dragon-tail curl and a few glass bubbles. No subtitle or backdrop."
+    },
+    {
+      "id": "title-terrace", "replaces": "The title screen's backdrop", "size": [393, 852], "gen": "1024x1536", "opaque": true,
+      "prompt": "The original purple baby dragon sits on a sunlit crystal-island terrace. Feet and tail rest on a broad sandstone shelf with natural contact shadows. Aqua crystals, soft flowers and misty floating islands frame the scene, with a clear blue top third for live title text."
+    },
+    {
       "id": "sky", "replaces": "the .sky background of every screen", "size": [393, 852], "gen": "1024x1536", "opaque": true,
-      "prompt": "A vertical mobile game background, no characters: a deep purple night sky (#1a0f52 at the top to #0f0833 at the bottom) with a soft pink dawn glow (#ff8fd0) low on the horizon, soft fluffy clouds in violet tones, many tiny twinkling stars, a few distant floating islands as silhouettes. Calm, uncluttered in the middle where the game is played. Fully opaque, fills the whole frame."
+      "prompt": "A vertical, full-bleed crystal-sky archipelago at blue hour, with floating islands, aqua crystals at the outer edges, blue-lavender clouds and a warm horizon. The central play area is calm, with no characters, props, text or interface."
+    },
+    {
+      "id": "ribbon-sky", "replaces": "Popup ribbon tone=Info", "size": [354, 99], "gen": "1536x1024",
+      "prompt": "A blank horizontal arched fabric title ribbon with tucked folded ends on a transparent background. Ocean blue satin with small aquamarine crystals at the folded ends. Keep the central face clear for live text."
+    },
+    {
+      "id": "ribbon-gold", "replaces": "Popup ribbon tone=Win", "size": [354, 99], "gen": "1536x1024",
+      "prompt": "A blank horizontal arched fabric title ribbon with tucked folded ends on a transparent background. Amber satin with honey-gold crystals and warm ochre folds. Keep the central face clear for live text."
+    },
+    {
+      "id": "ribbon-violet", "replaces": "Popup ribbon tone=Lose and Debug", "size": [354, 99], "gen": "1536x1024",
+      "prompt": "A blank horizontal arched fabric title ribbon with tucked folded ends on a transparent background. Lavender satin with amethyst crystals and deep plum folds. Keep the central face clear for live text."
+    },
+    {
+      "id": "ribbon-coral", "replaces": "Popup ribbon tone=Warn", "size": [354, 99], "gen": "1536x1024",
+      "prompt": "A blank horizontal arched fabric title ribbon with tucked folded ends on a transparent background. Warm coral satin with rosy crystals and darker folded ends. Keep the central face clear for live text."
     }
   ]
 }

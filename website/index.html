@@ -37,9 +37,9 @@ a { color: var(--p-yellow-300); }
 /* the hero: the pitch on the left, the game in a phone on the right */
 .hero .wrap { display: grid; grid-template-columns: 1fr 380px; gap: 56px; align-items: center; padding: 64px 0 40px; }
 .kicker { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--p-alpha-white-15); border: 1px solid var(--p-alpha-white-30); color: var(--p-yellow-300); }
-.hero h1 { margin: 18px 0 6px; display: flex; flex-direction: column; transform: rotate(-2deg); transform-origin: left; }
-.hero h1 .l1 { font-size: 76px; line-height: 80px; font-weight: 900; background: linear-gradient(180deg, var(--p-yellow-300), var(--p-orange-500)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 5px 0 var(--p-ink-900)); }
-.hero h1 .l2 { font-size: 44px; line-height: 50px; font-weight: 900; }
+.hero h1 { margin: 18px 0 6px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.hero-wordmark { display: block; width: min(100%, 415px); height: auto; filter: drop-shadow(0 6px 8px var(--p-alpha-black-25)); }
+.hero-subtitle { font-size: 38px; line-height: 44px; font-weight: 900; color: var(--p-gold-100); }
 .hero .pitch { max-width: 520px; margin: 20px 0 28px; font-size: 20px; line-height: 30px; }
 .ctas { display: flex; flex-wrap: wrap; gap: 14px; }
 .cta { display: inline-flex; align-items: center; gap: 10px; height: 60px; padding: 0 30px; border-radius: 999px; color: var(--p-white); font-size: 22px; font-weight: 900; text-decoration: none;
@@ -70,12 +70,20 @@ section.block { padding: 80px 0; }
 .frames-list h3 { margin: 22px 0 10px; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--p-yellow-300); }
 .frames-list h3:first-child { margin-top: 0; }
 .frames { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.frames button { display: flex; flex-direction: column; gap: 4px; width: 100%; min-height: 76px; padding: 12px 16px; border: 2px solid var(--p-alpha-white-15); border-radius: 18px; text-align: left; color: var(--p-white); background: var(--p-alpha-night-950-60); font: inherit; cursor: pointer; }
-.frames button:hover { border-color: var(--p-alpha-white-30); }
-.frames button[aria-pressed="true"] { border-color: var(--p-yellow-300); background: var(--p-night-800); }
-.frames button b { font-size: 16px; font-weight: 800; }
-.frames button span { font-size: 13px; line-height: 18px; color: var(--p-alpha-white-70); }
-.sticky { position: sticky; top: 90px; }
+.frames a { display: flex; flex-direction: column; gap: 4px; min-height: 76px; height: 100%; padding: 12px 16px; border: 2px solid var(--p-alpha-white-15); border-radius: 18px; color: var(--p-white); background: var(--p-alpha-night-950-60); text-decoration: none; }
+.frames a:hover { border-color: var(--p-alpha-white-30); }
+.frames a[aria-current="true"] { border-color: var(--p-yellow-300); background: var(--p-night-800); }
+.frames a b { font-size: 16px; font-weight: 800; }
+.frames a span { font-size: 13px; line-height: 18px; color: var(--p-alpha-white-70); }
+.phone-col { position: sticky; top: 90px; justify-self: center; text-align: center; }
+.phone-col .phone {
+  --preview-height: min(806px, calc(100vh - 152px));
+  --preview-height: min(806px, calc(100dvh - 152px));
+  width: calc(var(--preview-height) * .47146); height: var(--preview-height);
+  padding: min(14px, 2vh); border-radius: clamp(24px, 6vh, 56px);
+}
+.phone-col iframe { width: 100%; height: 100%; border-radius: clamp(16px, 4.5vh, 44px); }
+.preview-open { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; }
 
 /* design system */
 .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
@@ -92,14 +100,20 @@ footer { padding: 40px 0 60px; border-top: 1px solid var(--p-alpha-white-15); co
 footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; }
 
 @media (max-width: 960px) {
-  .hero .wrap, .screens { grid-template-columns: 1fr; }
-  .hero .phone, .screens .phone-col { display: none; }
+  .hero .wrap { grid-template-columns: 1fr; }
+  .hero .phone { display: none; }
   .steps { grid-template-columns: 1fr 1fr; }
-  .frames button { cursor: default; }
+}
+@media (max-width: 960px), (max-height: 439px) {
+  .screens { grid-template-columns: 1fr; }
+  .screens .phone-col { display: none; }
 }
 @media (max-width: 560px) {
-  .bar nav { display: none; }
-  .hero h1 .l1 { font-size: 54px; line-height: 58px; } .hero h1 .l2 { font-size: 32px; line-height: 38px; }
+  html { scroll-padding-top: 108px; }
+  .bar .wrap { flex-wrap: wrap; height: auto; row-gap: 4px; padding: 8px 0 4px; }
+  .bar nav { width: 100%; margin: 0; }
+  .bar nav a { display: grid; flex: 1; place-items: center; min-height: 44px; padding: 6px; font-size: 14px; white-space: nowrap; }
+  .hero-subtitle { font-size: 32px; line-height: 38px; }
   .steps, .frames { grid-template-columns: 1fr; }
   .ts { grid-template-columns: 1fr; } .ts > span { grid-row: auto; }
   .block h2 { font-size: 34px; line-height: 40px; }
@@ -116,7 +130,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
   <section class="hero"><div class="wrap">
     <div>
       <span class="kicker t-bold-14">A bubble shooter for iOS and Android</span>
-      <h1><span class="l1">Bubble Burst</span><span class="l2 outlined">Dragon Rescue</span></h1>
+      <h1>
+        <img class="hero-wordmark" src="app/art/title-wordmark.png" alt="Bubble Burst" width="838" height="348" draggable="false" />
+        <span class="hero-subtitle outlined">Dragon Rescue</span>
+      </h1>
       <p class="pitch muted">Aim, shoot, match three. Clear the board to rescue the dragon eggs: the fewer shots it takes, the more eggs fly home to the eyrie.</p>
       <div class="ctas">
         <a class="cta" href="app/">▶ Play now</a>
@@ -131,55 +148,61 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
 
   <section class="block" id="play"><div class="wrap">
     <h2>How it plays</h2>
-    <p class="lede muted">One tap on Play starts the next level: no lives, no pre-level screen. The baby dragon holds the loaded bubble and the next one.</p>
+    <p class="lede muted">Tap Play to open the journey map, then choose an unlocked level. The baby dragon holds the loaded bubble and the next one.</p>
     <ol class="steps">
-      <li><b>1</b><h3>Aim and shoot</h3><p>Drag to aim: the dotted line bounces off the walls. Let go to shoot. Tap the dragon to swap the two bubbles.</p></li>
+      <li><b>1</b><h3>Aim and shoot</h3><p>Drag to aim: the dotted line bounces off the walls. Let go to shoot. Tap Swap to switch the two bubbles.</p></li>
       <li><b>2</b><h3>Match three</h3><p>Three or more of a colour touching pop. Bubbles left hanging fall and count as cleared.</p></li>
-      <li><b>3</b><h3>Rescue the eggs</h3><p>As the board clears, eggs fly to the eyrie. Win with shots to spare for all three; they fill the Egg Chest on Home.</p></li>
+      <li><b>3</b><h3>Rescue the eggs</h3><p>Clear the board with shots to spare to rescue all three eggs. They fill the Egg Chest on the journey map.</p></li>
       <li><b>4</b><h3>Powerups</h3><p>Swap colour, Rainbow bubble, Fire breath, Mega bubble and +10 bubbles unlock as you go. Chains and rocks come later.</p></li>
     </ol>
   </div></section>
 
   <section class="block" id="screens"><div class="wrap">
     <h2>Every screen</h2>
-    <p class="lede muted">Each one is a future Figma frame, named as it will be there. Pick one to open the game on it, in the phone.</p>
+    <p class="lede muted">Choose a screen to open a live preview.</p>
     <div class="screens">
       <div class="frames-list">
 <!-- @frames -->
 <h3>Main screens</h3>
 <ul class="frames">
-<li><button type="button" data-frame="loading"><b>Loading</b><span>The launch: the logo, the baby dragon and the loading bar.</span></button></li>
-<li><button type="button" data-frame="home-first"><b>Home - First time</b><span>The journey map on a first launch: level 1, 200 coins, the Egg Chest still locked.</span></button></li>
-<li><button type="button" data-frame="home"><b>Home</b><span>The journey map on level 12: done levels coloured, the dragon on the current one, the Egg Chest filling.</span></button></li>
-<li><button type="button" data-frame="settings"><b>Popup - Settings</b><span>Sound, music, vibration, shapes on bubbles, privacy and terms, the version (tap it for the debug panel).</span></button></li>
+<li><a href="app/?frame=loading"><b>Loading</b><span>The launch: the logo, the baby dragon and the loading bar.</span></a></li>
+<li><a href="app/?frame=title"><b>Title</b><span>Bubble Burst and the dragon, with a Play button that opens the journey map.</span></a></li>
+<li><a href="app/?frame=home-first"><b>Journey map - First time</b><span>The journey map on a first launch: level 1, 200 coins, the Egg Chest still locked.</span></a></li>
+<li><a href="app/?frame=home"><b>Journey map</b><span>The journey map on level 12: completed levels, the next stop on Emberpeak, and the Egg Chest filling.</span></a></li>
+<li><a href="app/?frame=map-moon"><b>Journey map - Moonlit Isles</b><span>The final island with its frosted stepping stones and crystal arch, at level 22.</span></a></li>
+<li><a href="app/?frame=settings"><b>Popup - Settings</b><span>Sound, music, vibration, shapes on bubbles, and the version (tap it for the debug panel).</span></a></li>
 </ul>
 <h3>Gameplay</h3>
 <ul class="frames">
-<li><button type="button" data-frame="game-tutorial"><b>Gameplay - Level 1 tutorial</b><span>The first level: a hand drags the aim line, &#x27;Drag to aim, let go to shoot!&#x27;.</span></button></li>
-<li><button type="button" data-frame="game-start"><b>Gameplay - Start</b><span>A level as it opens: the full board, every egg in reach, the powerup bar.</span></button></li>
-<li><button type="button" data-frame="game-aim"><b>Gameplay - Aiming</b><span>A finger on the screen: the dotted aim line bounces off the wall to where the bubble will land.</span></button></li>
-<li><button type="button" data-frame="game-eggs"><b>Gameplay - Eggs rescued</b><span>Most of the board cleared: two eggs in the eyrie, one greyed (too few shots left for it).</span></button></li>
-<li><button type="button" data-frame="game-low"><b>Gameplay - Low bubbles</b><span>Four bubbles left: the counter turns red and +10 lights up.</span></button></li>
-<li><button type="button" data-frame="game-picker"><b>Gameplay - Swap colour</b><span>The Swap colour powerup: a picker of the colours still on the board, over the dragon.</span></button></li>
-<li><button type="button" data-frame="game-fire"><b>Gameplay - Fire breath</b><span>Fire breath armed: the aim line is a straight beam to the top.</span></button></li>
-<li><button type="button" data-frame="game-obstacles"><b>Gameplay - Chains and rocks</b><span>A later level with chained bubbles and rocks.</span></button></li>
-<li><button type="button" data-frame="game-hint"><b>Gameplay - New powerup</b><span>The level a powerup unlocks on: its hint and its 2 free uses.</span></button></li>
+<li><a href="app/?frame=game-tutorial"><b>Gameplay - Level 1 tutorial</b><span>The first level shows how to aim, shoot, and match bubbles.</span></a></li>
+<li><a href="app/?frame=game-start"><b>Gameplay - Start</b><span>A level as it opens: the full board, every egg in reach, the powerup bar.</span></a></li>
+<li><a href="app/?frame=game-aim"><b>Gameplay - Aiming</b><span>A finger on the screen: the dotted aim line bounces off the wall to where the bubble will land.</span></a></li>
+<li><a href="app/?frame=game-eggs"><b>Gameplay - Eggs rescued</b><span>Most of the board cleared: two eggs in the eyrie, one greyed (too few shots left for it).</span></a></li>
+<li><a href="app/?frame=game-low"><b>Gameplay - Low bubbles</b><span>Four bubbles left: the counter turns red and +10 lights up.</span></a></li>
+<li><a href="app/?frame=game-picker"><b>Gameplay - Swap colour</b><span>The Swap colour powerup: a picker of the colours still on the board, over the dragon.</span></a></li>
+<li><a href="app/?frame=game-fire"><b>Gameplay - Fire breath</b><span>Fire breath armed: the aim line is a straight beam to the top.</span></a></li>
+<li><a href="app/?frame=game-obstacles"><b>Gameplay - Chains and rocks</b><span>A later level with chained bubbles and rocks.</span></a></li>
+<li><a href="app/?frame=game-hint"><b>Gameplay - New powerup</b><span>The level a powerup unlocks on: its hint and its 2 free uses.</span></a></li>
 </ul>
 <h3>Popups</h3>
 <ul class="frames">
-<li><button type="button" data-frame="complete"><b>Popup - Level complete</b><span>The board is clear: the eggs won, the shots left, +20 coins, Double coins (ad) or Continue.</span></button></li>
-<li><button type="button" data-frame="continue"><b>Popup - Continue?</b><span>Out of bubbles: +5 by ad or for 100 coins; X gives up.</span></button></li>
-<li><button type="button" data-frame="failed"><b>Popup - Level failed</b><span>Given up: the eggs are lost; Try again (free) or Home.</span></button></li>
-<li><button type="button" data-frame="leave"><b>Popup - Leave level?</b><span>From Pause: Keep playing is the main button; leaving counts as failed.</span></button></li>
-<li><button type="button" data-frame="buy"><b>Popup - Buy powerup</b><span>A powerup with none left: buy one for coins, or one for an ad when short.</span></button></li>
-<li><button type="button" data-frame="chest-info"><b>Popup - Egg Chest</b><span>Tap the chest bar: the eggs so far, the timer, the rewards.</span></button></li>
-<li><button type="button" data-frame="chest-open"><b>Popup - Egg Chest open</b><span>25 eggs: the chest opens; Double all (ad) or Claim.</span></button></li>
-<li><button type="button" data-frame="rate"><b>Popup - Rate us</b><span>After a win at set levels: Rate us or No thanks.</span></button></li>
-<li><button type="button" data-frame="debug"><b>Debug panel</b><span>QA only: set level, win, lose, coins, powerups, eggs, the chest, config presets, the event log.</span></button></li>
+<li><a href="app/?frame=complete"><b>Popup - Level complete</b><span>See the eggs rescued, shots left, and coins earned. Double the coins with an ad or go back to the map.</span></a></li>
+<li><a href="app/?frame=continue"><b>Popup - Continue?</b><span>Out of bubbles: +5 by ad or for 100 coins; X gives up.</span></a></li>
+<li><a href="app/?frame=failed"><b>Popup - Level failed</b><span>Given up: the eggs are lost; Try again (free) or Journey map.</span></a></li>
+<li><a href="app/?frame=leave"><b>Popup - Paused</b><span>See the current level, change sound settings, keep playing, or leave the level.</span></a></li>
+<li><a href="app/?frame=buy"><b>Popup - Buy powerup</b><span>A powerup with none left: buy one for coins, or one for an ad when short.</span></a></li>
+<li><a href="app/?frame=chest-locked"><b>Popup - Egg Chest locked</b><span>Shows when the chest unlocks before the player can collect eggs for it.</span></a></li>
+<li><a href="app/?frame=chest-info"><b>Popup - Egg Chest</b><span>Tap the chest bar: the eggs so far, the timer, the rewards.</span></a></li>
+<li><a href="app/?frame=chest-open"><b>Popup - Egg Chest open</b><span>25 eggs: the chest opens; Double all (ad) or Claim.</span></a></li>
+<li><a href="app/?frame=rate"><b>Popup - Rate us</b><span>After a win at set levels: Rate us or No thanks.</span></a></li>
+<li><a href="app/?frame=debug"><b>Debug panel</b><span>QA only: set level, win, lose, coins, powerups, eggs, the chest, config presets, the event log.</span></a></li>
 </ul>
 <!-- @/frames -->
       </div>
-      <div class="phone-col"><div class="phone sticky"><iframe id="framePhone" src="app/?frame=home" title="The game, on the chosen screen" loading="lazy"></iframe></div></div>
+      <div class="phone-col">
+        <div class="phone"><iframe id="framePhone" src="app/?frame=home" title="Game screen preview" loading="lazy"></iframe></div>
+        <a class="preview-open" id="frameOpen" href="app/?frame=home">Open full-screen preview</a>
+      </div>
     </div>
   </div></section>
 
@@ -189,6 +212,17 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
     <h3 class="sub">Palette</h3>
 <!-- @palette -->
 <ul class="swatches">
+<li class="sw"><i style="background:var(--p-leaf-300)"></i><b>leaf/300</b><code>#daf787</code><span>Sunlit edge of the primary button and active toggle.</span></li>
+<li class="sw"><i style="background:var(--p-leaf-500)"></i><b>leaf/500</b><code>#8bdb44</code><span>Sculpted lime face of the primary button.</span></li>
+<li class="sw"><i style="background:var(--p-leaf-800)"></i><b>leaf/800</b><code>#397726</code><span>Dark green bevel of the primary button and active toggle.</span></li>
+<li class="sw"><i style="background:var(--p-glass-950)"></i><b>glass/950</b><code>#111d37</code><span>The desktop frame and the darkest edge of the crystal-sky playfield.</span></li>
+<li class="sw"><i style="background:var(--p-glass-800)"></i><b>glass/800</b><code>#21395d</code><span>Dark glass controls, footer, and text on light surfaces.</span></li>
+<li class="sw"><i style="background:var(--p-glass-600)"></i><b>glass/600</b><code>#416d96</code><span>The tint of frosted blue controls and level nodes.</span></li>
+<li class="sw"><i style="background:var(--p-ice-50)"></i><b>ice/50</b><code>#f3f9ff</code><span>Frosted dialog highlights and foreground text.</span></li>
+<li class="sw"><i style="background:var(--p-ice-200)"></i><b>ice/200</b><code>#cbeaff</code><span>Secondary text, glass edges and frosted cards.</span></li>
+<li class="sw"><i style="background:var(--p-ice-400)"></i><b>ice/400</b><code>#86d9eb</code><span>Rescue progress, aim dots and active icy highlights.</span></li>
+<li class="sw"><i style="background:var(--p-gold-100)"></i><b>gold/100</b><code>#ffe9ae</code><span>The lit face of the primary action and current level.</span></li>
+<li class="sw"><i style="background:var(--p-gold-400)"></i><b>gold/400</b><code>#f4bb57</code><span>Warm accents, the primary action and the current level.</span></li>
 <li class="sw"><i style="background:var(--p-night-950)"></i><b>night/950</b><code>#0f0833</code><span>The deepest sky: the bottom of the backgrounds, the scrim&#x27;s colour.</span></li>
 <li class="sw"><i style="background:var(--p-night-900)"></i><b>night/900</b><code>#1a0f52</code><span>The sky behind the board and the map.</span></li>
 <li class="sw"><i style="background:var(--p-night-800)"></i><b>night/800</b><code>#2b1880</code><span>The top of the sky gradient, panels on the sky.</span></li>
@@ -206,6 +240,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
 <li class="sw"><i style="background:var(--p-green-300)"></i><b>green/300</b><code>#b8ff8a</code><span>Light: the top of the gradient. Bubble: green. Also the primary button and the islands&#x27; grass.</span></li>
 <li class="sw"><i style="background:var(--p-green-500)"></i><b>green/500</b><code>#3fd94a</code><span>Base. Bubble: green. Also the primary button and the islands&#x27; grass.</span></li>
 <li class="sw"><i style="background:var(--p-green-700)"></i><b>green/700</b><code>#138a2a</code><span>Dark: the rim, a button&#x27;s edge. Bubble: green. Also the primary button and the islands&#x27; grass.</span></li>
+<li class="sw"><i style="background:var(--p-green-900)"></i><b>green/900</b><code>#17431d</code><span>Dark trim and lettering outline on green action buttons.</span></li>
+<li class="sw"><i style="background:var(--p-berry-500)"></i><b>berry/500</b><code>#e743aa</code><span>Bright berry face of rewarded-ad buttons.</span></li>
+<li class="sw"><i style="background:var(--p-berry-800)"></i><b>berry/800</b><code>#892166</code><span>Sculpted bevel of rewarded-ad buttons.</span></li>
 <li class="sw"><i style="background:var(--p-blue-300)"></i><b>blue/300</b><code>#a6dcff</code><span>Light: the top of the gradient. Bubble: blue. Also the secondary button and the progress fills.</span></li>
 <li class="sw"><i style="background:var(--p-blue-500)"></i><b>blue/500</b><code>#2e95ff</code><span>Base. Bubble: blue. Also the secondary button and the progress fills.</span></li>
 <li class="sw"><i style="background:var(--p-blue-700)"></i><b>blue/700</b><code>#0b4fc2</code><span>Dark: the rim, a button&#x27;s edge. Bubble: blue. Also the secondary button and the progress fills.</span></li>
@@ -252,16 +289,31 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
 </div></footer>
 
 <script>
-// Screens: a frame button opens the game in the phone on that frame (app/?frame=<id>); on a narrow screen, full screen instead
+// Keep the direct frame links usable on narrow screens and in new tabs.
 (function () {
-  var phone = document.getElementById("framePhone");
-  var wide = matchMedia("(min-width: 961px)");
-  document.querySelectorAll("[data-frame]").forEach(function (b) {
-    b.setAttribute("aria-pressed", b.dataset.frame === "home" ? "true" : "false");
-    b.addEventListener("click", function () {
-      if (!wide.matches) { location.href = "app/?frame=" + b.dataset.frame; return; }
-      phone.src = "app/?frame=" + b.dataset.frame;
-      document.querySelectorAll("[data-frame]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+  const phone = document.getElementById("framePhone");
+  const open = document.getElementById("frameOpen");
+  const inline = matchMedia("(min-width: 961px) and (min-height: 440px)");
+  const links = document.querySelectorAll(".frames a");
+  let selected = Array.from(links).find(link => link.href === open.href);
+
+  function updateSelection() {
+    links.forEach(link => link.removeAttribute("aria-current"));
+    if (selected && inline.matches) selected.setAttribute("aria-current", "true");
+  }
+
+  updateSelection();
+  inline.addEventListener("change", updateSelection);
+  links.forEach(link => {
+    link.addEventListener("click", event => {
+      if (!inline.matches || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (phone.contentWindow.location.href === "about:blank") phone.src = link.href;
+      else phone.contentWindow.location.replace(link.href);
+      open.href = link.href;
+      selected = link;
+      updateSelection();
+      open.scrollIntoView({ block: "nearest", inline: "nearest" });
     });
   });
 })();

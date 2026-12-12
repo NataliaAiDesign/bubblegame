@@ -6,13 +6,15 @@ import { popups } from "./popups.js";
 import { game } from "../game/engine.js";
 
 const later = (f, ms = 120) => new Promise((r) => setTimeout(() => { f(); r(); }, ms));
-function play(nav, n) { game.start(n); game.prepared = n; nav.replace("/play/" + n); return later(() => {}); }
-const home = (nav, sample) => { save.sample(sample); nav.replace("/"); };
+function play(nav, n) { game.start(n); game.prepared = n; nav.replace("/map/play/" + n); return later(() => {}); }
+const home = (nav, sample) => { save.sample(sample); nav.replace("/map"); };
 
 export const SETUPS = {
   "loading": () => { document.getElementById("app").classList.add("hold-splash"); },
+  "title": () => {},
   "home-first": (nav) => home(nav, { level: 1, coins: 200, chestEggs: 0, fresh: true }),
   "home": (nav) => home(nav, { level: 12, coins: 1240, chestEggs: 17 }),
+  "map-moon": (nav) => home(nav, { level: 22, coins: 1240, chestEggs: 17 }),
   "settings": (nav) => { home(nav, { level: 12, coins: 1240, chestEggs: 17 }); popups.open("settings"); },
   "game-tutorial": async (nav) => { save.sample({ level: 1, coins: 200, chestEggs: 0, fresh: true }); await play(nav, 1); },
   "game-start": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); },
@@ -28,6 +30,7 @@ export const SETUPS = {
   "failed": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0.4, 0); game.end("lose"); await later(() => popups.open("failed"), 50); },
   "leave": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0.4, 22); popups.open("leave"); },
   "buy": async (nav) => { save.sample({ level: 12, coins: 1240, owned: { mega: 0 } }); await play(nav, 12); popups.open("buy", { powerup: "mega" }); },
+  "chest-locked": (nav) => { home(nav, { level: 1, coins: 200, chestEggs: 0, fresh: true }); popups.open("chest-info"); },
   "chest-info": (nav) => { home(nav, { level: 12, coins: 1240, chestEggs: 17 }); popups.open("chest-info"); },
   "chest-open": (nav) => { home(nav, { level: 12, coins: 1240, chestEggs: 17 }); save.setChest(25); popups.open("chest-open"); },
   "rate": (nav) => { home(nav, { level: 9, coins: 860, chestEggs: 9 }); popups.open("rate", { level: 8 }); },
