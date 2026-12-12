@@ -16,7 +16,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Toggle` | On (boolean) | `Toggle` |
 | `Egg row` | Eggs (0–3, as three `Egg` instances); Size = L, M | `EggRow` |
 | `Banner ad` | — | `BannerAd` |
-| `Icon` | Name = pause, back, gear, home, restart, play, lock, plus, close, check, sound, music, vibrate, shield, doc, shapes, star | `Icon` |
+| `Icon` | Name = pause, back, gear, home, restart, play, locate, lock, plus, close, check, sound, music, vibrate, shield, doc, shapes, star | `Icon` |
 
 ## Art (`app/src/ui/art.js`; painted pictures replace them, see `art.json`)
 
@@ -39,6 +39,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Title/Hero` | Title and subtitle (text); Terrace artwork (image) | `Title` |
 | `Map/Node` | State = Done, Current, Locked; Level (text); Hard (boolean) | `MapNode` |
 | `Map/Path` | — (a trail, and the done part over it) | `MapPath` |
+| `Map/Current level shortcut` | Level number (text); Visible when current level is outside the viewport (boolean) | in `Home` |
 | `Map/Island header` | Name (text); Landmark (instance) | `MapIsland` |
 | `Home/Chest bar` | State = Locked, Filling; Eggs (text, "17/25"); Time (text) | `ChestBar` |
 | `Home/Top bar` | Coins (text) | in `Home` |
@@ -49,7 +50,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 |---|---|---|
 | `Game/Top bar` | Level (text); Hard (boolean); Coins (text) | `TopBar` |
 | `Game/Egg bar` | Progress (percentage and fill width); Egg 1–3 = Lit, Grey | `EggBar` |
-| `Game/Shooter` | Loaded (Bubble instance); Next (Bubble instance); Bubbles left (text); Low (boolean) | `Shooter` |
+| `Game/Shooter` | Loaded (Bubble instance); Next (Bubble instance); Swap enabled (boolean); Shots left (text); Low (boolean) | `Shooter` |
 | `Game/Eyrie` | Eggs (0–3) | `Eyrie` |
 | `Game/Aim line` | Kind = Dots, Fire | `Guide` |
 | `Game/Powerup` | Kind (as `Powerup icon`); State = Locked, Owned, Buy, Armed, Dim; Count (text); Glow (boolean) | in `PowerupBar` |
@@ -66,5 +67,5 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Popup/Reward tile` | Icon (instance swap); Amount (text) | in `ChestInfo`, `ChestOpen` |
 | `Popup/Coin amount` | Amount (text) | `CoinAmount` |
 
-Each popup frame (Level complete, Continue?, Level failed, Paused / Leave level?, Buy powerup, Egg Chest, Egg Chest open, Rate
+Each popup frame (Level complete, Continue?, Level failed, Paused, Buy powerup, Egg Chest locked, Egg Chest, Egg Chest open, Rate
 us, Settings, Debug) is a `Popup` instance with its content, over the screen it opens on dimmed by the glass scrim.

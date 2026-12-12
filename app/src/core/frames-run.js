@@ -30,6 +30,7 @@ export const SETUPS = {
   "failed": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0.4, 0); game.end("lose"); await later(() => popups.open("failed"), 50); },
   "leave": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0.4, 22); popups.open("leave"); },
   "buy": async (nav) => { save.sample({ level: 12, coins: 1240, owned: { mega: 0 } }); await play(nav, 12); popups.open("buy", { powerup: "mega" }); },
+  "chest-locked": (nav) => { home(nav, { level: 1, coins: 200, chestEggs: 0, fresh: true }); popups.open("chest-info"); },
   "chest-info": (nav) => { home(nav, { level: 12, coins: 1240, chestEggs: 17 }); popups.open("chest-info"); },
   "chest-open": (nav) => { home(nav, { level: 12, coins: 1240, chestEggs: 17 }); save.setChest(25); popups.open("chest-open"); },
   "rate": (nav) => { home(nav, { level: 9, coins: 860, chestEggs: 9 }); popups.open("rate", { level: 8 }); },

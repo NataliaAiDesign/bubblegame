@@ -35,6 +35,7 @@
 .popup.warn { --ribbon-art: url("art/ribbon-coral.png"); --stage-light: var(--p-orange-300); }
 .popup.lose { --ribbon-art: url("art/ribbon-violet.png"); --stage-light: var(--p-purple-300); }
 .popup.debug { --ribbon-art: url("art/ribbon-violet.png"); }
+.popup:focus, .ad-layer:focus { outline: none; }
 .ribbon {
   position: absolute;
   z-index: 2;
@@ -129,9 +130,6 @@
 .rows { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .rows li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px 0 16px; border: 1px solid var(--p-gold-100); border-radius: 14px; background: linear-gradient(180deg, var(--p-cream-50), var(--p-cream-200)); box-shadow: inset 0 1px 0 var(--p-white); text-align: left; }
 .rows li > span { flex: 1; } .rows .icon { color: var(--p-glass-800); }
-.links { display: flex; flex-direction: column; width: 100%; }
-.link { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; border: 0; background: none; color: var(--p-glass-950); text-align: left; }
-.link .icon { color: var(--p-glass-800); width: 20px; height: 20px; }
 .version { min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--p-glass-800); }
 .quick-toggles { display: flex; gap: 14px; }
 .qt { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 72px; padding: 10px 0 8px; border: 2px solid var(--p-gold-100); border-radius: 14px; background: var(--p-cream-200); color: var(--p-glass-800); }

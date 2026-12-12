@@ -137,7 +137,7 @@ def frames_block():
             if group: out.append('</ul>')
             group = x['group']
             out.append('<h3>%s</h3>\n<ul class="frames">' % esc(group))
-        out.append('<li><button type="button" data-frame="%s"><b>%s</b><span>%s</span></button></li>' % (x['id'], esc(x['name']), esc(x['about'])))
+        out.append('<li><a href="app/?frame=%s"><b>%s</b><span>%s</span></a></li>' % (x['id'], esc(x['name']), esc(x['about'])))
     out.append('</ul>')
     return '\n'.join(out)
 

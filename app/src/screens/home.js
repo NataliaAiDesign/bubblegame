@@ -1,5 +1,5 @@
 /* Journey map: 30 levels across three floating islands. The chest, coins and next playable level stay within reach. */
-import { html, useEffect, useRef } from "../../vendor/htm-preact.js";
+import { html, useEffect, useRef, useState } from "../../vendor/htm-preact.js";
 import { useStore } from "../core/store.js";
 import { save } from "../core/save.js";
 import { config } from "../core/config.js";
@@ -56,7 +56,7 @@ export function MapNode({ n, state, onClick }) {
   const x = nodeX(n), current = state === "current", locked = state === "locked", island = islandOf(n);
   const label = `Level ${n}, ${locked ? "locked" : current ? "play" : "done"}`;
   return html`<button class=${"node " + state} style=${`left:${x}px;top:${nodeY(n)}px`}
-      onClick=${onClick} disabled=${locked} aria-label=${label} aria-current=${current ? "step" : undefined}>
+      onClick=${onClick} disabled=${locked} data-level=${n} aria-label=${label} aria-current=${current ? "step" : undefined}>
     <${Island} kind=${island.sky} cls="node-island" />
     ${current && html`<${Dragon} cls=${"node-guide " + (x > 196 ? "left" : "right")} />`}
     <span class="node-face"><b class=${locked ? "t-extrabold-16" : "t-black-24"}>${n}</b></span>
@@ -68,13 +68,13 @@ export function MapNode({ n, state, onClick }) {
 export function ChestBar({ onClick }) {
   useStore(save);
   const c = save.chest, need = config.get().chestEggs, open = save.chestOpen;
-  return html`<button class="chest-bar" onClick=${onClick} aria-label=${open ? `Egg Chest, ${c.eggs} of ${need} eggs` : `Egg Chest, unlocks at level ${config.get().chestUnlock}`}>
+  return html`<button class="chest-bar" onClick=${onClick} aria-label=${open ? `Egg Chest, ${c.eggs} of ${need} eggs` : `Egg Chest, unlocks after level ${config.get().chestUnlock}`}>
     <${Chest} open=${c.eggs >= need} cls=${c.eggs >= need ? "bounce" : ""} />
     <span class="cb-body">
       <span class="cb-top"><b class="t-extrabold-16">Egg Chest</b>${open && html`<span class="cb-time t-bold-14"><svg viewBox="0 0 24 24" class="icon"><path d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" /></svg>${timeLeft(c.endsAt - Date.now())}</span>`}</span>
       ${open
         ? html`<span class="bar"><i style=${`width:${Math.min(100, (c.eggs / need) * 100)}%`}></i><b class="t-bold-14 outlined-soft">${Math.min(c.eggs, need)}/${need}</b></span>`
-        : html`<span class="cb-lock t-bold-14">Unlocks at level ${config.get().chestUnlock}</span>`}
+        : html`<span class="cb-lock t-bold-14">Unlocks after level ${config.get().chestUnlock}</span>`}
     </span>
   </button>`;
 }
@@ -83,14 +83,33 @@ export function Home({ nav }) {
   useStore(save);
   useStore(nav);
   const scroller = useRef(null);
+  const [showCurrent, setShowCurrent] = useState(false);
   const n = save.level;
   const reached = Math.min(n, LEVELS.length);
   const onMap = nav.path === "/map";
 
-  useEffect(() => {
+  const updateCurrent = () => {
     const el = scroller.current;
-    if (el) el.scrollTop = nodeY(reached) - el.clientHeight * .59;
+    if (!el) return;
+    const top = nodeY(reached) - el.scrollTop;
+    setShowCurrent(top < 52 || top > el.clientHeight - 47);
+  };
+  const centerCurrent = () => {
+    const el = scroller.current;
+    el.scrollTop = nodeY(reached) - el.clientHeight * .59;
+    updateCurrent();
+  };
+  useEffect(() => {
+    centerCurrent();
+    const observer = new ResizeObserver(updateCurrent);
+    observer.observe(scroller.current);
+    return () => observer.disconnect();
   }, [reached]);
+  const findCurrent = () => {
+    sound.tap();
+    centerCurrent();
+    scroller.current.querySelector(`[data-level="${reached}"]`)?.focus({ preventScroll: true });
+  };
 
   const chestReady = save.chestOpen && save.chest.eggs >= config.get().chestEggs;
   useEffect(() => {
@@ -111,12 +130,17 @@ export function Home({ nav }) {
       <${CoinCapsule} coins=${save.coins} />
       <${IconButton} icon="gear" label="Settings" onClick=${() => popups.open("settings")} />
     </header>
-    <div class="map-scroll" ref=${scroller} role="region" aria-label="Levels">
-      <div class="map" style=${`height:${mapH()}px`}>
-        ${ISLANDS.map((island, i) => html`<${MapIsland} key=${island.sky} island=${island} next=${ISLANDS[i + 1]} />`)}
-        <${MapPath} level=${reached} />
-        ${LEVELS.map(({ n: level }) => html`<${MapNode} key=${level} n=${level} state=${state(level)} onClick=${() => play(level)} />`)}
+    <div class="map-viewport">
+      <div class="map-scroll" ref=${scroller} onScroll=${updateCurrent} role="region" aria-label="Levels" tabIndex="0">
+        <div class="map" style=${`height:${mapH()}px`}>
+          ${ISLANDS.map((island, i) => html`<${MapIsland} key=${island.sky} island=${island} next=${ISLANDS[i + 1]} />`)}
+          <${MapPath} level=${reached} />
+          ${LEVELS.map(({ n: level }) => html`<${MapNode} key=${level} n=${level} state=${state(level)} onClick=${() => play(level)} />`)}
+        </div>
       </div>
+      ${showCurrent && html`<button class="map-jump t-extrabold-16" onClick=${findCurrent}>
+        <${Icon} name="locate" /> Find level ${reached}
+      </button>`}
     </div>
     <footer class="home-foot">
       <${ChestBar} onClick=${() => popups.open(chestReady ? "chest-open" : "chest-info")} />

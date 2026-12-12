@@ -48,15 +48,38 @@
 }
 .map-top .capsule { padding-right: 9px; }
 
+.map-viewport { position: relative; min-height: 0; }
 .map-scroll {
-  position: relative;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
   mask-image: linear-gradient(transparent, black 20px, black calc(100% - 14px), transparent);
 }
 .map-scroll::-webkit-scrollbar { display: none; }
+.map-viewport:has(.map-scroll:focus-visible) {
+  outline: 2px solid var(--p-gold-100);
+  outline-offset: -3px;
+}
+.map-jump {
+  position: absolute;
+  z-index: 3;
+  right: 13px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--p-alpha-white-70);
+  border-radius: 11px;
+  background: var(--p-glass-800);
+  box-shadow: var(--glass-shadow);
+  color: var(--p-ice-50);
+}
+.map-jump .icon { width: 18px; height: 18px; color: var(--p-gold-100); }
+.map-jump:active { transform: translateY(2px); }
 .map { position: relative; width: 393px; isolation: isolate; }
 .zone { position: absolute; inset-inline: 0; z-index: -3; pointer-events: none; }
 .zone.dawn { background: radial-gradient(ellipse at 32% 79%, color-mix(in srgb, var(--p-ice-400) 32%, transparent), transparent 70%); }

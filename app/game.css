@@ -52,7 +52,8 @@
 .shooter { position: absolute; z-index: 2; width: 0; height: 0; }
 .dragon-btn { position: absolute; left: -56px; top: -71px; width: 112px; height: 112px; padding: 0; border: 0; background: none; touch-action: manipulation; }
 .dragon-btn .dragon { width: 112px; height: 112px; filter: drop-shadow(0 8px 8px var(--p-alpha-black-25)); }
-.dragon-btn:active .dragon { transform: scale(.95); }
+.dragon-btn:enabled:active .dragon { transform: scale(.95); }
+.dragon-btn:disabled { cursor: default; }
 .dragon.breathing { animation: breathe .6s ease-in-out infinite; }
 @keyframes breathe { 50% { transform: translateY(-3px) scale(1.03); } }
 .shooter .loaded { z-index: 2; filter: drop-shadow(0 0 10px var(--p-alpha-white-30)); animation: settle .3s var(--ease-spring); pointer-events: none; }
@@ -60,13 +61,23 @@
 .flame-ball { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle at 50% 60%, var(--p-yellow-300) 0 20%, var(--p-orange-500) 50%, transparent 72%); animation: throb2 .4s ease-in-out infinite alternate; }
 @keyframes throb2 { to { transform: scale(1.18); } }
-.next { position: absolute; left: 62px; top: 4px; width: 40px; height: 40px; border-radius: 12px; background: var(--glass-fill); border: 1px solid var(--p-alpha-white-30); pointer-events: none; }
-.next .bubble.mini { left: 19px; top: 19px; transform: translate(-20px, -20px) scale(.72) !important; }
-.counter {
-  position: absolute; left: 110px; top: 4px; display: grid; place-items: center; min-width: 46px; height: 40px;
-  padding: 0 9px; border-radius: 12px; pointer-events: none;
-  border: 1px solid var(--p-alpha-white-30); background: var(--glass-fill); box-shadow: var(--glass-shadow);
+.next, .counter { position: absolute; top: -3px; height: 56px; border-radius: 14px; color: var(--p-ice-50); }
+.next {
+  left: 58px; width: 56px; padding: 0; border: 1px solid var(--p-ice-400); touch-action: manipulation;
+  background: linear-gradient(180deg, var(--p-glass-800), var(--p-glass-950));
+  box-shadow: 0 3px 0 var(--p-glass-950), inset 0 1px var(--p-alpha-white-30), var(--glass-shadow);
 }
+.next:enabled:active { transform: translateY(2px); }
+.next:disabled { cursor: default; border-color: var(--p-alpha-white-30); box-shadow: var(--glass-shadow); }
+.next .bubble.mini { left: 50%; top: 19px; transform: translate(-20px, -20px) scale(.72) !important; pointer-events: none; }
+.next-label { position: absolute; bottom: 5px; inset-inline: 0; display: flex; align-items: center; justify-content: center; gap: 3px; }
+.next-label svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.counter {
+  left: 120px; min-width: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0 4px; white-space: nowrap; pointer-events: none;
+  border: 1px solid var(--p-alpha-white-30); background: var(--p-glass-950); box-shadow: var(--glass-shadow);
+}
+.counter > b { font-variant-numeric: tabular-nums; line-height: 1; }
 .counter.low { color: var(--p-ice-50); background: var(--p-red-700); border-color: var(--p-red-300); }
 /* Swap colour's picker */
 .picker { position: absolute; z-index: 6; display: flex; gap: 8px; padding: 10px 12px; transform: translateX(-50%); border-radius: 999px; background: var(--p-alpha-night-950-60); border: 2px solid var(--p-alpha-white-30); backdrop-filter: blur(6px); animation: logo-in .3s var(--ease-spring); }
@@ -93,14 +104,15 @@
   transition: transform var(--dur-fast) var(--ease-out);
 }
 .pu .pu-icon { width: 38px; height: 38px; }
-.pu:active { transform: translateY(2px); }
+.pu:enabled:active { transform: translateY(2px); }
 .pu-badge {
   position: absolute; right: -5px; bottom: -4px; display: grid; place-items: center; min-width: 22px; height: 22px;
   padding: 0 4px; border-radius: 7px; border: 1px solid var(--p-alpha-white-30); background: var(--p-glass-800); color: var(--p-ice-50);
 }
 .pu-badge.plus { background: var(--p-ice-400); color: var(--p-glass-950); }
+.pu-badge.ready { background: var(--p-gold-100); color: var(--p-glass-950); border-color: var(--p-white); }
 .pu-badge .icon { width: 14px; height: 14px; }
-.pu.locked { cursor: default; }
+.pu:disabled { cursor: default; }
 .pu.locked .pu-icon { filter: grayscale(.9); opacity: .56; }
 .pu.dim .pu-icon { filter: grayscale(.9); opacity: .45; }
 .pu.armed { border-color: var(--p-gold-100); transform: translateY(-3px); box-shadow: 0 0 0 2px color-mix(in srgb, var(--p-gold-100) 35%, transparent), var(--glass-shadow); }
@@ -110,7 +122,12 @@
 .tutorial { position: absolute; inset: 0; pointer-events: none; }
 .tutorial .hand { position: absolute; left: 180px; bottom: 120px; width: 56px; height: 56px; animation: drag 2.4s ease-in-out infinite; }
 .tutorial .hand svg { width: 56px; height: 56px; fill: var(--p-white); stroke: var(--p-ink-900); stroke-width: 2; filter: drop-shadow(0 4px 4px var(--p-alpha-black-25)); }
-.tutorial .tip { position: absolute; left: 50%; bottom: 192px; width: max-content; max-width: 100%; transform: translateX(-50%); padding: 7px 13px; border: 1px solid var(--p-alpha-white-30); border-radius: 9px; background: var(--glass-fill); text-align: center; }
+.tutorial .tip {
+  position: absolute; left: 50%; bottom: 192px; width: max-content; max-width: calc(100% - 16px); transform: translateX(-50%);
+  display: grid; gap: 2px; margin: 0; padding: 8px 14px; text-align: center; border-radius: 13px;
+  border: 1px solid var(--p-alpha-white-30); background: var(--p-glass-950); box-shadow: var(--glass-shadow);
+}
+.tutorial .tip > b { color: var(--p-gold-100); }
 @keyframes drag { 0%, 15% { transform: translate(0, 0); } 50% { transform: translate(-90px, -40px); } 85%, 100% { transform: translate(60px, -60px); opacity: .2; } }
 .hint { position: absolute; left: 0; right: 0; top: 34%; display: flex; justify-content: center; z-index: 7; animation: logo-in .4s var(--ease-spring); }
 .hint-card { display: flex; align-items: center; gap: 12px; max-width: 320px; padding: 14px 18px; border-radius: 14px; border: 1px solid var(--p-white); text-align: left; color: var(--p-glass-950);

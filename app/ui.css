@@ -188,9 +188,11 @@
 .cap-plus .icon { width: 18px; height: 18px; stroke-width: 3.4; }
 
 /* ---------- Toggle ---------- */
-.toggle { position: relative; width: 58px; height: 34px; flex: none; padding: 0; border: 1px solid var(--p-alpha-white-70); border-radius: 999px; background: var(--p-glass-600); box-shadow: inset 0 2px 4px var(--p-alpha-black-25); transition: background var(--dur-base); }
-.toggle i { position: absolute; top: 2px; left: 2px; width: 28px; height: 28px; border-radius: 50%; background: var(--p-white); box-shadow: 0 2px 4px var(--p-alpha-black-25); transition: transform var(--dur-base) var(--ease-spring); }
-.toggle.on { background: linear-gradient(180deg, var(--p-leaf-800), var(--p-leaf-500)); } .toggle.on i { background: linear-gradient(145deg, var(--p-cream-50), var(--p-leaf-300)); } .toggle.on i { transform: translateX(24px); }
+.toggle { position: relative; width: 58px; height: 44px; flex: none; padding: 0; border: 0; border-radius: 999px; background: transparent; }
+.toggle::before { content: ""; position: absolute; inset: 5px 0; border: 1px solid var(--p-alpha-white-70); border-radius: inherit; background: var(--p-glass-600); box-shadow: inset 0 2px 4px var(--p-alpha-black-25); transition: background var(--dur-base); }
+.toggle i { position: absolute; top: 8px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: var(--p-white); box-shadow: 0 2px 4px var(--p-alpha-black-25); transition: transform var(--dur-base) var(--ease-spring); }
+.toggle.on::before { background: linear-gradient(180deg, var(--p-leaf-800), var(--p-leaf-500)); }
+.toggle.on i { background: linear-gradient(145deg, var(--p-cream-50), var(--p-leaf-300)); transform: translateX(24px); }
 
 /* ---------- the art ---------- */
 .art { display: block; overflow: visible; }

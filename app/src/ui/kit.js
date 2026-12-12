@@ -12,6 +12,7 @@ const PATHS = {
   home: "M4 11l8-7 8 7M6.5 9.5V20h11V9.5",
   restart: "M5 12a7 7 0 1 0 2.1-5M5 4v4h4",
   play: "M8 5.5v13l11-6.5z",
+  locate: "M12 2v4m0 12v4M2 12h4m12 0h4M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm0-5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
   lock: "M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z",
   plus: "M12 5v14M5 12h14",
   close: "M6.5 6.5l11 11M17.5 6.5l-11 11",

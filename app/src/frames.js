@@ -92,12 +92,17 @@ export const FRAMES = [
   },
   {
     "id": "leave",
-    "name": "Popup - Leave level?",
+    "name": "Popup - Paused",
     "group": "Popups"
   },
   {
     "id": "buy",
     "name": "Popup - Buy powerup",
+    "group": "Popups"
+  },
+  {
+    "id": "chest-locked",
+    "name": "Popup - Egg Chest locked",
     "group": "Popups"
   },
   {

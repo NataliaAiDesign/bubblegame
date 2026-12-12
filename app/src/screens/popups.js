@@ -28,7 +28,7 @@ const returnToMap = () => {
 };
 const CoinAmount = ({ n, cls = "" }) => html`<span class=${"coin-amount " + cls}><${Coin} /><b class="t-black-24">${n}</b></span>`;
 
-// ---- Level complete: 0-3 eggs by shots left; +20 coins; Double coins (ad) or Continue ----
+// ---- Level complete: 0-3 eggs by shots left; +20 coins; Double coins (ad) or Back to map ----
 function LevelComplete() {
   useStore(game);
   const [doubled, setDoubled] = useState(false);
@@ -51,11 +51,14 @@ function LevelComplete() {
       <${Sparkles} n=${5} cls="pop-sparkles" />
       <${EggRow} count=${game.eggsWon} size="l" />
     </${PopupArt}>
-    <p class="lead t-extrabold-16">${own} of ${start} shots left</p>
+    <div>
+      <p class="lead t-extrabold-20">${game.eggsWon} ${game.eggsWon === 1 ? "egg" : "eggs"} rescued</p>
+      <p class="body t-bold-14">${own} of ${start} shots left</p>
+    </div>
     <div class="reward-row"><${CoinAmount} n=${"+" + game.coinsWon * (doubled ? 2 : 1)} cls=${doubled ? "bump" : ""} /></div>
     <div class="popup-actions">
       ${config.get().doubleCoins && !doubled && html`<${Button} kind="ad" ad wide onClick=${double}>Double coins ×2</${Button}>`}
-      <${Button} kind="primary" wide onClick=${() => next(doubled)}>Continue</${Button}>
+      <${Button} kind="primary" wide onClick=${() => next(doubled)}>Back to map</${Button}>
     </div>
   </${Popup}>`;
 }
@@ -103,8 +106,8 @@ function LeaveLevel() {
   const leave = async () => { failLevel("quit"); popups.close(); await ads.interstitial("afterLeave"); returnToMap(); };
   const s = save.settings;
   return html`<${Popup} title="Paused" onClose=${close}>
-    <p class="lead t-extrabold-20">Leave level?</p>
-    <p class="body t-bold-14">Leaving counts as failed${game.rescued ? `, and the ${game.rescued} egg${game.rescued > 1 ? "s" : ""} in the eyrie fly away` : ""}.</p>
+    <p class="lead t-extrabold-20">Level ${game.level.n}</p>
+    <p class="body t-bold-14">${game.rescued ? "If you leave, any eggs rescued in this level will be lost." : "If you leave, you’ll start this level over when you return."}</p>
     <div class="quick-toggles">
       <button class=${"qt" + (s.sound ? " on" : "")} aria-pressed=${s.sound} onClick=${() => save.set({ sound: !s.sound })}><${Icon} name="sound" /><span class="t-bold-11">Sound</span></button>
       <button class=${"qt" + (s.music ? " on" : "")} aria-pressed=${s.music} onClick=${() => save.set({ music: !s.music })}><${Icon} name="music" /><span class="t-bold-11">Music</span></button>
@@ -142,17 +145,19 @@ function BuyPowerup() {
 // ---- Egg Chest: info (tap the bar), and open (at 25 eggs) ----
 function ChestInfo() {
   useStore(save);
-  const c = save.chest, need = config.get().chestEggs, r = config.get().chestRewards;
+  const c = save.chest, { chestEggs: need, chestRewards: r, chestUnlock } = config.get();
   return html`<${Popup} title="Egg Chest" onClose=${close}>
     <${PopupArt}><${Chest} /></${PopupArt}>
-    <p class="body t-bold-14">Every egg you rescue goes into the chest. At ${need} eggs it opens!</p>
-    <span class="bar big"><i style=${`width:${Math.min(100, (c.eggs / need) * 100)}%`}></i><b class="t-extrabold-16 outlined-soft">${c.eggs}/${need}</b></span>
-    <p class="body t-bold-14 time">Ends in ${timeLeft(c.endsAt - Date.now())}</p>
-    <ul class="rewards">
-      <li><${Coin} /><b class="t-extrabold-16">${r.coins}</b></li>
-      <li><${PowerupIcon} kind="fire" /><b class="t-extrabold-16">×${r.fire}</b></li>
-      <li><${PowerupIcon} kind="rainbow" /><b class="t-extrabold-16">×${r.rainbow}</b></li>
-    </ul>
+    ${save.chestOpen ? html`
+      <p class="body t-bold-14">Every egg you rescue goes into the chest. At ${need} eggs it opens!</p>
+      <span class="bar big"><i style=${`width:${Math.min(100, (c.eggs / need) * 100)}%`}></i><b class="t-extrabold-16 outlined-soft">${c.eggs}/${need}</b></span>
+      <p class="body t-bold-14 time">Ends in ${timeLeft(c.endsAt - Date.now())}</p>
+      <ul class="rewards">
+        <li><${Coin} /><b class="t-extrabold-16">${r.coins}</b></li>
+        <li><${PowerupIcon} kind="fire" /><b class="t-extrabold-16">×${r.fire}</b></li>
+        <li><${PowerupIcon} kind="rainbow" /><b class="t-extrabold-16">×${r.rainbow}</b></li>
+      </ul>
+    ` : html`<p class="lead t-extrabold-20">Unlocks after level ${chestUnlock}</p>`}
     <div class="popup-actions"><${Button} kind="primary" wide onClick=${close}>Got it</${Button}></div>
   </${Popup}>`;
 }
@@ -191,25 +196,22 @@ function RateUs() {
   </${Popup}>`;
 }
 
-// ---- Settings: sound, music, vibration, privacy & consent, terms, privacy policy, the version (tap it 5 times: the debug panel) ----
+// ---- Settings: sound, music, vibration, bubble shapes, and version (tap it 5 times for the debug panel) ----
+const SettingsRow = ({ icon, label, name, on }) => html`
+  <li><${Icon} name=${icon} /><span class="t-extrabold-16">${label}</span><${Toggle} on=${on} label=${label} onChange=${(value) => save.set({ [name]: value })} /></li>`;
+
 function Settings() {
   useStore(save);
   const s = save.settings;
   const [taps, setTaps] = useState(0);
   const tapVersion = () => { const t = taps + 1; setTaps(t); if (t >= 5) { setTaps(0); popups.open("debug"); } };
-  const Row = ({ icon, label, k }) => html`<li><${Icon} name=${icon} /><span class="t-extrabold-16">${label}</span><${Toggle} on=${s[k]} label=${label} onChange=${(on) => save.set({ [k]: on })} /></li>`;
   return html`<${Popup} title="Settings" onClose=${close}>
     <ul class="rows">
-      <${Row} icon="sound" label="Sound" k="sound" />
-      <${Row} icon="music" label="Music" k="music" />
-      <${Row} icon="vibrate" label="Vibration" k="vibrate" />
-      <${Row} icon="shapes" label="Shapes on bubbles" k="shapes" />
+      <${SettingsRow} icon="sound" label="Sound" name="sound" on=${s.sound} />
+      <${SettingsRow} icon="music" label="Music" name="music" on=${s.music} />
+      <${SettingsRow} icon="vibrate" label="Vibration" name="vibrate" on=${s.vibrate} />
+      <${SettingsRow} icon="shapes" label="Shapes on bubbles" name="shapes" on=${s.shapes} />
     </ul>
-    <div class="links">
-      <button class="link t-extrabold-16"><${Icon} name="shield" />Privacy & consent</button>
-      <button class="link t-extrabold-16"><${Icon} name="doc" />Terms of service</button>
-      <button class="link t-extrabold-16"><${Icon} name="doc" />Privacy policy</button>
-    </div>
     <button class="version t-bold-11" onClick=${tapVersion}>Version 0.1 · build ${build.id}${taps ? " · " + (5 - taps) : ""}</button>
   </${Popup}>`;
 }
