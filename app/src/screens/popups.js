@@ -13,7 +13,7 @@ import { build } from "../build-info.js";
 import { FRAMES } from "../frames.js";
 import { game, failLevel } from "../game/engine.js";
 import { LEVELS } from "../game/levels.js";
-import { Popup } from "../ui/popup.js";
+import { Popup, PopupArt } from "../ui/popup.js";
 import { Button, Toggle, Icon, EggRow } from "../ui/kit.js";
 import { Dragon, Coin, Chest, PowerupIcon, Egg, Sparkles } from "../ui/art.js";
 import { POWERUPS } from "./game.js";
@@ -44,8 +44,10 @@ function LevelComplete() {
     }
   };
   return html`<${Popup} title="Level complete!" tone="win" onClose=${() => next(doubled)} rays>
-    <${Sparkles} n=${10} cls="pop-sparkles" />
-    <${EggRow} count=${game.eggsWon} size="l" />
+    <${PopupArt}>
+      <${Sparkles} n=${5} cls="pop-sparkles" />
+      <${EggRow} count=${game.eggsWon} size="l" />
+    </${PopupArt}>
     <p class="lead t-extrabold-16">${own} of ${start} shots left</p>
     <div class="reward-row"><${CoinAmount} n=${"+" + game.coinsWon * (doubled ? 2 : 1)} cls=${doubled ? "bump" : ""} /></div>
     <div class="popup-actions">
@@ -67,7 +69,7 @@ function Continue() {
     game.addShots(k, "continue");
   };
   return html`<${Popup} title="Continue?" tone="warn" onClose=${giveUp}>
-    <div class="hero-pic"><${Dragon} mood="sad" /></div>
+    <${PopupArt}><${Dragon} mood="sad" /></${PopupArt}>
     <p class="lead t-extrabold-20">Out of bubbles!</p>
     <p class="body t-bold-14">Get ${k} more and keep this board${game.rescued ? ` and the ${game.rescued} egg${game.rescued > 1 ? "s" : ""} in the eyrie` : ""}.</p>
     <div class="popup-actions">
@@ -82,7 +84,7 @@ function LevelFailed() {
   const again = async () => { popups.close(); await ads.interstitial("afterFail"); game.restart(); };
   const home = async () => { popups.close(); await ads.interstitial("afterFail"); nav.replace("/"); };
   return html`<${Popup} title="Level failed" tone="lose" onClose=${home}>
-    <div class="hero-pic"><${Dragon} mood="sad" /></div>
+    <${PopupArt}><${Dragon} mood="sad" /></${PopupArt}>
     <p class="lead t-extrabold-20">Level ${game.level.n}</p>
     <p class="body t-bold-14">The eggs from this try are lost. Try again: no lives needed.</p>
     <div class="popup-actions">
@@ -124,7 +126,7 @@ function BuyPowerup() {
   const byAd = async () => { if (await ads.rewarded("powerup")) { save.give(id); track("resource_source", { resource: id, amount: 1, source: "ad" }); close(); } };
   const short = save.coins < price;
   return html`<${Popup} title=${p.name} onClose=${close}>
-    <div class="hero-pic pu-hero"><${PowerupIcon} kind=${id} /><${Sparkles} n=${6} /></div>
+    <${PopupArt} kind="powerup"><${PowerupIcon} kind=${id} /><${Sparkles} n=${4} /></${PopupArt}>
     <p class="body t-bold-14">${p.hint}</p>
     <p class="have t-bold-14">You have <${Coin} /> <b>${save.coins}</b></p>
     <div class="popup-actions">
@@ -139,7 +141,7 @@ function ChestInfo() {
   useStore(save);
   const c = save.chest, need = config.get().chestEggs, r = config.get().chestRewards;
   return html`<${Popup} title="Egg Chest" onClose=${close}>
-    <div class="hero-pic"><${Chest} /></div>
+    <${PopupArt}><${Chest} /></${PopupArt}>
     <p class="body t-bold-14">Every egg you rescue goes into the chest. At ${need} eggs it opens!</p>
     <span class="bar big"><i style=${`width:${Math.min(100, (c.eggs / need) * 100)}%`}></i><b class="t-extrabold-16 outlined-soft">${c.eggs}/${need}</b></span>
     <p class="body t-bold-14 time">Ends in ${timeLeft(c.endsAt - Date.now())}</p>
@@ -158,8 +160,7 @@ function ChestOpen() {
     save.claimChest(times); track("star_chest", { action: "open", double: times === 2 }); sound.win(); close();
   };
   return html`<${Popup} title="Egg Chest!" tone="win" onClose=${() => claim(1)} rays>
-    <${Sparkles} n=${12} cls="pop-sparkles" />
-    <div class="hero-pic big"><${Chest} open cls="pop-in" /></div>
+    <${PopupArt} kind="big"><${Sparkles} n=${5} cls="pop-sparkles" /><${Chest} open cls="pop-in" /></${PopupArt}>
     <ul class="rewards big">
       <li><${Coin} /><b class="t-black-24">${r.coins}</b></li>
       <li><${PowerupIcon} kind="fire" /><b class="t-black-24">×${r.fire}</b></li>
@@ -176,8 +177,8 @@ function ChestOpen() {
 function RateUs() {
   const n = popups.data.level;
   const answer = (rated) => { save.askedRate(n, rated); track("rate_us", { level: n, choice: rated ? "rate" : "no" }); popups.close(); if (nav.path !== "/") nav.replace("/"); };
-  return html`<${Popup} title="Enjoying Bubble Burst?" onClose=${() => answer(false)}>
-    <div class="hero-pic"><${Dragon} mood="happy" /></div>
+  return html`<${Popup} title="Enjoying Bubble Burst?" compactTitle onClose=${() => answer(false)}>
+    <${PopupArt}><${Dragon} mood="happy" /></${PopupArt}>
     <p class="body t-bold-14">Your baby dragon would love a few stars on the store.</p>
     <div class="stars-big" aria-hidden="true">${[0, 1, 2, 3, 4].map(() => html`<${Icon} name="star" fill />`)}</div>
     <div class="popup-actions">

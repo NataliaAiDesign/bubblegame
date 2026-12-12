@@ -10,7 +10,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 |---|---|---|
 | `Button` | Kind = Primary, Secondary, Ad, Gold; Size = Large, Small; Label (text); Icon (boolean + instance swap); Ad tag (boolean); Disabled (boolean) | `Button` |
 | `Icon button` | Icon (instance swap) | `IconButton` (pause, settings) |
-| `Close` | — | `Close` (the glass close control on popups) |
+| `Close` | — | `Close` (the jewel close control on popups) |
 | `Capsule` | Icon (instance swap); Value (text); Plus (boolean) | `Capsule`, `CoinCapsule` |
 | `Bubble` | Colour = Red, Orange, Yellow, Green, Blue, Purple, Rainbow, Mega, Rock; Chained (boolean); Cracked (boolean); Shape (boolean: the colour-blind shapes setting) | `Bubble` |
 | `Toggle` | On (boolean) | `Toggle` |
@@ -61,7 +61,8 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Popup` | Tone = Win (gold), Warn (orange), Lose (red), Info (blue), Debug (grey); Title (text); Rays (boolean); Close (boolean) | `Popup` |
+| `Popup` | Tone = Win (gold), Warn (coral), Lose (violet), Info (blue), Debug (violet); Title (text); Compact title (boolean); Rays (boolean); Close (boolean) | `Popup` |
+| `Popup/Art stage` | Kind = Standard, Large, Powerup; Artwork (instance swap) | `PopupArt` |
 | `Popup/Reward tile` | Icon (instance swap); Amount (text) | in `ChestInfo`, `ChestOpen` |
 | `Popup/Coin amount` | Amount (text) | `CoinAmount` |
 

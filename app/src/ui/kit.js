@@ -38,7 +38,7 @@ export const Button = ({ kind = "primary", size = "large", icon, onClick, childr
     </span>
   </button>`;
 
-/** IconButton: Icon. A glass button on the sky */
+/** IconButton: Icon. A sculpted jewel control on the sky */
 export const IconButton = ({ icon, label, onClick, cls = "" }) => html`<button class=${"ibtn " + cls} aria-label=${label} onClick=${onClick}><${Icon} name=${icon} /></button>`;
 
 /** Close: the popup close control */

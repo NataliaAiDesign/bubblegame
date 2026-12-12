@@ -83,6 +83,22 @@
     {
       "id": "sky", "replaces": "the .sky background of every screen", "size": [393, 852], "gen": "1024x1536", "opaque": true,
       "prompt": "A vertical, full-bleed crystal-sky archipelago at blue hour, with floating islands, aqua crystals at the outer edges, blue-lavender clouds and a warm horizon. The central play area is calm, with no characters, props, text or interface."
+    },
+    {
+      "id": "ribbon-sky", "replaces": "Popup ribbon tone=Info", "size": [354, 99], "gen": "1536x1024",
+      "prompt": "A blank horizontal arched fabric title ribbon with tucked folded ends on a transparent background. Ocean blue satin with small aquamarine crystals at the folded ends. Keep the central face clear for live text."
+    },
+    {
+      "id": "ribbon-gold", "replaces": "Popup ribbon tone=Win", "size": [354, 99], "gen": "1536x1024",
+      "prompt": "A blank horizontal arched fabric title ribbon with tucked folded ends on a transparent background. Amber satin with honey-gold crystals and warm ochre folds. Keep the central face clear for live text."
+    },
+    {
+      "id": "ribbon-violet", "replaces": "Popup ribbon tone=Lose and Debug", "size": [354, 99], "gen": "1536x1024",
+      "prompt": "A blank horizontal arched fabric title ribbon with tucked folded ends on a transparent background. Lavender satin with amethyst crystals and deep plum folds. Keep the central face clear for live text."
+    },
+    {
+      "id": "ribbon-coral", "replaces": "Popup ribbon tone=Warn", "size": [354, 99], "gen": "1536x1024",
+      "prompt": "A blank horizontal arched fabric title ribbon with tucked folded ends on a transparent background. Warm coral satin with rosy crystals and darker folded ends. Keep the central face clear for live text."
     }
   ]
 }

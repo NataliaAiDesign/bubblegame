@@ -1,5 +1,8 @@
 /* Bubble Burst design system: generated from design-system/tokens.json by tools/build.py. Do not edit. */
 :root {
+  --p-leaf-300: #daf787;
+  --p-leaf-500: #8bdb44;
+  --p-leaf-800: #397726;
   --p-glass-950: #111d37;
   --p-glass-800: #21395d;
   --p-glass-600: #416d96;
