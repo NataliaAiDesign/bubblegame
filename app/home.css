@@ -100,12 +100,12 @@
   object-fit: contain;
   filter: drop-shadow(0 13px 12px var(--p-alpha-black-25));
 }
-.map-path { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: visible; }
-.map-path .trail { fill: none; stroke-linecap: round; }
+.map-path { position: absolute; z-index: -1; pointer-events: none; overflow: visible; }
+.map-path .trail { fill: none; stroke-linecap: butt; }
 .map-path .edge { stroke: color-mix(in srgb, var(--p-glass-950) 35%, transparent); stroke-width: 17; }
 .map-path .ice { stroke: color-mix(in srgb, var(--p-ice-400) 70%, transparent); stroke-width: 11; }
-.map-path .done { stroke: var(--p-gold-400); stroke-width: 11; filter: drop-shadow(0 0 5px var(--p-gold-100)); }
-.map-path .lights { stroke: var(--p-cream-50); stroke-width: 2.5; stroke-dasharray: .1 8; }
+.map-path .gold { stroke: var(--p-gold-400); stroke-width: 11; filter: drop-shadow(0 0 5px var(--p-gold-100)); }
+.map-path .lights { stroke-linecap: round; stroke: var(--p-cream-50); stroke-width: 2.5; stroke-dasharray: .1 8; }
 
 .island-head {
   --island-ribbon: url("art/ribbon-sky.png");

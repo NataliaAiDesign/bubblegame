@@ -10,7 +10,9 @@ import { Button, IconButton, CoinCapsule, BannerAd, Icon } from "../ui/kit.js";
 import { Dragon, Island, Chest } from "../ui/art.js";
 
 const STEP = 111, TOP = 124, BOTTOM = 105;
-const nodeX = (n) => 196 + Math.sin(n * 1.1) * 93;
+// Levels go right, centre, left, centre and so on, so every step of the trail is the same piece, or its mirror.
+const SWING = 93;
+const nodeX = (n) => 196 + Math.round(Math.sin((n * Math.PI) / 2)) * SWING;
 const mapH = () => TOP + (LEVELS.length - 1) * STEP + BOTTOM;
 const nodeY = (n) => mapH() - BOTTOM - (n - 1) * STEP;
 
@@ -19,23 +21,44 @@ export function timeLeft(ms) {
   return d ? `${d}d ${h % 24}h` : `${h}h ${Math.max(0, Math.floor(ms / 6e4) % 60)}m`;
 }
 
-function trail(lastLevel) {
-  let path = `M${nodeX(1)} ${nodeY(1)}`;
-  for (let n = 2; n <= lastLevel; n++) {
-    const x0 = nodeX(n - 1), x1 = nodeX(n), y0 = nodeY(n - 1), y1 = nodeY(n);
-    const bend = (y0 + y1) / 2;
-    path += ` C${x0} ${bend} ${x1} ${bend} ${x1} ${y1}`;
-  }
-  return path;
-}
+/* One step of the trail, between two levels, as it shows between their islands: the ends under the art are left out.
+   VISIBLE is the part of the step's curve (0 at the lower level, 1 at the upper) that can show, measured on the map. */
+const VISIBLE = [0.12, 0.6], EDGE = 9;
+const piece = (() => {
+  const p = [[0, STEP], [0, STEP / 2], [SWING, STEP / 2], [SWING, 0]];
+  const at = (t) => {
+    let q = p;
+    while (q.length > 1) q = q.slice(1).map((b, i) => [q[i][0] + (b[0] - q[i][0]) * t, q[i][1] + (b[1] - q[i][1]) * t]);
+    return q[0];
+  };
+  // The curve between VISIBLE[0] and VISIBLE[1], as its own cubic.
+  const [t0, t1] = VISIBLE, d = (t) => {
+    const e = 1e-4, a = at(Math.max(0, t - e)), b = at(Math.min(1, t + e)), k = (t1 - t0) / 3 / (Math.min(1, t + e) - Math.max(0, t - e));
+    return [(b[0] - a[0]) * k, (b[1] - a[1]) * k];
+  };
+  const s = at(t0), f = at(t1), ds = d(t0), df = d(t1);
+  const curve = [s, [s[0] + ds[0], s[1] + ds[1]], [f[0] - df[0], f[1] - df[1]], f];
+  const pts = Array.from({ length: 41 }, (_, i) => at(t0 + ((t1 - t0) * i) / 40));
+  const x = Math.floor(Math.min(...pts.map((q) => q[0])) - EDGE), y = Math.floor(Math.min(...pts.map((q) => q[1])) - EDGE);
+  const w = Math.ceil(Math.max(...pts.map((q) => q[0])) + EDGE) - x, h = Math.ceil(Math.max(...pts.map((q) => q[1])) + EDGE) - y;
+  const path = (flip) => {
+    const c = curve.map(([cx, cy]) => [(flip ? SWING - cx : cx) - (flip ? SWING - x - w : x), cy - y]);
+    const f2 = (q) => `${+q[0].toFixed(2)} ${+q[1].toFixed(2)}`;
+    return `M${f2(c[0])} C${f2(c[1])} ${f2(c[2])} ${f2(c[3])}`;
+  };
+  return { x, y, w, h, right: path(false), left: path(true) };
+})();
 
-function MapPath({ level }) {
-  const path = trail(LEVELS.length), reached = trail(level);
-  return html`<svg class="map-path" width="393" height=${mapH()} aria-hidden="true">
-    <path d=${path} class="trail edge" />
-    <path d=${path} class="trail ice" />
-    <path d=${reached} class="trail done" />
-    <path d=${path} class="trail lights" />
+/* The step from level n to n + 1: Direction is the way it turns going up, Done once n + 1 is reached. */
+export function MapPath({ n, done }) {
+  const right = nodeX(n + 1) > nodeX(n), d = right ? piece.right : piece.left;
+  const left = Math.min(nodeX(n), nodeX(n + 1)) + (right ? piece.x : SWING - piece.x - piece.w);
+  return html`<svg class=${`map-path ${right ? "right" : "left"}${done ? " done" : ""}`} width=${piece.w} height=${piece.h}
+      style=${`left:${left}px;top:${nodeY(n + 1) + piece.y}px`} aria-hidden="true">
+    ${done
+      ? html`<path d=${d} class="trail gold" />`
+      : html`<path d=${d} class="trail edge" /><path d=${d} class="trail ice" />`}
+    <path d=${d} class="trail lights" />
   </svg>`;
 }
 
@@ -134,7 +157,7 @@ export function Home({ nav }) {
       <div class="map-scroll" ref=${scroller} onScroll=${updateCurrent} role="region" aria-label="Levels" tabIndex="0">
         <div class="map" style=${`height:${mapH()}px`}>
           ${ISLANDS.map((island, i) => html`<${MapIsland} key=${island.sky} island=${island} next=${ISLANDS[i + 1]} />`)}
-          <${MapPath} level=${reached} />
+          ${LEVELS.slice(1).map(({ n: level }) => html`<${MapPath} key=${level} n=${level - 1} done=${level <= reached} />`)}
           ${LEVELS.map(({ n: level }) => html`<${MapNode} key=${level} n=${level} state=${state(level)} onClick=${() => play(level)} />`)}
         </div>
       </div>
