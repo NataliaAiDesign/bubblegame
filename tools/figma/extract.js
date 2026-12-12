@@ -75,6 +75,7 @@
       case "Chest": variants = {Open:c.contains("open")}; break;
       case "Island": variants = {Kind:label(authoredAsset(e).split("-").at(-1) || "dawn"), Landmark:c.contains("landmark-art")}; break;
       case "Powerup icon": variants = {Kind:label(authoredAsset(e).replace("pu-","") || "powerup")}; break;
+      case "Map/Path": variants = {Kind:c.contains("done")?"Done":"Trail"}; break;
       case "Map/Node": variants = {State:c.contains("current")?"Current":c.contains("locked")?"Locked":"Done"}; break;
       case "Home/Chest bar": variants = {State:e.querySelector(".cb-lock")?"Locked":"Filling"}; break;
       case "Game/Aim line": variants = {Kind:c.contains("fire")?"Fire":"Dots"}; break;

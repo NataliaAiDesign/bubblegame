@@ -38,7 +38,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 |---|---|---|
 | `Title/Hero` | Title and subtitle (text); Terrace artwork (image) | `Title` |
 | `Map/Node` | State = Done, Current, Locked; Level (text); Hard (boolean) | `MapNode` |
-| `Map/Path` | — (a trail, and the done part over it) | `MapPath` |
+| `Map/Path` | Kind = Trail, Done. One section of the trail (six levels); the map stacks it from level 1 up, and the reached part is the Done kind in a frame cut at the current level | `MapPath` |
 | `Map/Current level shortcut` | Level number (text); Visible when current level is outside the viewport (boolean) | in `Home` |
 | `Map/Island header` | Name (text); Landmark (instance) | `MapIsland` |
 | `Home/Chest bar` | State = Locked, Filling; Eggs (text, "17/25"); Time (text) | `ChestBar` |

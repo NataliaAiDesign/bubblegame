@@ -10,7 +10,9 @@ import { Button, IconButton, CoinCapsule, BannerAd, Icon } from "../ui/kit.js";
 import { Dragon, Island, Chest } from "../ui/art.js";
 
 const STEP = 111, TOP = 124, BOTTOM = 105;
-const nodeX = (n) => 196 + Math.sin(n * 1.1) * 93;
+// The trail winds through SECTION levels and then repeats, so the map is one section stacked.
+const SECTION = 6;
+const nodeX = (n) => 196 + Math.sin(((n - 0.5) * Math.PI * 2) / SECTION) * 93;
 const mapH = () => TOP + (LEVELS.length - 1) * STEP + BOTTOM;
 const nodeY = (n) => mapH() - BOTTOM - (n - 1) * STEP;
 
@@ -19,24 +21,36 @@ export function timeLeft(ms) {
   return d ? `${d}d ${h % 24}h` : `${h}h ${Math.max(0, Math.floor(ms / 6e4) % 60)}m`;
 }
 
-function trail(lastLevel) {
-  let path = `M${nodeX(1)} ${nodeY(1)}`;
-  for (let n = 2; n <= lastLevel; n++) {
-    const x0 = nodeX(n - 1), x1 = nodeX(n), y0 = nodeY(n - 1), y1 = nodeY(n);
+// One section of the trail, from a section's first level (bottom) to the next section's first (top).
+const SECTION_H = SECTION * STEP;
+const sectionPath = (() => {
+  let path = `M${nodeX(1)} ${SECTION_H}`;
+  for (let k = 1; k <= SECTION; k++) {
+    const x0 = nodeX(k), x1 = nodeX(k + 1), y0 = SECTION_H - (k - 1) * STEP, y1 = SECTION_H - k * STEP;
     const bend = (y0 + y1) / 2;
     path += ` C${x0} ${bend} ${x1} ${bend} ${x1} ${y1}`;
   }
   return path;
+})();
+
+export function MapPath({ done }) {
+  return html`<svg class=${"map-path" + (done ? " done" : "")} width="393" height=${SECTION_H} aria-hidden="true">
+    ${done
+      ? html`<path d=${sectionPath} class="trail gold" />`
+      : html`<path d=${sectionPath} class="trail edge" /><path d=${sectionPath} class="trail ice" />`}
+    <path d=${sectionPath} class="trail lights" />
+  </svg>`;
 }
 
-function MapPath({ level }) {
-  const path = trail(LEVELS.length), reached = trail(level);
-  return html`<svg class="map-path" width="393" height=${mapH()} aria-hidden="true">
-    <path d=${path} class="trail edge" />
-    <path d=${path} class="trail ice" />
-    <path d=${reached} class="trail done" />
-    <path d=${path} class="trail lights" />
-  </svg>`;
+/* The trail is MapPath repeated from level 1 up; the reached part is the Done kind, cut off at the current level. */
+function MapTrail({ level }) {
+  const count = Math.ceil((LEVELS.length - 1) / SECTION), top = nodeY(1 + count * SECTION);
+  const sections = (done) => Array.from({ length: count }, (_, i) => html`<${MapPath} key=${i} done=${done} />`);
+  return html`
+    <div class="map-trail" style=${`top:${top}px;height:${nodeY(1) - top}px`} aria-hidden="true">${sections(false)}</div>
+    <div class="map-trail reached" style=${`top:${nodeY(level)}px;height:${nodeY(1) - nodeY(level)}px`} aria-hidden="true">
+      ${sections(true)}
+    </div>`;
 }
 
 function MapIsland({ island, next }) {
@@ -134,7 +148,7 @@ export function Home({ nav }) {
       <div class="map-scroll" ref=${scroller} onScroll=${updateCurrent} role="region" aria-label="Levels" tabIndex="0">
         <div class="map" style=${`height:${mapH()}px`}>
           ${ISLANDS.map((island, i) => html`<${MapIsland} key=${island.sky} island=${island} next=${ISLANDS[i + 1]} />`)}
-          <${MapPath} level=${reached} />
+          <${MapTrail} level=${reached} />
           ${LEVELS.map(({ n: level }) => html`<${MapNode} key=${level} n=${level} state=${state(level)} onClick=${() => play(level)} />`)}
         </div>
       </div>
