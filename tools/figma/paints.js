@@ -211,6 +211,7 @@ function polygonBackground(figma, node, clip, paint, width, height) {
   polygon.vectorPaths = [{windingRule: "NONZERO",
     data: points.map(([x, y], i) => `${i ? "L" : "M"} ${x} ${y}`).join(" ") + " Z"}];
   polygon.x = polygon.y = 0;
+  polygon.constraints = { horizontal: "SCALE", vertical: "SCALE" };
   polygon.strokes = [];
   bubbleAssignPaints(polygon, "fills", [paint]);
   return true;
@@ -274,6 +275,7 @@ async function applyVisuals(figma, node, descriptor, context) {
       node.insertChild(i, rectangle);
       rectangle.x = rectangle.y = 0;
       rectangle.resize(width, height);
+      rectangle.constraints = { horizontal: "STRETCH", vertical: "STRETCH" };  // a background layer fills its box at any size
       nativeCorners(rectangle, css, width, height);
       bubbleAssignPaints(rectangle, "fills", [layer.paint]);
     }

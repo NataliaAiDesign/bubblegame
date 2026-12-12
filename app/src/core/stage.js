@@ -1,14 +1,15 @@
 /* The stage: the app draws on a 393-point-wide frame, the width of the Figma frames, and that frame is scaled to fit the window. So a
    length in the app's CSS is a length in Figma: a 40 px bubble is a 40 pt bubble in the 393 x 852 frame.
 
-   - On a phone (a tall window) the stage fills the width, and is as tall as the window allows (393 x 852 on an iPhone 15, 393 x 873 on
-     a taller one): the screens lay out top and bottom, and the middle (the playfield) takes what is left.
+   - On a phone (a tall window) the stage fills the width, and is as tall as the window allows (393 x 699 on a 16:9 phone, the 1080 x
+     1920 Figma masters; 393 x 852 on an iPhone 15; 393 x 873 on a 20:9 one): the screens lay out top and bottom, and the middle (the
+     playfield) takes what is left.
    - In a wide window (a desktop) the stage is a 393 x 852 column in the middle, scaled to the window's height.
    - The safe areas (the notch, the home bar) are measured in the window and given to the stage in its own points: --safe-t, --safe-b.
 
    The scale is on #stage as a CSS transform; toStage(clientX, clientY) turns a pointer's position into stage points. */
 export const W = 393, H = 852;
-const MIN_H = 700;   // shorter than this at full width (a landscape or desktop window): show the 393 x 852 column instead
+const MIN_H = 680;   // shorter than this (a 16:9 phone is 699) at full width (a landscape or desktop window): show the 393 x 852 column instead
 
 let scale = 1, left = 0;
 const subs = new Set();

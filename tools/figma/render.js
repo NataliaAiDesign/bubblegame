@@ -1,8 +1,29 @@
 /* Render the web capture as native Figma screens. Artwork is imported as image
    fills, while text, icons, containers, sections and components remain editable. */
 const BUBBLE_CAPTURE_KEY = "bubbleBurstCapture";
-const BUBBLE_SCREEN_WIDTH = 393;
-const BUBBLE_SCREEN_HEIGHT = 852;
+// The studio template's screen sizes: the masters, then the two sizes the Visualization shows them at.
+const BUBBLE_SCREEN_WIDTH = 1080;
+const BUBBLE_SCREEN_HEIGHT = 1920;
+const BUBBLE_PHONE_TALL = [1080, 2400];
+const BUBBLE_TABLET = [1440, 1920];
+const BUBBLE_TEMPLATE_PAGE = "Page  template";
+
+/* The template's UI screens, in its order, each with the Bubble Burst frame that plays its part (Home: the journey map; You
+   failed: Level failed, and with a price, Continue?; Drill: Buy powerup; Star Chest: the Egg Chest). Frames the template has no
+   screen for are listed separately, under Bubble Burst only. */
+const BUBBLE_TEMPLATE_ROWS = [
+  ["loading", "home", "settings", "game-start", "leave", "complete", "failed", "continue", "buy"],
+  ["chest-locked", "chest-info", "chest-open", "rate"],
+];
+const BUBBLE_ONLY_ROWS = [
+  ["game-tutorial", "game-aim", "game-eggs", "game-low", "game-picker", "game-fire", "game-obstacles", "game-hint"],
+  ["title", "home-first", "map-moon", "debug"],
+];
+
+/* A size of the capture's text, in the key the text styles are found by. */
+function bubbleTypeKey(weight, size, line) {
+  return `${weight}/${Number(size).toFixed(1)}/${Number(line).toFixed(1)}`;
+}
 
 function bubbleColor(value) {
   if (value && typeof value === "object" && [value.r, value.g, value.b].every(Number.isFinite)) {
@@ -83,7 +104,7 @@ function assertBubbleCapture(capture, expectedFrameCount) {
   }
 }
 
-async function prepareBubbleTokens(figma, tokens, created) {
+async function prepareBubbleTokens(figma, tokens, created, scale = 1) {
   const weightAliases = {
     normal: 400, regular: 400, medium: 500, semibold: 600,
     bold: 700, extrabold: 800, ultrabold: 800, black: 900, heavy: 900,
@@ -156,8 +177,10 @@ async function prepareBubbleTokens(figma, tokens, created) {
   const localStyles = await figma.getLocalTextStylesAsync();
   for (const token of tokens?.type?.styles || []) {
     const font = await fontFor(token.weight);
+    // The masters are drawn at 1080 / 393 of the app's points, so a style's size is the token's times that.
+    const size = Math.round(token.size * scale * 100) / 100, line = Math.round(token.line * scale * 100) / 100;
     const matches = (style) => style.fontName.family === font.family && style.fontName.style === font.style
-      && style.fontSize === token.size && style.lineHeight.unit === "PIXELS" && style.lineHeight.value === token.line
+      && Math.abs(style.fontSize - size) < 0.01 && style.lineHeight.unit === "PIXELS" && Math.abs(style.lineHeight.value - line) < 0.01
       && style.letterSpacing?.value === 0;
     const candidates = localStyles.filter((style) => style.name === token.name || style.name === `Bubble Burst/${token.name}`);
     let style = candidates.find(matches);
@@ -166,11 +189,12 @@ async function prepareBubbleTokens(figma, tokens, created) {
       created.styles.push(style);
       style.name = candidates.some((entry) => entry.name === token.name) ? `Bubble Burst/${token.name}` : token.name;
       style.fontName = font;
-      style.fontSize = token.size;
-      style.lineHeight = { unit: "PIXELS", value: token.line };
-      style.description = token.usage || "";
+      style.fontSize = size;
+      style.lineHeight = { unit: "PIXELS", value: line };
+      style.description = (token.usage ? token.usage + " " : "") + (scale === 1 ? "" :
+        `${token.size} pt in the app (393 pt wide), ${size} on the 1080 canvas.`);
     }
-    styles.set(`${token.weight}/${token.size}/${token.line}`, style);
+    styles.set(bubbleTypeKey(token.weight, token.size * scale, token.line * scale), style);
   }
   return { boundColor, fontFor, styles };
 }
@@ -196,16 +220,14 @@ function inspectBubblePage(page) {
     if (Object.prototype.hasOwnProperty.call(count, node.type)) count[node.type]++;
     if (node.type !== "INSTANCE") for (const child of node.children || []) walk(child);
   }
-  for (const section of page.children) {
-    if (section.type !== "SECTION") continue;
-    for (const screen of section.children) {
-      const screenId = screen.getSharedPluginData("bubbleburst", "bubbleBurstFrame");
-      if (!screenId || screen.type !== "COMPONENT") continue;  // instances in Visualization carry the same data
-      screens.push({ id: screenId, nodeId: screen.id, name: screen.name, width: screen.width, height: screen.height });
-    }
+  for (const screen of page.children) {
+    const screenId = screen.getSharedPluginData("bubbleburst", "bubbleBurstFrame");
+    if (!screenId || screen.type !== "COMPONENT") continue;  // instances in the Visualization carry the same data
+    screens.push({ id: screenId, nodeId: screen.id, name: screen.name, width: screen.width, height: screen.height });
   }
   for (const node of page.children) walk(node);
-  return { pageId: page.id, sections: page.children.filter((node) => node.type === "SECTION").length, screens, counts: count };
+  const visualizations = page.children.filter((node) => node.type === "GROUP" && node.name.startsWith("Visualization"));
+  return { pageId: page.id, visualizations: visualizations.map((node) => node.id), screens, counts: count };
 }
 
 /* One page, laid out like the studio's template page: Assets to export (the painted artwork, one component each), Components
@@ -232,7 +254,8 @@ async function renderBubbleCapture(figma, capture, options = {}) {
   const created = { collection: null, variables: [], styles: [] };
   let page;
   try {
-    const { boundColor, fontFor, styles } = await prepareBubbleTokens(figma, options.tokens, created);
+    const scale = options.scale || 1;
+    const { boundColor, fontFor, styles } = await prepareBubbleTokens(figma, options.tokens, created, scale);
     const images = new Map();
     function imageHash(key) {
       if (!images.has(key)) {
@@ -251,23 +274,40 @@ async function renderBubbleCapture(figma, capture, options = {}) {
     page.setSharedPluginData("bubbleburst", "bubbleBurstStatus", "building");
     await figma.setCurrentPageAsync(page);
 
-    const headingStyle = styles.get("900/48/50") || [...styles.values()][0];
-    const headingFont = await fontFor(900);
-    async function heading(text, y) {
-      const node = figma.createText();
-      node.fontName = headingFont;
-      if (headingStyle) await node.setTextStyleIdAsync(headingStyle.id);
+    /* The template page's chrome: its canvas colour, its zone titles (Nunito ExtraBold 200, white) and the dashed panel round its
+       Visualization. With the template in the file they are copied from it, so the two pages match. */
+    const template = figma.root.children.find((entry) => entry.name === BUBBLE_TEMPLATE_PAGE) || null;
+    if (template) await template.loadAsync();
+    const templateTitle = template?.findOne((node) => node.type === "TEXT" && node.parent === template && node.characters === "UI screens");
+    const templatePanel = template?.findOne((node) => node.type === "RECTANGLE" && node.name === "Frame" && node.parent?.name === "Visualization");
+    if (template) page.backgrounds = template.backgrounds;
+    const titleFont = await fontFor(800);
+    if (templateTitle) await figma.loadFontAsync(templateTitle.fontName);
+    function title(text, x, y, parent = page, size = 200) {
+      const node = templateTitle ? templateTitle.clone() : figma.createText();
+      parent.appendChild(node);
+      if (!templateTitle) {
+        node.fontName = titleFont;
+        node.fontSize = size;
+        node.fills = [boundColor("#ffffff") || { type: "SOLID", color: { r: 1, g: 1, b: 1 } }];
+      }
       node.characters = text;
-      node.fills = [boundColor("#2a1458") || { type: "SOLID", color: { r: 0.16, g: 0.08, b: 0.35 } }];
-      page.appendChild(node);
-      node.x = 0;
+      node.name = text;
+      node.x = x;
       node.y = y;
-      return y + node.height + 48;
+      return node;
+    }
+    // The template's spacing: zones 1200 apart, their content 600 below the title, screens 110 apart in rows 536 apart.
+    const left = 565, zoneGap = 1200, titleGap = 600, screenGap = 110, rowGap = 536;
+    let zoneWidth = 0;
+    for (const rows of [BUBBLE_TEMPLATE_ROWS, BUBBLE_ONLY_ROWS]) for (const row of rows) {
+      zoneWidth = Math.max(zoneWidth, row.length * (BUBBLE_TABLET[0] + screenGap) - screenGap);
     }
     const bottom = () => page.children.reduce((max, node) => Math.max(max, node.y + node.height), 0);
-    const zoneGap = 240;
-    // Every zone is as wide as a full row of screens: ten 393 pt screens with their gaps and margins.
-    const zoneWidth = 10 * (BUBBLE_SCREEN_WIDTH + 56) - 56 + 96;
+    async function heading(text, y) {
+      title(text, left, y);
+      return y + titleGap;
+    }
 
     // Assets to export: each painted picture once, as a component with its image fill; the screens use instances of them.
     let y = await heading("Assets to export", 0);
@@ -281,7 +321,7 @@ async function renderBubbleCapture(figma, capture, options = {}) {
       const component = figma.createComponent();
       page.appendChild(component);
       component.name = variant || setName;
-      component.resizeWithoutConstraints(Math.round(size.width / 2), Math.round(size.height / 2));
+      component.resizeWithoutConstraints(Math.round(size.width / 2 * scale), Math.round(size.height / 2 * scale));
       component.fills = [{ type: "IMAGE", imageHash: hash, scaleMode: "FIT" }];
       component.description = `Painted artwork app/art/${id}.png (design-system/art.json). An image fill, not tokens.`;
       assetComponents.set(key, component);
@@ -293,15 +333,15 @@ async function renderBubbleCapture(figma, capture, options = {}) {
       if (members.length === 1 && members[0].name === setName) { assetTiles.push(members[0]); continue; }
       const set = figma.combineAsVariants(members, page);
       set.name = setName;
-      bubbleSetGrid(set);
+      bubbleSetGrid(set, 2400 * scale);
       assetTiles.push(set);
     }
     bubbleZoneGrid(assetTiles, zoneWidth, 0);
-    for (const tile of assetTiles) tile.y += y;
+    for (const tile of assetTiles) { tile.x += left; tile.y += y; }
 
     // Components: the game's components, captured once each; buttons the studio template supplies are not drawn again.
     y = await heading("Components", bottom() + zoneGap);
-    const context = { figma, assets: capture.assets, imageHash, boundColor, runId, libraryPageId: page.id, zoneWidth,
+    const context = { figma, assets: capture.assets, imageHash, boundColor, runId, libraryPageId: page.id, zoneWidth, zoneX: left, zoneY: y, setWidth: 2400 * scale,
       skipRoles: new Set(options.replacedRoles || []), replaceNode: options.replaceNode || null };
     let library = null;
 
@@ -315,6 +355,9 @@ async function renderBubbleCapture(figma, capture, options = {}) {
         parent.appendChild(replaced);
         replaced.x = x - originX + (width - replaced.width) / 2;
         replaced.y = y - originY + (height - replaced.height) / 2;
+        // A template button keeps its own size, so where the game's button would stretch it stays centred instead.
+        const [horizontal, vertical] = descriptor.constraints || [];
+        constrain(replaced, { constraints: horizontal && [horizontal === "STRETCH" ? "CENTER" : horizontal, vertical === "STRETCH" ? "CENTER" : vertical] });
         return replaced;
       }
       let layer = !skipComponent && instanceFactory ? await instanceFactory(descriptor) : null;
@@ -335,7 +378,7 @@ async function renderBubbleCapture(figma, capture, options = {}) {
           const tracking = bubblePixels(css.letterSpacing, 0);
           const font = await fontFor(weight);
           layer.fontName = font;
-          const style = styles.get(`${weight}/${size}/${line}`);
+          const style = styles.get(bubbleTypeKey(weight, size, line));
           if (style && !tracking) await layer.setTextStyleIdAsync(style.id);
           else {
             layer.fontSize = size;
@@ -375,77 +418,130 @@ async function renderBubbleCapture(figma, capture, options = {}) {
       if (layer.type !== "INSTANCE" || kind !== "image") layer.name = descriptor.name || kind;
       layer.x = x - originX;
       layer.y = y - originY;
+      constrain(layer, descriptor);
       return layer;
+    }
+
+    /* How a layer follows its parent when an instance is resized to 1080 x 2400 or 1440 x 1920 (tools/figma/adapt.py). */
+    function constrain(layer, descriptor) {
+      const [horizontal, vertical] = descriptor.constraints || [];
+      const parent = layer.parent;
+      if (!horizontal || !parent || !["FRAME", "COMPONENT"].includes(parent.type) || (parent.layoutMode || "NONE") !== "NONE") return;
+      layer.constraints = { horizontal, vertical };
     }
 
     if (typeof createCapturedComponentLibrary === "function") {
       library = await createCapturedComponentLibrary([...capture.frames, ...(capture.libraryFrames || [])], renderNode, context);
     }
 
-    // UI screens: a section per group, each screen a component of the frame's name.
-    y = await heading("UI screens", bottom() + zoneGap);
-    const grouped = new Map();
-    for (const frame of capture.frames) {
-      if (!grouped.has(frame.group)) grouped.set(frame.group, []);
-      grouped.get(frame.group).push(frame);
-    }
-    const margin = 48, gap = 56, strideX = BUBBLE_SCREEN_WIDTH + gap, strideY = BUBBLE_SCREEN_HEIGHT + gap;
-    const screenComponents = [];
-    for (const [group, frames] of grouped) {
-      const columns = Math.min(10, frames.length);
-      const rows = Math.ceil(frames.length / columns);
-      const section = figma.createSection();
-      section.name = group;
-      section.x = 0;
-      section.y = y;
-      const sectionHeight = rows * strideY - gap + margin * 2;
-      section.resizeWithoutConstraints(columns * strideX - gap + margin * 2, sectionHeight);
-      y += sectionHeight + 120;
-      for (const [index, descriptor] of frames.entries()) {
-        const screen = figma.createComponent();
-        section.appendChild(screen);
-        screen.name = descriptor.name;
-        screen.description = `Frame ${descriptor.id}: the app at ?frame=${descriptor.id} (design-system/frames.json).`;
-        screen.resizeWithoutConstraints(BUBBLE_SCREEN_WIDTH, BUBBLE_SCREEN_HEIGHT);
-        screen.x = margin + (index % columns) * strideX;
-        screen.y = margin + Math.floor(index / columns) * strideY;
-        screen.fills = [];
-        screen.clipsContent = true;
-        screen.setSharedPluginData("bubbleburst", "bubbleBurstFrame", descriptor.id);
-        for (const node of descriptor.nodes) await renderNode(node, screen);
-        screenComponents.push({ group, screen });
+    /* A row of masters: each screen a 1080 x 1920 component named as its frame, drawn from the 393 x 699 capture. */
+    const byId = new Map(capture.frames.map((frame) => [frame.id, frame]));
+    const listed = new Set([...BUBBLE_TEMPLATE_ROWS, ...BUBBLE_ONLY_ROWS].flat());
+    const onlyRows = BUBBLE_ONLY_ROWS.map((row) => row.filter((id) => byId.has(id)));
+    const unlisted = capture.frames.map((frame) => frame.id).filter((id) => !listed.has(id));
+    if (unlisted.length) onlyRows.push(unlisted);
+    const templateRows = BUBBLE_TEMPLATE_ROWS.map((row) => row.filter((id) => byId.has(id)));
+    const screens = new Map();
+    async function masters(rows, top) {
+      let rowY = top;
+      for (const row of rows.filter((entry) => entry.length)) {
+        for (const [index, id] of row.entries()) {
+          const descriptor = byId.get(id);
+          const screen = figma.createComponent();
+          page.appendChild(screen);
+          screen.name = descriptor.name;
+          screen.description = `Frame ${descriptor.id}: the app at ?frame=${descriptor.id} (design-system/frames.json), on a 16:9 phone `
+            + `(393 x 699 pt, here 1080 x 1920). Its layers carry constraints, so an instance resizes like the app.`;
+          screen.resizeWithoutConstraints(BUBBLE_SCREEN_WIDTH, BUBBLE_SCREEN_HEIGHT);
+          screen.x = left + index * (BUBBLE_SCREEN_WIDTH + screenGap);
+          screen.y = rowY;
+          screen.fills = [];
+          screen.clipsContent = true;
+          screen.setSharedPluginData("bubbleburst", "bubbleBurstFrame", descriptor.id);
+          for (const node of descriptor.nodes) await renderNode(node, screen);
+          screens.set(id, screen);
+        }
+        rowY += BUBBLE_SCREEN_HEIGHT + rowGap;
       }
+      return rowY - rowGap;
     }
 
-    // Visualization: every screen at the iPhone 15/16 size, as instances, a row per group.
-    y = await heading("Visualization", bottom() + zoneGap);
-    const board = figma.createSection();
-    board.name = "Visualization";
-    board.x = 0;
-    board.y = y;
-    let rowY = margin, boardWidth = 0;
-    for (const group of grouped.keys()) {
-      const label = figma.createText();
-      label.fontName = headingFont;
-      if (headingStyle) await label.setTextStyleIdAsync(headingStyle.id);
-      label.characters = `${group} · 393x852`;
-      label.fills = [boundColor("#2a1458") || { type: "SOLID", color: { r: 0.16, g: 0.08, b: 0.35 } }];
-      board.appendChild(label);
-      label.x = margin;
-      label.y = rowY;
-      rowY += label.height + 32;
-      let x = margin;
-      for (const { screen } of screenComponents.filter((item) => item.group === group)) {
-        const instance = screen.createInstance();
-        board.appendChild(instance);
-        instance.x = x;
-        instance.y = rowY;
-        x += strideX;
+    /* The Visualization: the dashed panel, then the masters as instances at 1080 x 2400 and at the tablet's 1440 x 1920. */
+    function visualization(name, rows, top) {
+      const nodes = [];
+      let panel;
+      if (templatePanel) panel = templatePanel.clone();
+      else {
+        panel = figma.createRectangle();
+        panel.fills = [];
+        panel.strokes = [boundColor("#ffc800") || { type: "SOLID", color: { r: 1, g: 0.78, b: 0 } }];
+        panel.strokeWeight = 20;
+        panel.strokeAlign = "INSIDE";
+        panel.dashPattern = [100, 50];
+        panel.cornerRadius = 350;
       }
-      boardWidth = Math.max(boardWidth, x - gap + margin);
-      rowY += BUBBLE_SCREEN_HEIGHT + 96;
+      page.appendChild(panel);
+      panel.name = "Frame";
+      panel.x = 0;
+      panel.y = top;
+      nodes.push(panel);
+      let y = top + 363, right = 0;
+      for (const [label, [width, height]] of [["1080x2400", BUBBLE_PHONE_TALL], ["Tablets", BUBBLE_TABLET]]) {
+        nodes.push(title(label, left - 66, y));
+        y += 509;
+        for (const row of rows.filter((entry) => entry.length)) {
+          for (const [index, id] of row.entries()) {
+            const instance = screens.get(id).createInstance();
+            page.appendChild(instance);
+            instance.resize(width, height);
+            instance.x = left + index * (width + screenGap);
+            instance.y = y;
+            right = Math.max(right, instance.x + width);
+            nodes.push(instance);
+          }
+          y += height + rowGap;
+        }
+        y += 1071 - rowGap;
+      }
+      panel.resizeWithoutConstraints(right + 773, y - 1071 + rowGap - top);
+      const group = figma.group(nodes, page);
+      group.name = name;
+      return group;
     }
-    board.resizeWithoutConstraints(boardWidth, rowY - 96 + margin);
+
+    /* Figma draws a colour variable at the variable's own alpha inside a resized instance, not at the paint's opacity (a scrim
+       turns opaque). Give each such layer of an instance its master's paints again: the palette colour at its opacity. */
+    async function keepPaintOpacity() {
+      const faded = (paints) => Array.isArray(paints) && paints.some((paint) => paint.boundVariables?.color && (paint.opacity ?? 1) < 1);
+      const sources = new Map();
+      for (const node of page.findAll((entry) => !entry.id.includes(";"))) {
+        if (("fills" in node && faded(node.fills)) || ("strokes" in node && faded(node.strokes))) sources.set(node.id, node);
+      }
+      const same = (a, b) => Array.isArray(a) && a.length === b.length && a.every((paint, i) => Math.abs((paint.opacity ?? 1) - (b[i].opacity ?? 1)) < 0.001);
+      let fixed = 0;
+      for (const node of page.findAll((entry) => entry.id.includes(";") && sources.has(entry.id.split(";").pop()))) {
+        const source = sources.get(node.id.split(";").pop());
+        for (const key of ["fills", "strokes"]) {
+          if (!(key in source) || !faded(source[key]) || same(node[key], source[key])) continue;
+          if (node.type === "TEXT" && node.fontName !== figma.mixed) await figma.loadFontAsync(node.fontName);
+          node[key] = source[key];
+          node[key] = source[key];
+          fixed++;
+        }
+      }
+      return fixed;
+    }
+
+    // UI screens: the template's screens, in its order; then the Visualization of them.
+    y = await heading("UI screens", bottom() + zoneGap);
+    let end = await masters(templateRows, y);
+    const shown = visualization("Visualization", templateRows, end + 1124);
+
+    // Bubble Burst only: the frames the template has no screen for, as masters and as their own Visualization.
+    y = await heading("Bubble Burst only", shown.y + shown.height + zoneGap);
+    end = await masters(onlyRows, y);
+    visualization("Visualization - Bubble Burst only", onlyRows, end + 1124);
+    const repainted = await keepPaintOpacity();
 
     const report = inspectBubblePage(page);
     if (report.screens.length !== capture.frames.length || !report.counts.TEXT) {
@@ -458,6 +554,7 @@ async function renderBubbleCapture(figma, capture, options = {}) {
       componentIds: library?.componentIds || [],
       componentSetIds: library?.setIds || [],
       componentWarnings: library?.warnings || [],
+      repaintedInstanceLayers: repainted,
       assetCount: images.size,
       reused: false,
     };

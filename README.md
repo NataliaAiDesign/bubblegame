@@ -45,9 +45,13 @@ python3 tools/figma_export.py
 
 The exporter writes `dist/bubble-burst-figma.zip`. Extract the ZIP, open your target file in Figma Desktop, and choose
 **Plugins → Development → Import plugin from manifest**. Select `manifest.json`, then run **Bubble Burst: Dragon Rescue Import**.
-The import adds one page, Bubble Burst, laid out like the studio's template page: Assets to export (the painted artwork as image
-components), Components, UI screens (each screen a component) and Visualization. Labels use editable Nunito text; when the file
-has the template page ("Page  template"), the screens use its buttons (Btn_green, Btn_ad, Btn_close...). The plugin runs offline. Use `--output` to choose where the ZIP is saved or `--chromium` to use a local Chromium binary.
+The import adds one page, Bubble Burst, organised like the studio's template page ("Page  template") and at its sizes: Assets
+to export (the painted artwork as image components), Components, UI screens (the template's screens, each a 1080 x 1920 component:
+the app on a 16:9 phone, 393 x 699 points, scaled by 1080 / 393) and Visualization (the same screens as instances at 1080 x 2400
+and at the tablet's 1440 x 1920). The screens the template has no counterpart for follow under Bubble Burst only, with their own
+Visualization. Each layer carries constraints (`tools/figma/adapt.py`): the vertical ones read from a second capture at 393 x 873,
+so a 1080 x 2400 instance lays out like the app on a 20:9 phone. Labels use editable Nunito text; when the file has the template
+page, the screens use its buttons (Btn_green, Btn_ad, Btn_close...) and its page colour, titles and Visualization frame. The plugin runs offline. Use `--output` to choose where the ZIP is saved or `--chromium` to use a local Chromium binary.
 
 ## Artwork
 

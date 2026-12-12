@@ -17,7 +17,10 @@ from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-SIZE = {"width": 393, "height": 852}
+# The Figma masters are 1080 x 1920 (the studio template's size): the app at 393 x 699 points, scaled by 1080 / 393.
+# TALL is the same screens on a 20:9 phone (1080 x 2400); comparing the two tells each layer how it resizes.
+SIZE = {"width": 393, "height": 699}
+TALL = {"width": 393, "height": 873}
 FONT_WEIGHTS = (700, 800, 900)
 POPUP_IDS = {"settings", "complete", "continue", "failed", "leave", "buy", "chest-locked",
              "chest-info", "chest-open", "rate", "debug"}
@@ -141,8 +144,7 @@ def capture(site, base, frames, extract, icon_names, executable_path):
         }""", FONT_WEIGHTS)
         if not all(str(weight) in loaded_fonts for weight in FONT_WEIGHTS):
             raise RuntimeError(f"Browser did not load all Nunito styles: {loaded_fonts}")
-        for frame in frames:
-            frame_id = frame["id"]
+        def snap(frame_id, size):
             page.goto(base + "?frame=" + frame_id, wait_until="networkidle")
             if frame_id == "loading":
                 page.locator("#app.hold-splash #splash").wait_for(state="visible")
@@ -161,9 +163,15 @@ def capture(site, base, frames, extract, icon_names, executable_path):
                 raise RuntimeError(f"Browser errors during {frame_id}: {page_errors}")
             store_assets(snapshot, site, assets, hashes)
             stage = snapshot["nodes"][0]
-            if (stage["w"], stage["h"]) != (SIZE["width"], SIZE["height"]):
+            if (stage["w"], stage["h"]) != (size["width"], size["height"]):
                 raise RuntimeError(f"Stage size did not match the design size in {frame_id}: {stage['w']} × {stage['h']}")
-            results.append({**frame, "nodes": snapshot["nodes"]})
+            return snapshot["nodes"]
+
+        page.set_viewport_size(TALL)
+        tall = {frame["id"]: snap(frame["id"], TALL) for frame in frames}
+        page.set_viewport_size(SIZE)
+        for frame in frames:
+            results.append({**frame, "nodes": snap(frame["id"], SIZE), "tallNodes": tall[frame["id"]]})
         library_frames = capture_library_samples(page, site, base, extract, icon_names, assets, hashes)
         if page_errors:
             raise RuntimeError(f"Browser errors during library capture: {page_errors}")

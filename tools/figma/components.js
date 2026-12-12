@@ -426,7 +426,7 @@ async function createCapturedComponentLibrary(frames, renderNode, context = {}) 
         createdNodes.push(set);
         set.name = role;
         set.description = "Captured Bubble Burst " + role.toLowerCase() + " variants and layouts.";
-        bubbleSetGrid(set);
+        bubbleSetGrid(set, context.setWidth || 2400);
         sets.push(set.id);
         displayed.push(set);
       }
@@ -435,8 +435,9 @@ async function createCapturedComponentLibrary(frames, renderNode, context = {}) 
     // Reused libraries retain existing layouts. New component sets are placed below existing sections.
     const displayedIds = new Set(displayed.map(node => node.id));
     const previousHeight = page.children.reduce((bottom, node) => displayedIds.has(node.id) ? bottom : Math.max(bottom, node.y + node.height), 0);
-    bubbleZoneGrid(displayed, context.zoneWidth || 1600, 36);
-    if (previousHeight) for (const item of displayed) item.y += previousHeight + 48;
+    bubbleZoneGrid(displayed, context.zoneWidth || 1600, context.zoneY == null ? 36 : 0);
+    if (context.zoneY != null) for (const item of displayed) { item.x += context.zoneX || 0; item.y += context.zoneY; }
+    else if (previousHeight) for (const item of displayed) item.y += previousHeight + 48;
   } catch (error) {
     if (originalPage !== page) await api.setCurrentPageAsync(originalPage);
     if (created) page.remove();

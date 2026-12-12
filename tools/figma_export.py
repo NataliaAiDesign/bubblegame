@@ -9,6 +9,7 @@ import tempfile
 import zipfile
 
 import build
+from figma.adapt import add_constraints, scale_capture
 from figma.extract import capture_app
 
 
@@ -51,6 +52,7 @@ def package(capture, output, revision):
         "expectedFrameCount": len(expected),
         "runId": f"bubble-burst-{fingerprint}",
         "tokens": build.tokens(),
+        "scale": capture["scale"],
     }
     script = "\n\n".join([
         '"use strict";',
@@ -87,10 +89,12 @@ Game revision {revision}
 3. Choose Plugins → Development → Import plugin from manifest and select manifest.json.
 4. Run Bubble Burst: Dragon Rescue Import from Plugins → Development.
 
-The plugin adds one page, Bubble Burst, laid out like the studio template: Assets to export,
-Components, UI screens (each screen a component) and Visualization. It uses Nunito for editable
-text, keeps the painted artwork as image components, and, when the file has the "Page  template"
-page, uses that template's buttons (Btn_green, Btn_ad, Btn_close...) in the screens.
+The plugin adds one page, Bubble Burst, organised like the studio template and at its sizes:
+Assets to export, Components, UI screens (each screen a 1080 x 1920 component) and Visualization
+(the screens again at 1080 x 2400 and at the tablet's 1440 x 1920). Screens the template has no
+counterpart for are listed under Bubble Burst only, with their own Visualization. It uses Nunito
+for editable text, keeps the painted artwork as image components, and, when the file has the
+"Page  template" page, uses that template's buttons (Btn_green, Btn_ad, Btn_close...).
 Existing pages are preserved. The same capture can be run again without creating duplicates.
 To import a newer capture alongside an earlier one, rename the earlier screens page first.
 The import runs offline in Figma Desktop.
@@ -120,6 +124,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix="bubble-burst-figma-") as directory:
         build.build_app(directory)
         capture = capture_app(directory, executable_path=args.chromium)
+    add_constraints(capture)
+    scale_capture(capture)
     package(capture, args.output, build.build_info()["id"])
 
 
