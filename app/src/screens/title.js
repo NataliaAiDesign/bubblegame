@@ -1,9 +1,8 @@
-/* The title is a stop before the journey map, with the original dragon and sky. */
+/* The illustration grounds the dragon on the terrace. The title and controls are live. */
 import { html } from "../../vendor/htm-preact.js";
 import { popups } from "../core/popups.js";
 import { sound } from "../core/sound.js";
 import { Button, IconButton } from "../ui/kit.js";
-import { Dragon } from "../ui/art.js";
 
 export function Title({ nav }) {
   const play = () => { sound.tap(); nav.go("/map"); };
@@ -17,7 +16,6 @@ export function Title({ nav }) {
         <span class="t-black-48">Bubble Burst</span>
         <span class="t-black-24">Dragon Rescue</span>
       </h1>
-      <${Dragon} cls="title-dragon" />
     </div>
     <footer class="title-actions">
       <${Button} kind="primary" icon="play" wide onClick=${play}>Play</${Button}>

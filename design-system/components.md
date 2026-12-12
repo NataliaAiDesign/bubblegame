@@ -8,7 +8,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Button` | Kind = Primary, Secondary, Ad, Gold; Size = Large, Small; Label (text); Icon (boolean + instance swap); Ad tag (boolean); Disabled (boolean) | `Button` |
+| `Button` | Kind = Primary, Secondary, Ad, Gold, Danger; Size = Large, Small; Label (text); Icon (boolean + instance swap); Ad tag (boolean); Disabled (boolean) | `Button` |
 | `Icon button` | Icon (instance swap) | `IconButton` (pause, settings) |
 | `Close` | — | `Close` (the jewel close control on popups) |
 | `Capsule` | Icon (instance swap); Value (text); Plus (boolean) | `Capsule`, `CoinCapsule` |
@@ -36,7 +36,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Title/Hero` | Title and subtitle (text); Dragon (instance) | `Title` |
+| `Title/Hero` | Title and subtitle (text); Terrace artwork (image) | `Title` |
 | `Map/Node` | State = Done, Current, Locked; Level (text); Hard (boolean) | `MapNode` |
 | `Map/Path` | — (a trail, and the done part over it) | `MapPath` |
 | `Map/Island header` | Name (text); Landmark (instance) | `MapIsland` |

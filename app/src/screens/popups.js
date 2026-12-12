@@ -112,7 +112,7 @@ function LeaveLevel() {
     </div>
     <div class="popup-actions">
       <${Button} kind="primary" icon="play" wide onClick=${close}>Keep playing</${Button}>
-      <${Button} kind="secondary" size="small" wide onClick=${leave}>Leave level</${Button}>
+      <${Button} kind="danger" size="small" wide onClick=${leave}>Leave level</${Button}>
     </div>
   </${Popup}>`;
 }

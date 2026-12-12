@@ -50,15 +50,18 @@
 .icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .icon.fill { fill: currentColor; stroke-width: 1.5; }
 
-/* ---------- Sculpted buttons ---------- */
+/* ---------- Sculpted action buttons ---------- */
 .btn {
-  --hi: var(--p-leaf-300); --lo: var(--p-leaf-500); --edge: var(--p-leaf-800); --ink: var(--p-ink-900);
+  --hi: var(--p-leaf-300);
+  --lo: var(--p-green-500);
+  --edge: var(--p-green-700);
+  --ink: var(--p-green-900);
   position: relative;
   display: inline-flex;
   min-height: 44px;
-  padding: 0 0 5px;
+  padding: 0 0 6px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 20px;
   background: none;
 }
 .btn .face {
@@ -69,46 +72,73 @@
   justify-content: center;
   gap: 9px;
   width: 100%;
-  min-height: 59px;
-  padding: 4px 22px 6px;
+  min-height: 58px;
+  padding: 6px 20px 8px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--edge) 44%, transparent);
+  border: 1px solid var(--edge);
   border-radius: inherit;
-  color: var(--ink);
+  color: var(--p-white);
   background:
-    radial-gradient(ellipse at 24% 0%, color-mix(in srgb, var(--p-white) 64%, transparent), transparent 60%),
-    linear-gradient(180deg, var(--hi) 16%, var(--lo) 76%, var(--edge) 126%);
-  box-shadow: inset 0 2px 0 var(--p-alpha-white-70), inset 0 -3px 0 var(--p-alpha-black-25),
-    0 4px 0 var(--edge), 0 8px 10px var(--p-alpha-black-25);
+    radial-gradient(ellipse at 26% 0%, var(--p-alpha-white-30), transparent 54%),
+    linear-gradient(180deg, var(--hi), var(--lo) 38%, var(--lo) 76%, var(--edge));
+  box-shadow:
+    inset 0 2px 1px var(--p-alpha-white-70), inset 0 -4px 0 var(--p-alpha-black-25),
+    0 4px 0 var(--edge), 0 6px 0 var(--ink), 0 9px 11px var(--p-alpha-black-25);
   transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 .btn .face::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 4px 12% auto;
-  height: 31%;
-  border-radius: 50%;
-  background: linear-gradient(var(--p-alpha-white-30), transparent);
+  inset: 5px 11% auto;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--p-alpha-white-70) 28%, var(--p-alpha-white-15) 75%, transparent);
   pointer-events: none;
 }
-.btn .label { text-shadow: 0 1px 0 var(--p-alpha-white-30); }
-.btn .icon { width: 22px; height: 22px; }
+.btn .label {
+  color: var(--p-white);
+  -webkit-text-stroke: 3.5px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 var(--ink);
+}
+.btn .icon { width: 22px; height: 22px; filter: drop-shadow(0 2px 0 var(--ink)); }
 .btn:active .face {
-  transform: translateY(3px);
-  box-shadow: inset 0 1px 0 var(--p-alpha-white-30), inset 0 -2px 0 var(--p-alpha-black-25), 0 1px 0 var(--edge);
+  transform: translateY(4px);
+  box-shadow: inset 0 1px 0 var(--p-alpha-white-30), inset 0 -2px 0 var(--p-alpha-black-25), 0 2px 0 var(--ink);
 }
 .btn.wide { display: flex; width: 100%; }
+.btn-small { border-radius: 15px; }
 .btn-small .face { min-height: 44px; padding-inline: 15px; }
-.btn-secondary { --hi: var(--p-ice-200); --lo: var(--p-ice-400); --edge: var(--p-glass-600); }
-.btn-ad { --hi: var(--p-purple-300); --lo: var(--p-dawn-400); --edge: var(--p-purple-700); }
-.btn-gold { --hi: var(--p-gold-100); --lo: var(--p-gold-400); --edge: var(--p-yellow-700); }
+.btn-small .label { -webkit-text-stroke-width: 2.5px; }
+.btn-secondary {
+  --hi: var(--p-blue-300); --lo: var(--p-blue-500); --edge: var(--p-blue-700); --ink: var(--p-glass-950);
+}
+.btn-ad {
+  --hi: var(--p-dawn-400); --lo: var(--p-berry-500); --edge: var(--p-berry-800); --ink: var(--p-ink-900);
+}
+.btn-gold {
+  --hi: var(--p-yellow-300); --lo: var(--p-yellow-500); --edge: var(--p-yellow-700); --ink: var(--p-earth-700);
+}
+.btn-danger {
+  --hi: var(--p-red-300); --lo: var(--p-red-500); --edge: var(--p-red-700); --ink: var(--p-ink-900);
+}
 .btn:disabled { cursor: default; }
 .btn:disabled .face { filter: grayscale(.8); opacity: .65; }
-.ad-tag { padding: 2px 5px; border-radius: 5px; background: var(--p-cream-50); color: var(--p-ink-900); }
+.ad-tag {
+  padding: 2px 5px;
+  border: 1px solid var(--p-alpha-white-70);
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--p-white);
+}
 .btn .price {
-  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px 2px 4px;
-  border-radius: 999px; background: var(--p-alpha-white-30);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px 1px 3px;
+  border-radius: 999px;
+  background: var(--p-alpha-black-25);
 }
 .btn .price .coin { width: 22px; height: 22px; }
 

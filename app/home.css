@@ -10,26 +10,21 @@
   align-items: center;
   gap: 10px;
 }
+.title-screen .sky {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--p-glass-950) 24%, transparent), transparent 37%),
+    url("art/title-terrace.png") 55% center / cover no-repeat,
+    url("art/sky.png") center / cover no-repeat,
+    var(--p-glass-800);
+}
 .title-top {
   justify-content: flex-end;
   padding: calc(var(--safe-t) + 12px) 16px 0;
 }
 .title-hero {
   position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 30px;
-  padding: 8px 18px 0;
-}
-.title-hero::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 8% 0 0;
-  background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--p-ice-400) 56%, transparent), transparent 62%);
+  align-self: start;
+  padding: 54px 18px 0;
 }
 .game-name {
   display: flex;
@@ -51,18 +46,12 @@
   -webkit-text-stroke: 2px var(--p-glass-800);
   paint-order: stroke fill;
 }
-.title-dragon {
-  width: 306px;
-  height: 306px;
-  object-fit: contain;
-  filter: drop-shadow(0 19px 15px color-mix(in srgb, var(--p-glass-950) 44%, transparent));
-}
 .title-actions {
   position: relative;
   display: grid;
   justify-items: center;
   padding: 26px 20px calc(var(--safe-b) + 49px);
-  background: linear-gradient(transparent, color-mix(in srgb, var(--p-glass-950) 78%, transparent));
+  background: linear-gradient(transparent, color-mix(in srgb, var(--p-glass-950) 57%, transparent));
 }
 .title-actions .btn { max-width: 270px; }
 
@@ -163,14 +152,14 @@
 .node-guide {
   position: absolute;
   z-index: 1;
-  top: -7px;
-  width: 56px;
-  height: 56px;
+  top: 2px;
+  width: 52px;
+  height: 52px;
   pointer-events: none;
   filter: drop-shadow(0 3px 3px var(--p-alpha-black-25));
 }
-.node-guide.left { right: calc(100% - 4px); }
-.node-guide.right { left: calc(100% - 4px); }
+.node-guide.left { right: calc(100% - 16px); }
+.node-guide.right { left: calc(100% - 16px); }
 .node-face {
   position: relative;
   display: grid;

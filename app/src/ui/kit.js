@@ -28,7 +28,7 @@ const PATHS = {
 /** Icon: Name */
 export const Icon = ({ name, fill }) => html`<svg class=${"icon" + (fill ? " fill" : "")} viewBox="0 0 24 24" aria-hidden="true"><path d=${PATHS[name]} /></svg>`;
 
-/** Button: Kind=Primary | Secondary | Ad (with the AD tag) | Gold; Size=Large | Small */
+/** Button: Kind=Primary | Secondary | Ad (with the AD tag) | Gold | Danger; Size=Large | Small */
 export const Button = ({ kind = "primary", size = "large", icon, onClick, children, label, wide, ad, disabled }) => html`
   <button class=${`btn btn-${kind} btn-${size}${wide ? " wide" : ""}`} onClick=${onClick} aria-label=${label} disabled=${disabled}>
     <span class=${"face " + (size === "small" ? "t-extrabold-16" : "t-black-24")}>

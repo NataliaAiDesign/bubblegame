@@ -93,6 +93,10 @@
       "prompt": "A game power-up icon: a small stack of three glossy bubbles (red, blue, yellow) with a bold green plus sign beside them. No numbers or letters."
     },
     {
+      "id": "title-terrace", "replaces": "The title screen's backdrop", "size": [393, 852], "gen": "1024x1536", "opaque": true,
+      "prompt": "The original purple baby dragon sits on a sunlit crystal-island terrace. Feet and tail rest on a broad sandstone shelf with natural contact shadows. Aqua crystals, soft flowers and misty floating islands frame the scene, with a clear blue top third for live title text."
+    },
+    {
       "id": "sky", "replaces": "the .sky background of every screen", "size": [393, 852], "gen": "1024x1536", "opaque": true,
       "prompt": "A vertical, full-bleed crystal-sky archipelago at blue hour, with floating islands, aqua crystals at the outer edges, blue-lavender clouds and a warm horizon. The central play area is calm, with no characters, props, text or interface."
     },
