@@ -49,8 +49,8 @@
 }
 .map-hud .coins.pill { margin-top: 3px; }
 /* counting up on the map (home.js): the coin and the number pop as it goes */
-.map-hud .coins.counting.tick-0 .coin, .map-hud .coins.counting.tick-0 .cap-val { animation: count-tick-0 .24s var(--ease-out); }
-.map-hud .coins.counting.tick-1 .coin, .map-hud .coins.counting.tick-1 .cap-val { animation: count-tick-1 .24s var(--ease-out); }
+.map-hud .coins.tick-0 .coin, .map-hud .coins.tick-0 .cap-val { animation: count-tick-0 .24s var(--ease-out); }
+.map-hud .coins.tick-1 .coin, .map-hud .coins.tick-1 .cap-val { animation: count-tick-1 .24s var(--ease-out); }
 
 /* Map/Chest bar (Figma: "Star chest", with an egg for the star): a violet bar with the timer's tab, the green fill, the chest */
 .chest-bar {
@@ -76,8 +76,8 @@ button.chest-bar:active { transform: translateY(2px); }
   content: ""; position: absolute; inset: 0; transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, var(--p-alpha-white-70), transparent); animation: bar-shine .9s ease-in-out infinite;
 }
-.chest-bar.filling.tick-0 .cb-count, .chest-bar.filling.tick-0 .cb-egg { animation: count-tick-0 .24s var(--ease-out); }
-.chest-bar.filling.tick-1 .cb-count, .chest-bar.filling.tick-1 .cb-egg { animation: count-tick-1 .24s var(--ease-out); }
+.chest-bar.tick-0 .cb-count, .chest-bar.tick-0 .cb-egg { animation: count-tick-0 .24s var(--ease-out); }
+.chest-bar.tick-1 .cb-count, .chest-bar.tick-1 .cb-egg { animation: count-tick-1 .24s var(--ease-out); }
 @keyframes count-tick-0 { 40% { transform: scale(1.14); } }
 @keyframes count-tick-1 { 40% { transform: scale(1.14); } }
 .cb-egg { position: absolute; left: 6px; top: 12px; width: 25px; height: 31px; filter: drop-shadow(0 2px 2px var(--p-alpha-black-25)); }
@@ -90,6 +90,10 @@ button.chest-bar:active { transform: translateY(2px); }
 /* Map/Streak: the win streak's flame at the right */
 .streak-btn { position: absolute; z-index: 5; top: calc(var(--safe-t) + 152px); right: 12px; padding: 0; border: 0; background: none; transition: transform var(--dur-fast) var(--ease-out); }
 .streak-btn:active { transform: scale(.94); }
+/* counting up on the map (home.js): the flame flares and the number pops as it goes */
+.streak-btn .streak.tick-0 .flame, .streak-btn .streak.tick-0 > b { animation: count-tick-0 .24s var(--ease-out); }
+.streak-btn .streak.tick-1 .flame, .streak-btn .streak.tick-1 > b { animation: count-tick-1 .24s var(--ease-out); }
+.streak-btn .streak .flame { transform-origin: 50% 90%; }
 
 /* PLAY, with the level on its left */
 .home-foot { position: absolute; z-index: 5; left: 51px; right: 51px; bottom: calc(var(--safe-b) + 66px); }
