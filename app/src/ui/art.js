@@ -1,7 +1,7 @@
 /* The game's art: the painted pictures of design-system/art.json (app/art/<id>.png, image fills in Figma), each with a simple SVG
    stand-in in the palette's colours that draws until its picture exists. Each export is one Figma component: Dragon (Mood, Pose, Eyes),
    Egg (State, Tint), Coin, Star, Chest (Open), PowerupIcon (Kind), LevelBubble (State), TrailLight, Ripple, Confetti, Ribbon,
-   Hatchling, Logo, StudioLogo, Chains, Sparkles. */
+   Chains, Sparkles. The loading screen's Hatchling, Logo and Studio logo are plain HTML in app/index.html: it shows before any script. */
 import { html } from "../../vendor/htm-preact.js";
 import { made, sizes } from "../art-made.js";
 
@@ -120,17 +120,6 @@ export const Confetti = ({ cls = "" }) => painted("confetti", "confetti " + cls)
 export const Ribbon = ({ cls = "" }) => painted("ribbon-pink", "ribbon-art " + cls) || html`<svg class=${"art ribbon-art " + cls} viewBox="0 0 410 138" preserveAspectRatio="none" aria-hidden="true">
   <path d="M0 40h40v70H0l14-35zM410 40h-40v70h40l-14-35z" fill=${v("red-700")} /><rect x="30" y="20" width="350" height="80" rx="12" fill=${v("red-500")} />
 </svg>`;
-
-/** Hatchling: the loading screen's dragon in its egg, inside a bubble */
-export const Hatchling = ({ cls = "" }) => painted("hatchling-bubble", "hatchling " + cls) || html`<div class=${"hatchling " + cls}><${Dragon} /></div>`;
-
-/** The Bubble Burst wordmark, with its name for screen readers */
-export const Logo = ({ cls = "" }) => html`<h1 class=${"game-name " + cls}>
-  <img class="game-wordmark" src="art/title-wordmark.png" alt="Bubble Burst: Dragon Rescue" width="760" height="430" draggable="false" />
-</h1>`;
-
-/** StudioLogo: the studio's logo under the loading bar */
-export const StudioLogo = () => html`<img class="studio-logo" src="art/studio-logo.png" alt="bluetile" width="320" height="71" draggable="false" />`;
 
 /** Chains: the links over a chained bubble; Cracked */
 export const Chains = ({ cracked }) => html`<svg class=${"chains" + (cracked ? " cracked" : "")} viewBox="0 0 40 40" aria-hidden="true">

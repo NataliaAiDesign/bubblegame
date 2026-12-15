@@ -32,7 +32,7 @@
 .popup-actions .btn.wide { width: 236px; }
 .popup-actions .btn-long { width: 255px; }
 .action-row { display: flex; justify-content: center; gap: 15px; }
-.version { min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--p-white); }
+.version { display: grid; place-items: center; min-height: 44px; margin: 0; padding: 0 16px; border: 0; background: none; color: var(--p-white); }
 .popup.panel .popup-card:has(.version) { padding-bottom: 10px; }
 .text-btn { min-height: 44px; padding: 0 20px; border: 0; background: none; }
 .text-btn:active { transform: scale(.96); }

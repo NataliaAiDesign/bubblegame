@@ -35,9 +35,9 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Ripple` | — | `Ripple` (the rings under the current level, and under the loading screen's hatchling) |
 | `Confetti` | — | `Confetti` |
 | `Ribbon` | — | `Ribbon` (the pink ribbon behind the "You won!" title) |
-| `Hatchling` | — | `Hatchling` (the loading screen's dragon in its egg) |
-| `Logo` | — | `Logo` and the loading screen (the Bubble Burst wordmark) |
-| `Studio logo` | — | `StudioLogo` |
+| `Hatchling` | — | the loading screen's dragon in its egg: `.hatchling` in app/index.html |
+| `Logo` | — | the Bubble Burst wordmark: `.game-name` in app/index.html |
+| `Studio logo` | — | `.studio-logo` in app/index.html |
 | `Chains` | Cracked (boolean) | `Chains` |
 | `Sky` | — | the `.sky` background (`art/sky.png`) of the loading screen and the map |
 
@@ -46,7 +46,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | Figma name | Properties | App |
 |---|---|---|
 | `Map/Level` | State = Done (glass, played again on a tap), Current (gold), Next (glass, the three after the current), Locked (dim); Level (text); Hard (boolean: the HARD tag under the current level, when it is a hard one); Egg 1–3 = Lit, Grey (Done: the eggs won, the game's stars, along the bubble's foot; an `Egg` each). In motion: after a win the map opens on the level just won, its eggs already there; the coins won fly up into the capsule first, then the eggs into the chest bar, then the map climbs to the next level, still glass; the map's dragon flies in and taps it with its raised paw, and it turns gold with a pop and PLAY bounces, the dragon waving, then flying off the screen; as the game opens, the eggs pop in, the nearest level first | `MapNode` |
-| `Map/Chest bar` | Locked (boolean: before the chest unlocks; its text says when, and the chest has a lock `Badge`, as a locked powerup slot has); Eggs (text, "17/25"); Time (text). In motion, on the map: it fills up as the map comes into view (from empty at a launch), the count ticking up with a pop; after a level the eggs won lift off the level's egg row and fly into the bar's egg one by one, each landing filling its share, before the coins fly | `ChestBar` (on the map and in the Egg Chest popup) |
+| `Map/Chest bar` | Locked (boolean: before the chest unlocks; its text says when, and the chest has a lock `Badge`, as a locked powerup slot has); Eggs (text, "17/25"); Time (text). In motion, on the map: it fills up as the map comes into view (from empty at a launch), the count ticking up with a pop; after a level, once the coins have flown, the eggs won lift off the level's egg row and fly into the bar's egg one by one, each landing filling its share; its timer counts down as it shows | `ChestBar` (on the map and in the Egg Chest popup) |
 
 ## Gameplay (`app/src/screens/game.js`)
 

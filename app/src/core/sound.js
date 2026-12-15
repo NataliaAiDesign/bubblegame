@@ -1,6 +1,7 @@
 /* Sound: small synthesised blips (Web Audio), so the game has its feedback before the real sound design is in. Settings can turn sound
    off (save.settings.sound). The music (core/music.js) plays through the same audio context and has its own switch. */
 import { save } from "./save.js";
+import { still } from "./platform.js";
 
 let ctx = null;
 export function audioContext() {
@@ -12,7 +13,7 @@ export function audioContext() {
   return ctx;
 }
 function blip(freq, dur = 0.08, type = "sine", gain = 0.08, slide = 0) {
-  if (!save.settings.sound) return;
+  if (!save.settings.sound || still) return;   // a frame is a still picture: no sound
   const a = audioContext(); if (!a) return;
   const o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
   o.type = type; o.frequency.setValueAtTime(freq, t);

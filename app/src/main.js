@@ -4,7 +4,7 @@ import { html, render, useEffect, useState } from "../vendor/htm-preact.js";
 import { createNav } from "./core/nav.js";
 import { startStage } from "./core/stage.js";
 import { startUpdates } from "./core/update.js";
-import { framed, reducedMotion } from "./core/platform.js";
+import { framed, frameId, reducedMotion } from "./core/platform.js";
 import { popups } from "./core/popups.js";
 import { save } from "./core/save.js";
 import { useStore } from "./core/store.js";
@@ -25,7 +25,7 @@ const routes = [
   { pattern: "/", screen: Home },
   { pattern: "/play/:n", screen: Game },
 ];
-const frame = new URLSearchParams(location.search).get("frame");
+const frame = frameId;
 if (frame) history.replaceState(null, "", "#/");
 // Keep older links working: the journey map was /map, a level /map/play/n.
 const levelPath = (path) => path.replace(/^\/map(?=\/|$)/, "") || "/";
@@ -35,6 +35,9 @@ setPopupNav(nav);
 const theme = () => music.play(nav.path.startsWith("/play/") ? "game" : "home");
 nav.subscribe(theme);
 theme();
+// leaving a level (Home, the system back) closes what was open over it: Pause, Exit?, You won!, You failed!, a powerup to buy
+const LEVEL_POPUPS = new Set(["complete", "continue", "failed", "leave", "exit", "buy"]);
+nav.subscribe(() => { if (!nav.path.startsWith("/play/") && LEVEL_POPUPS.has(popups.name)) popups.close(); });
 
 // the popups and the ad go over every screen; "Shapes on bubbles" is a class on the stage
 function Overlay() {

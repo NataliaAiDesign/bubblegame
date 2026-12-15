@@ -10,6 +10,7 @@ import { config } from "../core/config.js";
 import { popups } from "../core/popups.js";
 import { toStage, onStage } from "../core/stage.js";
 import { sound } from "../core/sound.js";
+import { track } from "../core/analytics.js";
 import { game } from "../game/engine.js";
 import * as B from "../game/board.js";
 import { IconButton, CoinCapsule, Bubble, BannerAd, Badge, Icon } from "../ui/kit.js";
@@ -20,7 +21,7 @@ export const POWERUPS = [
   { id: "rainbow", name: "Rainbow bubble", hint: "Matches any colour it lands next to." },
   { id: "fire", name: "Fire breath", hint: "Burns every bubble along the aim line." },
   { id: "mega", name: "Mega bubble", hint: "Explodes where it lands and pops everything around." },
-  { id: "plus10", name: "+10 bubbles", hint: "Adds 10 bubbles when 5 or fewer are left." },
+  { id: "plus10", name: "+10 bubbles", get hint() { const c = config.get(); return `Adds ${c.plus10Bubbles} bubbles when ${c.plus10At} or fewer are left.`; } },
 ];
 const TEACH = {
   aim: null,   // the tutorial hand (Tutorial below)
@@ -28,10 +29,13 @@ const TEACH = {
   rocks: { title: "Rocks!", text: "Nothing pops a rock. Pop what holds it up to drop it." },
 };
 
+// Pause, while the level is being played (not in the moment between the last shot and You won! or You failed!)
+const pause = () => { if (game.phase !== "ready" && game.phase !== "flying") return; sound.tap(); popups.open("leave"); };
+
 function TopBar() {
   useStore(save);
   return html`<header class="game-top">
-    <${IconButton} icon="pause" label="Pause" onClick=${() => { sound.tap(); popups.open("leave"); }} />
+    <${IconButton} icon="pause" label="Pause" onClick=${pause} />
     <h1 class="lvl t-extrabold-20">Level ${game.level.n}${game.level.hard && html` <b class="hard t-bold-11">HARD</b>`}</h1>
     <${CoinCapsule} coins=${save.coins} pill=${false} />
   </header>`;
@@ -147,7 +151,7 @@ function Hint({ title, text, icon, onClose }) {
 }
 
 export function Game({ params }) {
-  useStore(game);
+  useStore(game); useStore(popups);
   const n = +params.n;
   const field = useRef(null);
   const aimingPointer = useRef(null);
@@ -155,12 +159,16 @@ export function Game({ params }) {
 
   useEffect(() => {
     if (game.prepared === n) game.prepared = null; else game.start(n);
-    // what this level is the first of: a powerup's free uses and its hint, an obstacle's hint
-    const t = game.level.teach;
-    const p = POWERUPS.find((x) => x.id === t);
-    if (p && save.giftIfDue(p.id, n)) setHint({ title: "New: " + p.name + "!", text: p.hint + " Here are 2 free.", icon: html`<${PowerupIcon} kind=${p.id} />` });
+    // what this level is the first of: a powerup that unlocks here (remote config's unlock level) gives its free uses and its hint;
+    // an obstacle's first level (the level's teach) its hint
+    const t = game.level.teach, pu = config.get().powerups;
+    const p = POWERUPS.find((x) => save.giftIfDue(x.id, n));
+    if (p) {
+      track("resource_source", { resource: p.id, amount: pu[p.id].free, source: "gift" });
+      setHint({ title: "New: " + p.name + "!", text: `${p.hint} Here are ${pu[p.id].free} free.`, icon: html`<${PowerupIcon} kind=${p.id} />` });
+    }
     else if (TEACH[t] && !save.seen(t)) { setHint(TEACH[t]); save.see(t); }
-    return () => { game.hold(true); };
+    return () => { game.leave(); };
   }, [n]);
 
   // the launcher and the board's last row follow the playfield's height
@@ -219,10 +227,10 @@ export function Game({ params }) {
     <${EggBar} />
     <div class="playfield" ref=${field} onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerLeave=${leave}
         onPointerCancel=${cancel} onLostPointerCapture=${cancel}>
-      <div class=${"board shake-" + (shake % 2)} key=${"b" + shake}>
+      <div class=${"board" + (shake ? " shake-" + (shake % 2) : "")} key=${"b" + shake}>
         ${B.cells(game.board).map((q) => html`<${Bubble} key=${q.r + "," + q.c} v=${q.v} x=${q.x} y=${q.y} />`)}
       </div>
-      <i class="board-edge" style=${`top:${(game.maxRow || 11) * B.ROW_H + B.D + 4}px`} aria-hidden="true"></i>
+      <i class="board-edge" style=${`top:${(game.maxRow || B.MAX_ROW) * B.ROW_H + B.D + 4}px`} aria-hidden="true"></i>
       <${Guide} />
       <${Fx} />
       <${Shot} />

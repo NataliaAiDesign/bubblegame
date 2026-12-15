@@ -187,15 +187,19 @@ const THEMES = {
 let ctx = null, master = null, verb = null, noiseBuf = null;
 let wanted = null, track = null, timer = 0;
 
+// the mix: every track into one gain, through a gentle compressor; the reverb's send comes back into the same gain
+function mixer(c) {
+  const comp = c.createDynamicsCompressor(), gain = c.createGain(), reverb = c.createConvolver();
+  comp.threshold.value = -20; comp.ratio.value = 3;
+  gain.connect(comp).connect(c.destination);
+  reverb.buffer = impulse(c, 2.6); reverb.connect(gain);
+  return { gain, reverb };
+}
 function setup(c) {
   if (ctx === c) return;
   ctx = c;
-  const comp = c.createDynamicsCompressor();
-  comp.threshold.value = -20; comp.ratio.value = 3;
-  master = c.createGain(); master.gain.value = 0;
-  master.connect(comp).connect(c.destination);
-  verb = c.createConvolver(); verb.buffer = impulse(c, 2.6);
-  verb.connect(master);
+  ({ gain: master, reverb: verb } = mixer(c));
+  master.gain.value = 0;
   noiseBuf = whiteNoise(c);
 }
 function impulse(c, secs) {
@@ -273,14 +277,11 @@ export const music = {
     }
     tick();
   },
-  /** Render a theme into any audio context (an OfflineAudioContext to listen to it as a file), from bar 0 for secs seconds. */
+  /** Render a theme into any audio context from bar 0 for secs seconds: into an OfflineAudioContext, to listen to it as a file (how
+      the themes are checked and shared before they go in). */
   render(c, name, secs) {
-    const comp = c.createDynamicsCompressor(), gain = c.createGain(), rev = c.createConvolver();
-    comp.threshold.value = -20; comp.ratio.value = 3;
+    const { gain, reverb } = mixer(c);
     gain.gain.value = config.get().music.volume;
-    gain.connect(comp).connect(c.destination);
-    rev.buffer = impulse(c, 2.6); rev.connect(gain);
-    const tr = newTrack(c, name, gain, rev, 0.05);
-    schedule(tr, secs);
+    schedule(newTrack(c, name, gain, reverb, 0.05), secs);
   },
 };

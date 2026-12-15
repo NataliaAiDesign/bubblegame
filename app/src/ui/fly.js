@@ -30,6 +30,8 @@ function fly({ from, to, n = 8, stagger = 75, onLand = () => {}, draw, w, h, out
   const sr = stage.getBoundingClientRect(), s = sr.width / 393;
   const mid = (r) => { r = r.getBoundingClientRect ? r.getBoundingClientRect() : r; return { x: (r.left + r.width / 2 - sr.left) / s, y: (r.top + r.height / 2 - sr.top) / s }; };
   const b = mid(to);
+  // where each one starts (an element or a rect); one with nowhere to start from starts at the counter itself
+  const start = (i) => { const f = typeof from === "function" ? from(i) : from; return f ? mid(f) : b; };
   const layer = document.createElement("div");
   layer.className = "fly-layer";
   layer.setAttribute("aria-hidden", "true");
@@ -42,7 +44,7 @@ function fly({ from, to, n = 8, stagger = 75, onLand = () => {}, draw, w, h, out
     el.style.cssText = `width:${w}px;height:${h}px`;
     render(draw(i), el);
     layer.appendChild(el);
-    const a = mid(typeof from === "function" ? from(i) : from), o = out(i, n), p1 = { x: a.x + o.x, y: a.y + o.y };
+    const a = start(i), o = out(i, n), p1 = { x: a.x + o.x, y: a.y + o.y };
     // the flight: a curve to the counter, bending to one side or the other, quickening as it goes
     const dx = b.x - p1.x, dy = b.y - p1.y, len = Math.hypot(dx, dy) || 1, bend = (i % 2 ? 1 : -1) * Math.min(70, len * 0.22);
     const c = { x: (p1.x + b.x) / 2 - (dy / len) * bend, y: (p1.y + b.y) / 2 + (dx / len) * bend };

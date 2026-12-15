@@ -30,6 +30,12 @@ const returnToMap = () => {
   if (inLevel()) nav.back();
   else if (nav.path !== "/") nav.replace("/");
 };
+/** a popup's way on: it closes, the interstitial at this placement shows (where remote config turns it on; none: no ad), then next */
+const onward = async (placement, next) => {
+  popups.close();
+  if (placement) await ads.interstitial(placement);
+  next();
+};
 
 // ---- You won!: the dragon cheers over the ribbon (it pops up from behind it as the popup opens, then floats there: popups.css); the eggs and the coins won; x2 coins (ad), then Continue: back to the map,
 //      where the win plays out and the next level opens (PLAY starts it). As it opens the level's eggs fly off the Egg rescue bar into
@@ -55,12 +61,9 @@ function LevelComplete() {
     return () => { clearTimeout(timer); stop(); };
   }, []);
   // after the popup: the interstitial (not after an ad), then Rate us at its levels, then the map
-  const leave = async () => {
-    popups.close();
-    if (!doubled) await ads.interstitial("afterWin");
-    if (save.shouldAskRate(n)) { popups.open("rate", { level: n }); return; }
-    returnToMap();
-  };
+  const leave = () => onward(!doubled && "afterWin", () => {
+    if (save.shouldAskRate(n)) popups.open("rate", { level: n }); else returnToMap();
+  });
   const double = async (e) => {
     const from = e.currentTarget.getBoundingClientRect(), won = game.coinsWon;
     if (await ads.rewarded("double_coins")) {
@@ -100,10 +103,9 @@ function Failed({ text, children }) {
 function Continue() {
   useStore(save);
   const cfg = config.get(), price = cfg.continuePrice[Math.min(game.continues, cfg.continuePrice.length - 1)], k = cfg.continueBubbles;
-  const giveUp = async (then) => {
-    track("level_failed_action", { level: game.level.n, choice: "give_up" }); failLevel("lose"); popups.close();
-    await ads.interstitial("afterFail");
-    if (then === "home") returnToMap(); else game.restart();
+  const giveUp = (then) => {
+    track("level_failed_action", { level: game.level.n, choice: "give_up" }); failLevel("lose");
+    onward("afterFail", then === "home" ? returnToMap : game.restart);
   };
   const byAd = async () => { if (await ads.rewarded("continue")) { track("level_failed_action", { level: game.level.n, choice: "ad" }); game.addShots(k, "continue"); } };
   const byCoins = () => {
@@ -123,10 +125,10 @@ function Continue() {
   </${Failed}>`;
 }
 
-// ---- You failed!, no continue left (or given up): Restart (free, no lives) or the journey map ----
+// ---- You failed!, no continue left (the level has ended: game/engine.js): Restart (free, no lives) or the journey map ----
 function LevelFailed() {
-  const again = async () => { popups.close(); await ads.interstitial("afterFail"); game.restart(); };
-  const home = async () => { popups.close(); await ads.interstitial("afterFail"); returnToMap(); };
+  const again = () => onward("afterFail", game.restart);
+  const home = () => onward("afterFail", returnToMap);
   return html`<${Failed} text="Try again: no lives needed.">
     <${Button} kind="primary" wide icon="restart" onClick=${again}>Restart</${Button}>
     <${Button} kind="secondary" size="small" icon="home" onClick=${home}>Home</${Button}>
@@ -144,7 +146,11 @@ function Toggles({ shapes }) {
     ${shapes && html`<${Toggle} icon="shapes" label="Shapes on bubbles" on=${s.shapes} onChange=${set("shapes")} />`}
   </div>`;
 }
-const Version = ({ onClick, taps = 0 }) => html`<button class="version t-bold-20" onClick=${onClick}>${"0.1 · " + build.id}${taps ? " · " + (5 - taps) : ""}</button>`;
+/** the version and build at a popup's foot; in Settings it is the way to the debug panel (tap it 5 times), elsewhere only words */
+const Version = ({ onClick, taps = 0 }) => {
+  const text = "0.1 · " + build.id + (taps ? " · " + (5 - taps) : "");
+  return onClick ? html`<button class="version t-bold-20" onClick=${onClick}>${text}</button>` : html`<p class="version t-bold-20">${text}</p>`;
+};
 
 // ---- Pause: the toggles, Restart, Home (asks first: Exit?); X keeps playing ----
 function Pause() {
@@ -162,7 +168,7 @@ function Pause() {
 
 // ---- Exit?: leaving counts as failed; Cancel is the yellow one ----
 function Exit() {
-  const leave = async () => { failLevel("quit"); popups.close(); await ads.interstitial("afterLeave"); returnToMap(); };
+  const leave = () => { failLevel("quit"); onward("afterLeave", returnToMap); };
   return html`<${Popup} title="Exit?" onClose=${close} top=${html`<${Dragon} mood="wondering" />`} cls="has-top">
     <p class="popup-text t-bold-24">Are you sure you want to leave the game?</p>
     <div class="popup-actions">
@@ -210,7 +216,11 @@ function ChestOpen() {
   const r = config.get().chestRewards;
   const [stage, setStage] = useState(popups.data.stage || "closed");
   const open = () => { sound.win(); setStage("open"); };
-  const claim = (times) => { save.claimChest(times); track("star_chest", { action: "open", double: times === 2 }); close(); };
+  const claim = (times) => {
+    save.claimChest(times); track("star_chest", { action: "open", double: times === 2 });
+    for (const [resource, amount] of [["coins", r.coins], ["fire", r.fire], ["rainbow", r.rainbow]]) track("resource_source", { resource, amount: amount * times, source: "chest" });
+    close();
+  };
   const double = async () => { if (await ads.rewarded("double_all")) { sound.win(); setStage("doubled"); } };
   useEffect(() => { if (stage === "doubled" && !popups.data.stage) { const t = setTimeout(() => claim(2), 1400); return () => clearTimeout(t); } }, [stage]);
   const twice = stage === "doubled";

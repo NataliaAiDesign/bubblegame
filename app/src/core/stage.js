@@ -22,7 +22,7 @@ export function startStage(app, stage) {
   const fit = () => {
     const vw = app.clientWidth, vh = app.clientHeight;
     let s = vw / W, h = vh / s;
-    if (h < MIN_H) { s = Math.min(vh / H, vw / W); h = Math.max(H, vh / s); if (W * s > vw) { s = vw / W; h = vh / s; } }
+    if (h < MIN_H) { s = Math.min(vh / H, vw / W); h = Math.max(H, vh / s); }
     if (h * s > vh + 0.5) h = vh / s;
     scale = s; left = Math.max(0, (vw - W * s) / 2);
     const cs = getComputedStyle(probe);

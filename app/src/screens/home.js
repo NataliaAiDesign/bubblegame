@@ -12,6 +12,7 @@ import { config } from "../core/config.js";
 import { popups } from "../core/popups.js";
 import { sound } from "../core/sound.js";
 import { reducedMotion, still, tick } from "../core/platform.js";
+import { onStage } from "../core/stage.js";
 import { launched } from "../core/loading.js";
 import { LEVELS } from "../game/levels.js";
 import { flyCoins, flyEggs, FLY_MS } from "../ui/fly.js";
@@ -28,8 +29,21 @@ const mapH = () => TOP + (LEVELS.length - 1) * STEP + BOTTOM;
 const nodeY = (n) => mapH() - BOTTOM - (n - 1) * STEP;
 const radius = (state) => (state === "current" ? 44 : 37);
 const guideY = (n) => nodeY(Math.min(n + 2, LEVELS.length)) - 85;   // the dragon's top on the map, flying ahead of level n
+// Where the map sits for level k: scrolled so the level is two thirds of the way down (LAKE of the view), above PLAY; the ripple on
+// the water under it, never above the lake's edge (at the map's scroll `at`, or that scroll); the dragon's layer ahead of it. home.css
+// starts the ripple at the same spot.
+const LAKE = 0.675, RIPPLE_DROP = 53;
+function placement(el, k, at) {
+  const lake = el.clientHeight * LAKE, top = Math.max(0, Math.min(nodeY(k) - lake, el.scrollHeight - el.clientHeight));
+  return { top, ripple: { top: Math.max(nodeY(k) - (at ?? top), lake) + RIPPLE_DROP, left: nodeX(k) }, guide: guideY(k) - top };
+}
+// the middle of the stage a little low, on the screen: where things won fly from when there is no level to fly from
+function middle() {
+  const st = document.getElementById("stage").getBoundingClientRect();
+  return { left: st.left + st.width / 2, top: st.top + st.height * 0.55, width: 0, height: 0 };
+}
 
-export function timeLeft(ms) {
+function timeLeft(ms) {
   const h = Math.max(0, Math.floor(ms / 36e5)), d = Math.floor(h / 24);
   return d ? `${d}d ${h % 24}h` : `${h}h ${Math.max(0, Math.floor(ms / 6e4) % 60)}m`;
 }
@@ -63,12 +77,18 @@ const LakeMotes = () => html`<div class="lake-motes" aria-hidden="true">${MOTES.
 
 /** Map/Level: State=Done (glass, played again on a tap) | Current (gold) | Next (glass, locked) | Locked (dim); Hard (the HARD tag on the current level).
     A Done level has its eggs (its stars) along its foot: Egg 1–3 = Lit (won) or Grey (missed).
-    eggs: the eggs it shows; intro: the delay of their pop as the game opens (0: none); unlock: it has just turned gold (after a win) */
-export function MapNode({ n, state, onClick, eggs = 0, intro = 0, unlock = false }) {
+    eggs: the eggs it shows; intro: the delay of their pop as the game opens (0: none); unlock: it has just turned gold (after a win).
+    A locked level answers a tap all the same: a tap sound and a little shake (it cannot be played yet). */
+function MapNode({ n, state, onClick, eggs = 0, intro = 0, unlock = false }) {
   const current = state === "current", locked = state === "next" || state === "locked", done = state === "done";
   const label = `Level ${n}, ${locked ? "locked" : current ? "play" : `done, ${eggs} of 3 eggs`}`;
+  const nudge = (e) => {
+    const el = e.currentTarget;
+    sound.tap(); el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge");
+  };
   return html`<button class=${"node " + state + (unlock ? " unlock" : "")} style=${`left:${nodeX(n)}px;top:${nodeY(n)}px`}
-      onClick=${onClick} disabled=${locked} data-level=${n} aria-label=${label} aria-current=${current ? "step" : undefined}>
+      onClick=${locked ? nudge : onClick} onAnimationEnd=${(e) => e.animationName === "node-nudge" && e.currentTarget.classList.remove("nudge")}
+      aria-disabled=${locked ? "true" : undefined} data-level=${n} aria-label=${label} aria-current=${current ? "step" : undefined}>
     <span class="node-float">
       <${LevelBubble} state=${current ? "current" : state === "locked" ? "locked" : "open"} />
       <b class=${current ? "t-extrabold-52" : "t-bold-40"}>${n}</b>
@@ -115,14 +135,14 @@ const remember = () => {
   last.level = save.level; last.finished = save.finished;
   last.eggs = Object.fromEntries(LEVELS.map(({ n }) => [n, save.eggs(n)]));
 };
-/** what the map has not shown yet: { r: the level to show, from: the eggs it showed there, to: its eggs now, unlock: a new level is open }, or null */
+/** what the map has not shown yet: { r: the level to show, to: its eggs now, unlock: a new level is open }, or null */
 function whatsNew() {
   if (!last.level || still || reducedMotion()) return null;
   const n = save.level, finishing = save.finished && !last.finished;
-  if (finishing || n > last.level) { const r = finishing ? LEVELS.length : n - 1; return { r, from: last.eggs[r] || 0, to: save.eggs(r), unlock: !save.finished }; }
+  if (finishing || n > last.level) { const r = finishing ? LEVELS.length : n - 1; return { r, to: save.eggs(r), unlock: !save.finished }; }
   if (n < last.level) return null;
   const better = LEVELS.filter(({ n: k }) => save.eggs(k) > (last.eggs[k] || 0)).pop();
-  return better ? { r: better.n, from: last.eggs[better.n] || 0, to: save.eggs(better.n), unlock: false } : null;
+  return better ? { r: better.n, to: save.eggs(better.n), unlock: false } : null;
 }
 const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2);
 
@@ -143,7 +163,8 @@ const pops = { coins: 0, eggs: 0 };   // every pop so far: tick-0 and tick-1 tak
 const popCls = (c) => (c.tick ? "tick-" + (c.tick % 2) : "");
 const counted = { coins: false, eggs: false };   // counted once already (the launch's count is over or under way)
 /** fly(delta, land): instead of counting, something flies in (coins, eggs), and land(share) adds each one's share as it lands, with a pop
-    (the landings make their own sound). Not at the launch's count. */
+    (the landings make their own sound); it returns what stops the flight. Not at the launch's count. Leaving the map stops a count or a
+    flight and ends it where it would end, so it never plays again later. */
 function useCountUp(key, value, live, fly = null) {
   const [shown, setShown] = useState({ v: seen[key], tick: pops[key] });
   useEffect(() => {
@@ -151,7 +172,7 @@ function useCountUp(key, value, live, fly = null) {
     const back = counted[key]; counted[key] = true;
     if (still || reducedMotion() || value <= seen[key]) { seen[key] = value; setShown({ v: value, tick: pops[key] }); return; }
     const flying = fly && back, { ms, blip } = COUNT[key], delay = (flying && COUNT[key].fly) || COUNT[key].delay, from = seen[key];
-    let raf = 0, timer = 0, gone = false, at = from, ticks = 0, last = 0;
+    let raf = 0, timer = 0, gone = false, at = from, ticks = 0, last = 0, stopFly = null;
     const count = (dur) => {
       const t0 = performance.now();
       const step = () => {
@@ -165,7 +186,7 @@ function useCountUp(key, value, live, fly = null) {
     launched.then(() => {
       if (gone) return;
       timer = setTimeout(() => {
-        if (flying) fly(value - from, (share) => {
+        if (flying) stopFly = fly(value - from, (share) => {
           if (gone) return;
           at = from + (value - from) * share; pops[key]++; setShown({ v: at, tick: pops[key] });
           if (share >= 1) seen[key] = value;
@@ -173,16 +194,23 @@ function useCountUp(key, value, live, fly = null) {
         else count(ms(value - from));
       }, delay);
     });
-    return () => { gone = true; clearTimeout(timer); cancelAnimationFrame(raf); seen[key] = Math.max(seen[key], at); };
+    return () => { gone = true; clearTimeout(timer); cancelAnimationFrame(raf); stopFly?.(); seen[key] = Math.max(seen[key], value); };
   }, [value, live]);
   return still ? { v: value, tick: 0 } : shown;
 }
 
 /** Map/Chest bar: the Egg Chest's eggs so far and its timer, on the map and in the Egg Chest popup; Locked before chestUnlock.
-    shown, tick: the eggs it shows while it fills on the map, and its pops so far (useCountUp); the eggs there are, otherwise */
+    shown, tick: the eggs it shows while it fills on the map, and its pops so far (useCountUp); the eggs there are, otherwise.
+    The timer counts down as it shows (a frame holds it still). */
 export function ChestBar({ onClick, shown, tick = 0 }) {
   useStore(save);
+  const [, setNow] = useState(0);
   const c = save.chest, { chestEggs: need, chestUnlock } = config.get(), open = save.chestOpen;
+  useEffect(() => {
+    if (!open || still) return;
+    const timer = setInterval(() => setNow(Date.now()), 20e3);
+    return () => clearInterval(timer);
+  }, [open]);
   const eggs = shown ?? c.eggs, count = Math.min(Math.floor(eggs), need), full = open && eggs >= need;
   const filling = open && eggs < c.eggs;
   const Tag = onClick ? "button" : "div";
@@ -201,12 +229,24 @@ export function ChestBar({ onClick, shown, tick = 0 }) {
 export function Home({ nav }) {
   useStore(save);
   useStore(nav);
+  useStore(popups);
   const scroller = useRef(null), water = useRef(null), guide = useRef(null), touched = useRef(false), stop = useRef(null);
   const n = save.level;
   const onMap = nav.path === "/";
   const news = whatsNew();
   const [unlocked, setUnlocked] = useState(0);    // the level that has just opened (its pop), for a moment
   const [hops, setHops] = useState(0);            // PLAY's bounces so far: it bounces each time a level opens
+  const [stageSize, setStageSize] = useState(0);  // the stage changed size (a turn, a resize): the map is placed again
+  useEffect(() => onStage(() => setStageSize((k) => k + 1)), []);
+  // the dragon's flight (its animations, and the wave before it flies off): it plays on after the win, until it is off the screen or
+  // the map is left
+  const flight = useRef({ anims: [], timer: 0 });
+  const grounded = () => {
+    const f = flight.current;
+    clearTimeout(f.timer); f.anims.forEach((a) => a.cancel()); f.anims = [];
+    guide.current?.classList.remove("swoop", "waving");
+  };
+  useEffect(() => { if (!onMap) grounded(); }, [onMap]);
   const at = news ? news.r : n;                   // the level the map is on: until the win has played, the one just won
   const opening = news?.unlock;                   // the next level is still shut until the dragon taps it
   useEffect(() => { if (!news) remember(); });
@@ -216,27 +256,28 @@ export function Home({ nav }) {
   useLayoutEffect(() => {
     const el = scroller.current, ripple = water.current;
     if (!el) return;
-    const lake = el.clientHeight * 0.675, top = Math.max(0, Math.min(nodeY(at) - lake, el.scrollHeight - el.clientHeight));
+    const { top } = placement(el, at);
     if (!touched.current) el.scrollTop = top;
     touched.current = false;
-    if (ripple) Object.assign(ripple.style, { top: `${Math.max(nodeY(at) - el.scrollTop, lake) + 53}px`, left: `${nodeX(at)}px` });
+    const spot = placement(el, at, el.scrollTop);
+    if (ripple) Object.assign(ripple.style, { top: `${spot.ripple.top}px`, left: `${spot.ripple.left}px` });
     // the dragon's layer too (its flights start from there): on the left, where the level two ahead is when the map is on its level
-    if (guide.current) guide.current.style.top = `${guideY(at) - top}px`;
-  }, [at, n]);
+    if (guide.current) guide.current.style.top = `${spot.guide}px`;
+  }, [at, n, stageSize]);
 
   // the win, once the map is in view: the flights (the counters'), the climb, then the dragon flies in and taps the next level open.
   // Leaving the map ends it where it would end.
   useEffect(() => {
     if (!onMap || !news) return;
     const { r, unlock } = news;
-    let gone = false, raf = 0, ended = false, climbed = false, flight = [];
+    let gone = false, raf = 0, ended = false, climbed = false;
     const timers = [], later = (ms, fn) => timers.push(setTimeout(() => !gone && fn(), ms));
     const end = () => {
       if (ended) return;
       ended = true; stop.current = null; remember();
       if (unlock) { setUnlocked(n); setHops((h) => h + 1); sound.unlock(); tick(20, save.settings.vibrate); setTimeout(() => setUnlocked((u) => (u === n ? 0 : u)), UNLOCK_MS); }
     };
-    const land = () => { flight.forEach((a) => a.cancel()); flight = []; guide.current?.classList.remove("swoop", "waving"); };
+    const land = grounded, flown = (a) => { flight.current.anims.push(a); return a; };
     // a touch on the map while it plays ends it at once, the map staying where the finger has it; the level opens all the same
     stop.current = () => { gone = true; timers.forEach(clearTimeout); cancelAnimationFrame(raf); land(); touched.current = true; end(); };
     // the dragon flies in from off the left of the screen to the next level, taps it with its raised paw (it opens), waves, and flies
@@ -255,24 +296,20 @@ export function Home({ nav }) {
       const leave = flightPath(hover, { x: hover.x + 20, y: hover.y - 150 }, out, (t) => t ** 1.6);
       const tap = [{ transform: pose(spot) }, { transform: pose({ x: spot.x + 7, y: spot.y + 5 }), offset: 0.4 }, { transform: pose({ x: spot.x - 2, y: spot.y - 1 }), offset: 0.75 }, { transform: pose(spot) }];
       g.classList.add("swoop"); sound.whoosh();
-      const a = g.animate(arrive, { duration: SWOOP.arrive, fill: "forwards" });
-      flight = [a];
+      grounded();
+      const a = flown(g.animate(arrive, { duration: SWOOP.arrive, fill: "forwards" }));
       a.finished.then(() => {
         if (gone) return;
-        const b = g.animate(tap, { duration: SWOOP.tap, easing: "ease-out", fill: "forwards" });
-        flight.push(b);
+        const b = flown(g.animate(tap, { duration: SWOOP.tap, easing: "ease-out", fill: "forwards" }));
         later(SWOOP.tap * 0.4, end);
         // the wave and the flight off are the dragon's own: the map's win is over once the level has opened
         b.finished.then(() => {
           if (!ended) return;
-          const c = g.animate([{ transform: pose(spot) }, { transform: pose(hover) }], { duration: 260, easing: "ease-out", fill: "forwards" });
-          flight.push(c);
+          flown(g.animate([{ transform: pose(spot) }, { transform: pose(hover) }], { duration: 260, easing: "ease-out", fill: "forwards" }));
           g.classList.add("waving");
-          setTimeout(() => {
+          flight.current.timer = setTimeout(() => {
             g.classList.remove("waving"); sound.whoosh();
-            const d = g.animate(leave, { duration: SWOOP.leave, fill: "forwards" });
-            flight.push(d);
-            d.finished.then(land, () => {});
+            flown(g.animate(leave, { duration: SWOOP.leave, fill: "forwards" })).finished.then(land, () => {});
           }, SWOOP.wave);
         }, () => {});
       }, () => {});
@@ -281,11 +318,11 @@ export function Home({ nav }) {
     if (unlock) later(COUNT.eggs.fly + FLY_MS + 300, swoop);
     // the map climbs to the next level once the eggs have left the level won
     later(COUNT.eggs.fly + 300, () => {
-      const el = scroller.current, lake = el.clientHeight * 0.675, max = el.scrollHeight - el.clientHeight;
+      const el = scroller.current;
       if (r === n) return later(450, end);   // the last level: no climb
-      const y0 = el.scrollTop, y1 = Math.max(0, Math.min(nodeY(n) - lake, max)), dur = Math.min(1100, 500 + 120 * Math.abs(n - r));
-      const g0 = guideY(r) - y0, g1 = guideY(n) - y1;   // on the screen (the same spot, but near the top of the map)
-      const w0 = parseFloat(water.current.style.top), w1 = Math.max(nodeY(n) - y1, lake) + 53, x0 = nodeX(r), x1 = nodeX(n), t0 = performance.now();
+      const to = placement(el, n), y0 = el.scrollTop, y1 = to.top, dur = Math.min(1100, 500 + 120 * Math.abs(n - r));
+      const g0 = guideY(r) - y0, g1 = to.guide;   // on the screen (the same spot, but near the top of the map)
+      const w0 = parseFloat(water.current.style.top), w1 = to.ripple.top, x0 = nodeX(r), x1 = to.ripple.left, t0 = performance.now();
       const step = () => {
         const k = Math.min(1, (performance.now() - t0) / dur), e = ease(k);
         el.scrollTop = y0 + (y1 - y0) * e;
@@ -316,32 +353,30 @@ export function Home({ nav }) {
   const chestReady = save.chestOpen && save.chest.eggs >= config.get().chestEggs;
   // coins won (a win, the Egg Chest) fly up into the capsule, out of the level just won or the middle of the screen; it counts as they land
   const flyUp = (delta, land) => {
-    const k = Math.max(4, Math.min(10, Math.round(delta / 5))), stage = document.getElementById("stage").getBoundingClientRect();
+    const k = Math.max(4, Math.min(10, Math.round(delta / 5)));
     const lvl = news && document.querySelector(`.node[data-level="${news.r}"] .level-bubble`);
-    const from = lvl ? lvl.getBoundingClientRect() : { left: stage.left + stage.width / 2, top: stage.top + stage.height * 0.55, width: 0, height: 0 };
-    flyCoins({ from, to: document.querySelector(".map-hud .coins .coin"), n: k, onLand: (i) => {
+    return flyCoins({ from: lvl ? lvl.getBoundingClientRect() : middle(), to: document.querySelector(".map-hud .coins .coin"), n: k, onLand: (i) => {
       land((i + 1) / k); sound.coin(i); tick(6, save.settings.vibrate);
     } });
   };
   // eggs won fly into the Egg Chest's bar, lifting off the level's eggs (or the middle of the screen); it fills as each one lands
   const eggsUp = (delta, land) => {
-    const k = Math.max(1, Math.min(10, Math.round(delta))), stage = document.getElementById("stage").getBoundingClientRect();
+    const k = Math.max(1, Math.min(10, Math.round(delta)));
     const slots = news ? [...document.querySelectorAll(`.node[data-level="${news.r}"] .lvl-egg.got`)] : [];
-    const centre = { left: stage.left + stage.width / 2, top: stage.top + stage.height * 0.55, width: 0, height: 0 };
-    flyEggs({ from: (i) => slots[i] || centre, to: document.querySelector(".chest-bar .cb-egg"), n: k, onLand: (i) => {
+    return flyEggs({ from: (i) => slots[i] || middle(), to: document.querySelector(".chest-bar .cb-egg"), n: k, onLand: (i) => {
       land((i + 1) / k); sound.pop(i); tick(6, save.settings.vibrate);
     } });
   };
   const coins = useCountUp("coins", save.coins, onMap, flyUp), eggs = useCountUp("eggs", save.chest.eggs, onMap && save.chestOpen, eggsUp);
   const filled = eggs.v >= save.chest.eggs;
-  // a full chest opens itself once the bar has filled
+  // a full chest opens itself once the bar has filled (and once a popup open then has been closed)
   useEffect(() => {
     if (!onMap || !chestReady || !filled || popups.name) return;
     const timer = setTimeout(() => {
       if (nav.path === "/" && !popups.name) popups.open("chest-open");
     }, 500);
     return () => clearTimeout(timer);
-  }, [onMap, chestReady, filled]);
+  }, [onMap, chestReady, filled, popups.name]);
 
   const play = (level) => { sound.tap(); nav.go("/play/" + level); };
   const state = (k) => (k < n || (save.finished && k <= n) ? "done" : k === n ? (opening ? "next" : "current") : k <= n + AHEAD - (opening ? 1 : 0) ? "next" : "locked");

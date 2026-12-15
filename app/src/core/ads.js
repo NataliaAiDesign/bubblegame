@@ -9,7 +9,7 @@ import { config } from "./config.js";
 import { track } from "./analytics.js";
 
 const store = createStore();
-let current = null;   // { kind: "rewarded" | "interstitial", placement, left, done }
+let current = null;   // { kind: "rewarded" | "interstitial", placement, left, done, timer }
 
 export const ads = {
   subscribe: store.subscribe,
@@ -17,16 +17,19 @@ export const ads = {
   get current() { return current; },
   rewarded(placement) { return show("rewarded", placement, 3); },
   interstitial(placement) { return config.get().interstitials[placement] ? show("interstitial", placement, 2) : Promise.resolve(false); },
-  close() { if (current && (current.kind === "interstitial" || current.left <= 0)) finish(current.left <= 0); else if (current) finish(false); },
+  /** the overlay's close: a rewarded ad pays only once it has played to the end */
+  close() { if (current) finish(current.left <= 0); },
 };
 
 function show(kind, placement, secs) {
   if (current) return Promise.resolve(false);
   track("ad_show", { kind, placement });
   return new Promise((resolve) => {
-    current = { kind, placement, left: secs, done: resolve };
-    const t = setInterval(() => { if (!current) return clearInterval(t); current.left--; store.emit(); if (current.left <= 0) clearInterval(t); }, 1000);
+    const ad = { kind, placement, left: secs, done: resolve };
+    // the countdown is this ad's own: closed early, it stops with it (and never counts down the next one)
+    ad.timer = setInterval(() => { ad.left--; store.emit(); if (ad.left <= 0) clearInterval(ad.timer); }, 1000);
+    current = ad;
     store.emit();
   });
 }
-function finish(ok) { const c = current; current = null; store.emit(); c.done(ok); }
+function finish(ok) { const c = current; clearInterval(c.timer); current = null; store.emit(); c.done(ok); }
