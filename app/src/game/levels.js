@@ -15,7 +15,10 @@
      teach    what this level is the first of: a tutorial line, a powerup's hint, an obstacle's hint
 
    What unlocks when (design document, "Level design"): 1-2 three colours and the tutorial, 3 Swap colour, 6 Rainbow, 8 +10 bubbles,
-   10 Fire breath, 14 Mega bubble, 15 chains, 25 rocks. The order of the levels would come from remote config. */
+   10 Fire breath, 14 Mega bubble, 15 chains, 25 rocks. The order of the levels would come from remote config.
+
+   tools/build.py --check checks every level: rows of 9 and 8, known cells, colours from its own, nothing hanging loose at the start, and no
+   rock in the top row (the ceiling would hold it for ever, and the board could never be cleared). */
 const F9 = "*********", F8 = "********";
 const full = (n) => Array.from({ length: n }, (_, i) => (i % 2 ? F8 : F9));
 
@@ -48,7 +51,7 @@ export const LEVELS = [
   { colors: "rgbyop", shots: 64, rows: [F9, "*x****x*", F9, "**x**x**", F9, F8, F9] },
   { colors: "rgbyop", shots: 68, rows: [F9, "**RxxB**", F9, "*G*xx*Y*", F9, F8] },
   { colors: "rgbyop", shots: 68, rows: full(8) },
-  { colors: "rgbyop", shots: 70, hard: true, rows: ["x*******x", "*R****B*", "***x*x***", "*Y****G*", F9, F8, F9, F8] },
+  { colors: "rgbyop", shots: 70, hard: true, rows: [F9, "xR****Bx", "***x*x***", "*Y****G*", F9, F8, F9, F8] },
   { colors: "rgbyop", shots: 72, hard: true, rows: [F9, "*P*xx*O*", "**R***B**", "*x*YG*x*", F9, F8, F9, F8] },
 ].map((l, i) => ({ ...l, n: i + 1, seed: 7919 * (i + 1) }));
 

@@ -88,6 +88,40 @@ def art_made_js():
           'export const made = new Set(%s);\nexport const sizes = %s;\n' % (json.dumps(ids), json.dumps(sizes)))
 
 
+def check_levels():
+    """Every level in app/src/game/levels.js can be played to the end: rows of 9 and 8 cells, each cell one the level text knows, chained
+    and plain colours from the level's own, nothing hanging loose at the start (joined, through other cells, to the top row or a chained
+    bubble), and no rock in the top row (the ceiling holds it for ever, so the board could never be cleared)."""
+    src = read(P('app', 'src', 'game', 'levels.js'))
+    body = src[src.index('export const LEVELS = ['):src.index('].map(')]
+    named = {'F9': '*' * 9, 'F8': '*' * 8}
+    lines = [l for l in body.splitlines() if l.strip().startswith('{')]
+    problems = []
+    for n, line in enumerate(lines, 1):
+        colors = re.search(r'colors: "([a-z]+)"', line).group(1)
+        m = re.search(r'rows: (full\((\d+)\)|\[(.*?)\])', line)
+        if m.group(2): rows = [named['F8'] if i % 2 else named['F9'] for i in range(int(m.group(2)))]
+        else: rows = [named[t] if t in named else json.loads(t) for t in re.findall(r'"[^"]*"|F9|F8', m.group(3))]
+        def err(text): problems.append('level %d: %s' % (n, text))
+        for r, row in enumerate(rows):
+            if len(row) != (8 if r % 2 else 9): err('row %d has %d cells, not %d' % (r, len(row), 8 if r % 2 else 9))
+            for ch in row:
+                if ch not in '.*x' and ch.lower() not in colors: err('row %d: %r is not a cell of this level (colours %s)' % (r, ch, colors))
+        if 'x' in rows[0]: err('a rock in the top row: the ceiling holds it, so the board can never be cleared')
+        full_ = {(r, c) for r, row in enumerate(rows) for c, ch in enumerate(row) if ch != '.'}
+        def near(r, c):
+            sh = 0 if r % 2 else -1
+            return [(r, c - 1), (r, c + 1), (r - 1, c + sh), (r - 1, c + sh + 1), (r + 1, c + sh), (r + 1, c + sh + 1)]
+        held = {(r, c) for (r, c) in full_ if r == 0 or rows[r][c].isupper()}
+        todo = list(held)
+        while todo:
+            for q in near(*todo.pop()):
+                if q in full_ and q not in held: held.add(q); todo.append(q)
+        if full_ - held: err('hanging loose at the start: %s' % sorted(full_ - held))
+    if not lines: problems.append('no levels found')
+    if problems: sys.exit('app/src/game/levels.js:\n  ' + '\n  '.join(problems))
+
+
 def check_frames_run():
     """Every frame in frames.json has its setup in app/src/core/frames-run.js (a line `"<id>": ...`), and nothing else does."""
     src = read(P('app', 'src', 'core', 'frames-run.js'))
@@ -100,9 +134,12 @@ def check_frames_run():
 
 def check_vars():
     """Every design variable the app and the website use (var(--p-…), var(--bubble-…), the sizes and the motion) is one tokens.css
-    defines: an unknown name silently draws nothing in the browser, and has no variable to bind to in Figma."""
+    defines: an unknown name silently draws nothing in the browser, and has no variable to bind to in Figma. That covers var(--x) and
+    var(--x, fallback), and in the JS a palette name in quotes ("orange-300": art.js's v() and grad() make it var(--p-orange-300))."""
     defined = set(re.findall(r'^\s*(--[a-z0-9-]+):', read(P('design-system', 'tokens.css')), re.M))
     prefixes = ('--p-', '--bubble-', '--space-', '--radius-', '--size-', '--dur-', '--ease-', '--font-')
+    groups = sorted({c['name'].split('/')[0] for c in tokens()['palette'] if '/' in c['name']})
+    quoted = re.compile(r'["\'`]((?:%s)-[a-z0-9-]*[0-9])["\'`]' % '|'.join(map(re.escape, groups)))
     bad = []
     for d in ('app', 'website'):
         for root, dirs, files in os.walk(P(d)):
@@ -110,7 +147,8 @@ def check_vars():
             for f in files:
                 if not f.endswith(('.css', '.js', '.html')): continue
                 text = read(os.path.join(root, f))
-                names = re.findall(r'var\((--[a-z0-9-]*[a-z0-9])\)', text) + ['--p-' + x for x in re.findall(r'\bv\("([a-z0-9-]+)"\)', text)]
+                names = re.findall(r'var\((--[a-z0-9-]*[a-z0-9])\s*[,)]', text) + ['--p-' + x for x in re.findall(r'\bv\("([a-z0-9-]+)"\)', text)]
+                if f.endswith('.js'): names += ['--p-' + x for x in quoted.findall(text)]
                 for name in set(names):
                     if name.startswith(prefixes) and name not in defined: bad.append('%s: %s' % (os.path.relpath(os.path.join(root, f), ROOT), name))
     if bad: sys.exit('Not in design-system/tokens.css:\n  ' + '\n  '.join(sorted(bad)))
@@ -226,7 +264,7 @@ def serve(port=4177):
 
 def build_all(with_site=False):
     # the website's blocks are written before the check, so it reads the palette they now show
-    tokens_css(); frames_js(); art_made_js(); website(); check_frames_run(); check_vars()
+    tokens_css(); frames_js(); art_made_js(); website(); check_frames_run(); check_vars(); check_levels()
     if with_site: site()
 
 

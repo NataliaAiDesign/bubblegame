@@ -10,7 +10,7 @@ export const DEFAULTS = {
   eggRescue: [0.35, 0.7, 1],          // share of the board cleared when each egg is rescued (lights up in the egg bar)
   coinsPerWin: 20, doubleCoins: true, startCoins: 0,   // a new game starts with none; the coins come from playing
   continueBubbles: 5, continuePrice: [100, 200], maxContinues: 2,
-  plus10At: 5, plus10MaxUses: 1,
+  plus10At: 5, plus10MaxUses: 1, plus10Bubbles: 10,   // +10 bubbles: usable at this many shots left or fewer, so often a level, adds this many
   megaRings: 2, fireBounce: false,
   chestEggs: 25, chestDays: 3, chestUnlock: 5, chestRewards: { coins: 100, fire: 1, rainbow: 1 },
   rateUsLevels: [8, 25],

@@ -12,9 +12,13 @@
 import { seeded, pick } from "../core/rng.js";
 
 export const COLS = 9, D = 40, R = D / 2, ROW_H = D * Math.sqrt(3) / 2, BOARD_W = COLS * D;
+export const MAX_ROW = 11;   // the lowest row a bubble may rest in until the game screen has measured the playfield (engine.fit)
+export const STEP = 4;       // a shot moves this far at a time, the aim line and the real shot alike (engine.js)
+const NEAR = (D * 0.82) ** 2;   // a shot stops this close (squared) to a bubble
+/** a shot at (x, y) stops here: against the ceiling, or close enough to a bubble */
+export const stops = (all, x, y) => y <= R || all.some((q) => (q.x - x) ** 2 + (q.y - y) ** 2 < NEAR);
 
 export const colorOf = (v) => (!v ? null : v === "x" ? "x" : v[0].toLowerCase());
-export const isRock = (v) => v === "x";
 export const isChained = (v) => !!v && v !== "x" && v[0] !== v[0].toLowerCase();
 export const isFree = (v) => !!v && v !== "x" && !isChained(v);
 
@@ -22,7 +26,7 @@ export const isFree = (v) => !!v && v !== "x" && !isChained(v);
 export function createBoard(level) {
   const rng = seeded(level.seed);
   const cols = level.colors.split("");
-  const b = { rows: [], maxRow: 11 };
+  const b = { rows: [], maxRow: MAX_ROW };
   level.rows.forEach((line, r) => {
     if (line.length !== rowLen(r)) throw new Error(`level ${level.n}, row ${r}: ${line.length} cells, not ${rowLen(r)}`);
     const row = [];
@@ -61,7 +65,6 @@ export function cells(b) {
 export const count = (b) => b.rows.reduce((n, row) => n + row.filter(Boolean).length, 0);
 /** the colours the shooter can be given: those of the bubbles still on the board (chained ones too) */
 export const colorsOn = (b) => [...new Set(cells(b).filter((q) => q.v !== "x").map((q) => q.color))];
-export const lowestRow = (b) => { for (let r = b.rows.length - 1; r >= 0; r--) if (b.rows[r].some(Boolean)) return r; return -1; };
 
 function ensureRow(b, r) { while (b.rows.length <= r) b.rows.push(new Array(rowLen(b.rows.length)).fill(null)); }
 function trim(b) { while (b.rows.length && !b.rows[b.rows.length - 1].some(Boolean)) b.rows.pop(); }
@@ -150,27 +153,24 @@ export function area(b, r, c, rings) {
 
 /* The path of a shot from (x, y) at an angle (0 straight up, negative to the left), off the walls (at most `bounces` times, then it
    stops being drawn; Infinity for the real shot), to where it stops: against the ceiling or within reach of a bubble. Returns the
-   points it turns at, where it ends, and the cell it would land in. */
+   points it turns at, where it ends, the cell it would land in, and (through: Fire breath's beam) the cells it passes through, [[r, c]]. */
 export function trace(b, x, y, angle, { bounces = Infinity, through = false, maxLen = 3000 } = {}) {
   let dx = Math.sin(angle), dy = -Math.cos(angle), turns = 0;
-  const pts = [{ x, y }], step = 4, near = (D * 0.82) ** 2, all = cells(b), crossed = new Set();
-  for (let len = 0; len < maxLen; len += step) {
-    x += dx * step; y += dy * step;
+  const pts = [{ x, y }], all = cells(b), crossed = new Map();
+  const end = (ex, ey, cell = null) => { pts.push({ x: ex, y: ey }); return { pts, end: { x: ex, y: ey }, cell, crossed: [...crossed.values()] }; };
+  for (let len = 0; len < maxLen; len += STEP) {
+    x += dx * STEP; y += dy * STEP;
     const wall = x < R ? R : x > BOARD_W - R ? BOARD_W - R : null;
     if (wall !== null) {
-      if (turns >= bounces) { pts.push({ x: wall, y }); return { pts, end: { x: wall, y }, cell: null, crossed: [...crossed] }; }
+      if (turns >= bounces) return end(wall, y);
       x = 2 * wall - x; dx = -dx; turns++; pts.push({ x: wall, y });
     }
     if (through) {   // Fire breath: everything it passes through, to the top
-      all.forEach((q) => { if ((q.x - x) ** 2 + (q.y - y) ** 2 < (R * 0.95) ** 2) crossed.add(key(q.r, q.c)); });
-      if (y <= R) { pts.push({ x, y }); return { pts, end: { x, y }, cell: null, crossed: [...crossed].map((k) => k.split(",").map(Number)) }; }
+      all.forEach((q) => { if ((q.x - x) ** 2 + (q.y - y) ** 2 < (R * 0.95) ** 2) crossed.set(key(q.r, q.c), [q.r, q.c]); });
+      if (y <= R) return end(x, y);
       continue;
     }
-    if (y <= R || all.some((q) => (q.x - x) ** 2 + (q.y - y) ** 2 < near)) {
-      pts.push({ x, y });
-      return { pts, end: { x, y }, cell: snap(b, x, Math.max(R, y)) };
-    }
+    if (stops(all, x, y)) return end(x, y, snap(b, x, Math.max(R, y)));
   }
-  pts.push({ x, y });
-  return { pts, end: { x, y }, cell: null };
+  return end(x, y);
 }

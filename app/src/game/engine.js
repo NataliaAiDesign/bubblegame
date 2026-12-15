@@ -5,14 +5,18 @@
      game.aim(angle)          show the aim line (0 straight up, negative to the left); game.aim(null) hides it
      game.fire()              shoot along the aim (or breathe fire, with Fire breath armed)
      game.swap()              the free swap: loaded and next change places (tap the dragon)
-     game.arm(p) / disarm()   a powerup ready for the next shot: rainbow, fire, mega (swap opens the colour picker; plus10 acts at once)
+     game.arm(p)              a powerup ready for the next shot: rainbow, fire, mega (swap opens the colour picker; plus10 acts at once)
      game.pickColor(c)        Swap colour: the loaded bubble becomes c
-     game.addShots(k, how)    +10 bubbles or Continue: k bubbles that never count as shots left for eggs
+     game.addShots(k, how)    +10 bubbles or Continue: k bubbles that never count as shots left for eggs (the level's own go first)
+     game.leave()             the level's screen has gone (Home, the system back): the shot stops, a level not yet over counts as quit
      game.launcher            where shots start, in board points: the game screen sets it from its layout
 
    Eggs (design document, "Dragon eggs"): egg i is in reach while the level's own shots left are at least
    eggThresholds[i] of its start; it lights up in the egg bar (rescued) when eggRescue[i] of the board is cleared. On a win the eggs are the thresholds
-   still met. The shot moves in a requestAnimationFrame loop drawn straight from game.onFrame (no Preact render a frame). */
+   still met. The shot moves in a requestAnimationFrame loop drawn straight from game.onFrame (no Preact render a frame), in the same
+   steps as the aim line (board.trace), so it lands in the cell the aim line's ghost shows.
+
+   A level that has run out of colour bubbles is won: rocks the ceiling still holds drop with the last pop. */
 import { createStore } from "../core/store.js";
 import { seeded, pick } from "../core/rng.js";
 import { tick, reducedMotion } from "../core/platform.js";
@@ -21,12 +25,13 @@ import { config } from "../core/config.js";
 import { popups } from "../core/popups.js";
 import { track } from "../core/analytics.js";
 import { sound } from "../core/sound.js";
-import { level as levelOf, LEVELS } from "./levels.js";
+import { level as levelOf } from "./levels.js";
 import * as B from "./board.js";
 
 const MAX_ANGLE = 1.4;   // about 80 degrees either side of straight up
 const store = createStore();
 let rng = Math.random, raf = 0, last = 0, fxId = 0, attempt = {};
+let ended = false, endTimer = 0;   // this try has its game_end; the wait before You won! / You failed!
 const frameSubs = new Set();
 
 export const game = {
@@ -54,7 +59,7 @@ export const game = {
   get eggsInReach() { return [0, 1, 2].filter((i) => game.inReach(i)).length; },
 
   start(n) {
-    stop();
+    stop(); clearTimeout(endTimer); ended = false;
     const lv = levelOf(n);
     rng = seeded(lv.seed + 1);
     attempt[n] = (attempt[n] || 0) + 1;
@@ -63,7 +68,7 @@ export const game = {
       angle: null, guide: null, shot: null, armed: null, picker: false, fx: [], rescued: 0,
       eggsWon: 0, coinsWon: 0, continues: 0, plus10Used: 0, shake: 0, fired: 0,
     });
-    game.board.maxRow = game.maxRow || 11;
+    game.board.maxRow = game.maxRow || B.MAX_ROW;
     game.total = B.count(game.board);
     game.current = shotColor(); game.next = shotColor();
     popups.close();
@@ -87,8 +92,7 @@ export const game = {
     if (game.phase !== "ready" || angle == null || game.picker) { if (game.angle != null) { game.angle = null; game.guide = null; store.emit(); } return; }
     game.angle = Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, angle));
     const fire = game.armed === "fire";
-    game.guide = B.trace(game.board, game.launcher.x, game.launcher.y, game.angle,
-      { bounces: fire && !config.get().fireBounce ? 0 : config.get().aimBounces * 2, through: fire });
+    game.guide = B.trace(game.board, game.launcher.x, game.launcher.y, game.angle, { bounces: fire ? beamBounces() : config.get().aimBounces * 2, through: fire });
     store.emit();
   },
   fire() {
@@ -117,12 +121,17 @@ export const game = {
     if (game.phase !== "ready") return;
     if (game.armed === p) { game.armed = null; store.emit(); return; }   // tap again to cancel, at no cost
     if (p === "swap") { game.picker = !game.picker; game.armed = null; store.emit(); return; }
-    if (p === "plus10") { if (game.shots <= config.get().plus10At && game.plus10Used < config.get().plus10MaxUses && save.use("plus10")) { game.plus10Used++; game.addShots(10, "plus10"); track("powerup_used", { powerup: "plus10", how: "owned", bubbles_left: game.shots }); } return; }
+    if (p === "plus10") {
+      const { plus10At, plus10MaxUses, plus10Bubbles } = config.get();
+      if (game.shots <= plus10At && game.plus10Used < plus10MaxUses && save.use("plus10")) {
+        game.plus10Used++; game.addShots(plus10Bubbles, "plus10"); track("powerup_used", { powerup: "plus10", how: "owned", bubbles_left: game.shots });
+      }
+      return;
+    }
     game.armed = p; game.picker = false;
     if (game.angle != null) game.aim(game.angle);
     store.emit();
   },
-  disarm() { game.armed = null; game.picker = false; store.emit(); },
   pickColor(c) {
     if (!save.use("swap")) return;
     track("powerup_used", { powerup: "swap", how: "owned", bubbles_left: game.shots });
@@ -137,6 +146,7 @@ export const game = {
   },
   /** the popup over the level opened or shut: the shot in the air waits */
   hold(on) { if (on) stop(); else if (game.phase === "flying") run(); },
+  leave() { stop(); clearTimeout(endTimer); failLevel("quit"); },
   onFrame(f) { frameSubs.add(f); return () => frameSubs.delete(f); },
 
   // ---- for the frames and the debug panel (core/frames-run.js) ----
@@ -158,7 +168,10 @@ export const game = {
   },
 };
 
-function spendShot() { if (game.extra > 0) game.extra--; else game.own--; }
+// the level's own shots go first: the added ones never keep an egg in reach
+function spendShot() { if (game.own > 0) game.own--; else game.extra--; }
+// Fire breath's beam: straight to the top, or off the walls as the aim line does where remote config lets it bounce
+const beamBounces = () => (config.get().fireBounce ? config.get().aimBounces * 2 : 0);
 
 function shotColor() {
   const on = game.board ? B.colorsOn(game.board) : [];
@@ -179,21 +192,21 @@ function run() {
     raf = 0;
     const dt = Math.min(0.034, (now - last) / 1000); last = now;
     if (!game.shot) return;
-    if (move(dt * config.get().shotSpeed)) return;
+    if (move(game.shot, dt * config.get().shotSpeed)) return;
     frameSubs.forEach((f) => f(game.shot));
     raf = requestAnimationFrame(frame);
   };
   raf = requestAnimationFrame(frame);
 }
 
-// move the shot this far, a few points at a time; true if it landed
-function move(dist) {
-  const s = game.shot, near = (B.D * 0.82) ** 2, all = B.cells(game.board);
-  for (let k = Math.ceil(dist / 4), step = dist / k; k > 0; k--) {
-    s.x += s.dx * step; s.y += s.dy * step;
+// move the shot this far in the aim line's steps (what is left over waits for the next frame); true if it landed
+function move(s, dist) {
+  const all = B.cells(game.board);
+  for (s.carry = (s.carry || 0) + dist; s.carry >= B.STEP; s.carry -= B.STEP) {
+    s.x += s.dx * B.STEP; s.y += s.dy * B.STEP;
     if (s.x < B.R) { s.x = 2 * B.R - s.x; s.dx = -s.dx; }
     if (s.x > B.BOARD_W - B.R) { s.x = 2 * (B.BOARD_W - B.R) - s.x; s.dx = -s.dx; }
-    if (s.y <= B.R || all.some((q) => (q.x - s.x) ** 2 + (q.y - s.y) ** 2 < near)) { land(); return true; }
+    if (B.stops(all, s.x, s.y)) { land(); return true; }
   }
   return false;
 }
@@ -205,7 +218,7 @@ function land() {
   game.shot = null;
   const fx = [], done = new Set();
   let popped = 0, dropped = 0;
-  if (!cell) { addFx([{ x: s.x, y: s.y, color: s.color === "w" || s.color === "m" ? "b" : s.color, kind: "pop", delay: 0 }]); return after(fx); }
+  if (!cell) { addFx([{ x: s.x, y: s.y, color: s.color === "w" || s.color === "m" ? "b" : s.color, kind: "pop", delay: 0 }]); return after(); }
   sound.land();
 
   if (s.color === "m") {   // Mega bubble: everything within its rings pops (rocks stay; chains take a hit)
@@ -229,20 +242,29 @@ function land() {
       group.slice(0, 6).forEach((_, i) => setTimeout(() => sound.pop(i), i * 35));
     }
   }
-  if (popped) {
-    const loose = B.floating(b);
-    loose.forEach(([r, c]) => fx.push(fxAt(r, c, "drop", popped * 30 + 40 + (c % 3) * 30)));
-    B.remove(b, loose); dropped = loose.length;
-    if (dropped) setTimeout(sound.drop, 200);
-    tick(popped + dropped > 6 ? 18 : 10, save.settings.vibrate);
-  }
+  // what hangs from nothing drops: after a pop, and after a chain breaks (a freed bubble no longer holds anything up)
+  const loose = B.floating(b);
+  loose.forEach(([r, c]) => fx.push(fxAt(r, c, "drop", popped * 30 + 40 + (c % 3) * 30)));
+  B.remove(b, loose); dropped = loose.length;
+  dropped += dropRocks(fx, popped * 30 + 40);
+  if (dropped) setTimeout(sound.drop, 200);
+  if (popped || dropped) tick(popped + dropped > 6 ? 18 : 10, save.settings.vibrate);
   addFx(fx);
-  after(fx, popped + dropped);
+  after();
+}
+
+// the last colour bubble is gone: the rocks the ceiling still holds drop too, and the level is won
+function dropRocks(fx, delay) {
+  if (B.colorsOn(game.board).length) return 0;
+  const rocks = B.cells(game.board).map((q) => [q.r, q.c]);
+  rocks.forEach(([r, c]) => fx.push(fxAt(r, c, "drop", delay + (c % 3) * 30)));
+  B.remove(game.board, rocks);
+  return rocks.length;
 }
 
 // Fire breath: a straight beam along the aim to the top; every bubble in it burns (rocks stay; chains take a hit), what hangs drops
 function breathe(angle) {
-  const b = game.board, t = B.trace(b, game.launcher.x, game.launcher.y, angle, { bounces: config.get().fireBounce ? 2 : 0, through: true });
+  const b = game.board, t = B.trace(b, game.launcher.x, game.launcher.y, angle, { bounces: beamBounces(), through: true });
   const fx = [{ kind: "beam", pts: t.pts, delay: 0 }], done = new Set();
   hitsToFx(B.hit(b, t.crossed, done), fx);
   const burn = t.crossed.filter(([r, c]) => B.isFree(B.at(b, r, c)));
@@ -251,9 +273,10 @@ function breathe(angle) {
   const loose = B.floating(b);
   loose.forEach(([r, c]) => fx.push(fxAt(r, c, "drop", 260 + (c % 3) * 30)));
   B.remove(b, loose);
+  dropRocks(fx, 260);
   sound.fire(); game.shake++;
   addFx(fx);
-  after(fx, burn.length + loose.length);
+  after();
 }
 
 function hitsToFx(hits, fx) { hits.forEach((h) => fx.push(fxAt(h.r, h.c, h.broke ? "unchain" : "crack", 0))); }
@@ -296,20 +319,25 @@ function check(now) {
     save.addCoins(game.coinsWon);
     track("game_end", { level: game.level.n, result: "win", shots_left: game.own, eggs: game.eggsWon, continues: game.continues });
     track("resource_source", { resource: "coins", amount: game.coinsWon, source: "win" });
-    setTimeout(() => { sound.win(); if (game.phase === "won") popups.open("complete"); }, wait);
+    ended = true;
+    endTimer = setTimeout(() => { if (game.phase === "won") { sound.win(); popups.open("complete"); } }, wait);
   } else if (game.shots <= 0) {
     game.phase = "lost";
-    setTimeout(() => {
+    endTimer = setTimeout(() => {
       if (game.phase !== "lost") return;
       sound.lose();
-      popups.open(game.continues < config.get().maxContinues ? "continue" : "failed");
+      if (game.continues < config.get().maxContinues) popups.open("continue");
+      else { failLevel("lose"); popups.open("failed"); }   // no continue left: the level is over
     }, wait);
   }
   store.emit();
 }
 
-/** the level is given up (Continue's Home or Restart, Pause's Restart, or Exit?) */
+/** the level is over without a win: given up (Continue's Home or Restart, Pause's Restart, Exit?, leaving the screen) or lost with no
+    continue left. Once a try: a try that has ended already (won, or failed) sends nothing more. */
 export function failLevel(how) {
+  if (ended) return;
+  ended = true;
   track("game_end", { level: game.level.n, result: how, shots_left: game.own, cleared: Math.round(game.cleared * 100), continues: game.continues });
   game.phase = "lost";
   store.emit();
