@@ -9,6 +9,10 @@
       "prompt": "An orange baby dragon mascot standing upright, waving one paw at the viewer with a big open smile. Peach-orange body with a cream belly, a crest of pink and coral feathery spikes, small violet wings, huge green eyes, freckles on the cheeks. Full body."
     },
     {
+      "id": "dragon-idle-blink", "replaces": "Dragon mood=idle, eyes closed (its blink)", "size": [150, 185], "gen": "1024x1024",
+      "prompt": "Exactly the dragon-idle picture with both eyes closed for a blink: each eye a gently curved lid line with small lashes at the outer corner, the skin smooth where the eyes were. Same pose, colours, light and shadow, so it can swap in for a moment."
+    },
+    {
       "id": "dragon-happy", "replaces": "Dragon mood=happy", "size": [150, 185], "gen": "1024x1024",
       "prompt": "The same orange baby dragon (cream belly, pink crest, violet wings, green eyes), cheering: eyes closed in happy arcs, mouth wide open, both paws raised, hopping. Full body."
     },
@@ -17,12 +21,24 @@
       "prompt": "The same orange baby dragon (cream belly, pink crest, violet wings, green eyes), sad: paws clasped at the chest, a tear on one cheek, a small frown, looking up at the viewer. Full body."
     },
     {
+      "id": "dragon-sad-blink", "replaces": "Dragon mood=sad, eyes closed (its blink)", "size": [150, 185], "gen": "1024x1024",
+      "prompt": "Exactly the dragon-sad picture with both eyes closed for a blink: each eye a gently curved lid line under the sad brows, small lashes at the outer corner, the tear still on its cheek. Same pose, colours, light and shadow, so it can swap in for a moment."
+    },
+    {
       "id": "dragon-wondering", "replaces": "Dragon mood=wondering", "size": [150, 185], "gen": "1024x1024",
       "prompt": "The same orange baby dragon (cream belly, pink crest, violet wings, green eyes), unsure: one paw at the chin, eyebrows raised, a small round mouth, wondering. Full body."
     },
     {
+      "id": "dragon-wondering-blink", "replaces": "Dragon mood=wondering, eyes closed (its blink)", "size": [150, 185], "gen": "1024x1024",
+      "prompt": "Exactly the dragon-wondering picture with both eyes closed for a blink: each eye a gently curved lid line under the raised brows, small lashes at the outer corner. Same pose, colours, light and shadow, so it can swap in for a moment."
+    },
+    {
       "id": "dragon-flying", "replaces": "Dragon pose=flying (the journey map's guide)", "size": [108, 134], "gen": "1024x1024",
       "prompt": "The same orange baby dragon flying to the right with violet wings spread, waving, its curled tail behind it. Full body."
+    },
+    {
+      "id": "dragon-flying-blink", "replaces": "Dragon pose=flying, eyes closed (its blink)", "size": [108, 134], "gen": "1024x1024",
+      "prompt": "Exactly the dragon-flying picture with both eyes closed for a blink: each eye a gently curved lid line with small lashes at the outer corner, the skin smooth where the eyes were. Same pose, colours, light and shadow, so it can swap in for a moment."
     },
     {
       "id": "dragon-shooter", "replaces": "Dragon pose=shooter (gameplay)", "size": [100, 125], "gen": "1024x1024",

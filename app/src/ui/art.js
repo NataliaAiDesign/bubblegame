@@ -1,9 +1,9 @@
 /* The game's art: the painted pictures of design-system/art.json (app/art/<id>.png, image fills in Figma), each with a simple SVG
-   stand-in in the palette's colours that draws until its picture exists. Each export is one Figma component: Dragon (Mood, Pose, Blink),
+   stand-in in the palette's colours that draws until its picture exists. Each export is one Figma component: Dragon (Mood, Pose, Eyes),
    Egg (State, Tint), Coin, Star, Flame, Chest (Open), PowerupIcon (Kind), LevelBubble (State), TrailLight, Ripple, Confetti, Ribbon,
    Hatchling, Logo, StudioLogo, Chains, Sparkles. */
 import { html } from "../../vendor/htm-preact.js";
-import { made } from "../art-made.js";
+import { made, sizes } from "../art-made.js";
 
 const v = (name) => `var(--p-${name})`;
 let uid = 0;
@@ -11,17 +11,20 @@ let uid = 0;
 const painted = (id, cls) => made.has(id) ? html`<img class=${"art painted " + cls} src=${"art/" + id + ".png"} alt="" draggable="false" />` : null;
 const grad = (id, a, b) => html`<linearGradient id=${id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" style=${`stop-color:${v(a)}`} /><stop offset="1" style=${`stop-color:${v(b)}`} /></linearGradient>`;
 
-/** Dragon: Mood=Idle | Happy | Sad | Wondering; Pose=Standing | Flying (the map's guide) | Shooter (gameplay); Blink (now and then it
-    shuts its eyes for a moment: the "-blink" picture, eyes closed, over the open-eyed one). The orange baby dragon */
-export function Dragon({ mood = "idle", pose = "standing", blink = false, cls = "" }) {
+/** Dragon: Mood=Idle | Happy | Sad | Wondering; Pose=Standing | Flying (the map's guide) | Shooter (gameplay); Eyes=Open | Closed.
+    The orange baby dragon, alive: it breathes and sways a little, and now and then it blinks (its Eyes=Closed picture, the "-blink"
+    one, shows over the open-eyed one for a moment; Happy's eyes are closed already). The box keeps the picture's shape, so a place
+    sizes it by one side as it would the picture. */
+export function Dragon({ mood = "idle", pose = "standing", cls = "" }) {
   const id = pose === "standing" ? "dragon-" + mood : "dragon-" + pose;
-  if (blink && made.has(id) && made.has(id + "-blink")) {
-    return html`<span class=${`dragon blinks pose-${pose} ${mood} ${cls}`} aria-hidden="true">${painted(id, "eyes-open")}${painted(id + "-blink", "eyes-shut")}</span>`;
+  if (made.has(id)) {
+    const [w, h] = sizes[id];
+    return html`<span class=${`dragon alive pose-${pose} ${mood} ${cls}`} style=${`aspect-ratio:${w}/${h}`} aria-hidden="true">${
+      painted(id, "eyes-open")}${made.has(id + "-blink") && painted(id + "-blink", "eyes-shut")}</span>`;
   }
-  const pic = painted(id, `dragon pose-${pose} ${mood} ${cls}`); if (pic) return pic;
   const g = "dg" + ++uid, closed = mood === "happy";
   const shut = html`<path d="M38 50q8 9 16 0M66 50q8 9 16 0" fill="none" stroke=${v("glass-950")} stroke-width="4" stroke-linecap="round" />`;
-  return html`<svg class=${`art dragon pose-${pose} ${mood} ${blink ? "blinks " : ""}${cls}`} viewBox="0 0 120 140" aria-hidden="true">
+  return html`<svg class=${`art dragon pose-${pose} ${mood} ${cls}`} viewBox="0 0 120 140" aria-hidden="true">
     <defs>${grad(g, "orange-300", "orange-500")}</defs>
     <path d="M30 70q-28-6-26-34q12 12 26 10zM90 70q28-6 26-34q-12 12-26 10z" fill=${v("purple-300")} />
     <path d="M84 118q30 6 28-18q-6 10-20 8z" fill=${`url(#${g})`} />
@@ -34,7 +37,7 @@ export function Dragon({ mood = "idle", pose = "standing", blink = false, cls = 
       : html`<ellipse cx="46" cy="50" rx="10" ry="12" fill=${v("green-500")} /><ellipse cx="74" cy="50" rx="10" ry="12" fill=${v("green-500")} />
         <circle cx="46" cy="52" r="5" fill=${v("glass-950")} /><circle cx="74" cy="52" r="5" fill=${v("glass-950")} />
         <circle cx="49" cy="47" r="2.6" fill=${v("white")} /><circle cx="77" cy="47" r="2.6" fill=${v("white")} />`}
-    ${blink && !closed && html`<g class="eyes-shut"><ellipse cx="46" cy="50" rx="12" ry="14" fill=${v("orange-300")} /><ellipse cx="74" cy="50" rx="12" ry="14" fill=${v("orange-300")} />${shut}</g>`}
+    ${!closed && html`<g class="eyes-shut"><ellipse cx="46" cy="50" rx="12" ry="14" fill=${v("orange-300")} /><ellipse cx="74" cy="50" rx="12" ry="14" fill=${v("orange-300")} />${shut}</g>`}
     <path d=${mood === "sad" ? "M52 70q8-6 16 0" : mood === "wondering" ? "M56 68a4 4 0 1 0 8 0a4 4 0 1 0-8 0" : "M50 66q10 10 20 0"} fill="none" stroke=${v("glass-950")} stroke-width="3" stroke-linecap="round" />
   </svg>`;
 }

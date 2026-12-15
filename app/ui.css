@@ -180,6 +180,33 @@ img.art.painted { display: block; object-fit: contain; -webkit-user-drag: none; 
 .flame { width: 48px; height: 53px; }
 .star { width: 44px; height: 44px; }
 
+/* Dragon: alive. Its two pictures lie over each other in a box of their shape (art.js); both breathe (a slow swell from the feet) and
+   sway a little, and the eyes-closed one shows for a moment now and then: the blink, at times twice in a row. Each keeps its own pace:
+   Happy bounces, Sad sighs slowly, Wondering tilts its head and blinks more, Flying tilts as it hovers. The motion is on the pictures,
+   so the places that move the dragon itself (the map's bob, the shooter's press and hop) keep theirs. Frames hold still. */
+.dragon.alive {
+  --breath-t: 3.6s; --breath-x: .992; --breath-y: 1.02; --sway-t: 3.7s; --sway: 1deg; --blink-t: 5.8s; --pivot: 50% 95%;
+  position: relative; display: block;
+}
+.dragon.alive > .painted {
+  position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: var(--pivot);
+  animation: dragon-breathe var(--breath-t) ease-in-out infinite, dragon-sway var(--sway-t) ease-in-out infinite alternate;
+}
+.dragon .eyes-shut { opacity: 0; animation: blink 6.4s step-end infinite; }
+.dragon.alive > .eyes-shut {
+  animation: dragon-breathe var(--breath-t) ease-in-out infinite, dragon-sway var(--sway-t) ease-in-out infinite alternate,
+    blink var(--blink-t) step-end infinite;
+}
+.dragon.alive.happy { --breath-t: 1.6s; --breath-x: .985; --breath-y: 1.03; --sway-t: 1.6s; --sway: 1.6deg; }
+.dragon.alive.sad { --breath-t: 4.8s; --breath-x: .99; --breath-y: 1.025; --sway-t: 4.6s; --sway: .6deg; --blink-t: 7.2s; }
+.dragon.alive.wondering { --sway-t: 2.6s; --sway: 2deg; --blink-t: 5s; }
+.dragon.alive.pose-flying { --breath-t: 2.4s; --sway-t: 2.2s; --sway: 3deg; --blink-t: 5.2s; --pivot: 50% 50%; }
+.dragon.alive.pose-shooter { --breath-t: 3.2s; --blink-t: 6.4s; }
+@keyframes dragon-breathe { 50% { scale: var(--breath-x) var(--breath-y); } }
+@keyframes dragon-sway { from { rotate: calc(var(--sway) * -1); } to { rotate: var(--sway); } }
+@keyframes blink { 0% { opacity: 0; } 44% { opacity: 1; } 46% { opacity: 0; } 89% { opacity: 1; } 91% { opacity: 0; } 93.5% { opacity: 1; } 95.5% { opacity: 0; } }
+.frame .dragon.alive > .painted, .frame .dragon .eyes-shut { animation: none; }
+
 /* ---------- BannerAd ---------- */
 .banner-ad { flex: none; display: grid; place-items: center; height: calc(50px + var(--safe-b)); padding-bottom: var(--safe-b); background: var(--p-glass-950); border-top: 1px solid var(--p-alpha-white-15); color: var(--p-ice-200); }
 

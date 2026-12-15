@@ -88,7 +88,7 @@ function Shooter({ onSwap }) {
     <i class="shooter-shadow" aria-hidden="true"></i>
     <div class="shooter-hop">
       <button class="dragon-btn" aria-label="Swap bubbles with the dragon" tabIndex="-1" onClick=${onSwap} disabled=${!canSwap}>
-        <${Dragon} pose="shooter" blink cls=${game.armed === "fire" ? "breathing" : ""} />
+        <${Dragon} pose="shooter" cls=${game.armed === "fire" ? "breathing" : ""} />
       </button>
       ${loaded && !game.shot && game.armed !== "fire" && html`<${Bubble} v=${loaded} x=${0} y=${0} cls="loaded" />`}
       ${game.armed === "fire" && html`<i class="flame-ball" aria-hidden="true"></i>`}

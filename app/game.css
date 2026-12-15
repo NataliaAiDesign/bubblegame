@@ -65,22 +65,22 @@
 @keyframes breathe { 50% { transform: translateY(-3px) scale(1.03); } }
 .shooter-shadow { position: absolute; left: -72px; top: 37px; width: 89px; height: 10px; border-radius: 50%; background: var(--p-alpha-black-25); }
 
-/* The dragon blinks: its eyes-closed picture shows for a moment, now and then (twice in a row at times) */
-.dragon.blinks { position: relative; display: block; }
-.dragon.blinks > .painted { position: absolute; inset: 0; width: 100%; height: 100%; }
-.dragon.blinks .eyes-shut { opacity: 0; animation: blink 6.4s step-end infinite; }
-@keyframes blink { 0% { opacity: 0; } 44% { opacity: 1; } 46% { opacity: 0; } 89% { opacity: 1; } 91% { opacity: 0; } 93.5% { opacity: 1; } 95.5% { opacity: 0; } }
-.frame .dragon.blinks .eyes-shut { animation: none; }
-
-/* ...and hops for joy after every shot: a squash as the bubble leaves, up with a stretch and its eyes shut happily, a squash as it
-   lands; its shadow shrinks while it is up. hop-0 and hop-1 take turns, so each shot starts it again. */
+/* The dragon breathes and blinks (ui.css: Dragon), and hops for joy after every shot: a squash as the bubble leaves, up with a stretch
+   and its eyes shut happily, a squash as it lands; its shadow shrinks while it is up. hop-0 and hop-1 take turns, so each shot starts
+   it again. */
 .shooter-hop { position: absolute; left: 0; top: 0; transform-origin: -30px 38px; }
 .shooter.hop-0 .shooter-hop { animation: hop-0 .58s both; }
 .shooter.hop-1 .shooter-hop { animation: hop-1 .58s both; }
 .shooter.hop-0 .shooter-shadow { animation: hop-shadow-0 .58s ease-in-out; }
 .shooter.hop-1 .shooter-shadow { animation: hop-shadow-1 .58s ease-in-out; }
-.shooter.hop-0 .dragon.blinks .eyes-shut { animation: blink 6.4s step-end infinite, squint-0 .58s step-end; }
-.shooter.hop-1 .dragon.blinks .eyes-shut { animation: blink 6.4s step-end infinite, squint-1 .58s step-end; }
+.shooter.hop-0 .dragon.alive > .eyes-shut {
+  animation: dragon-breathe var(--breath-t) ease-in-out infinite, dragon-sway var(--sway-t) ease-in-out infinite alternate,
+    blink var(--blink-t) step-end infinite, squint-0 .58s step-end;
+}
+.shooter.hop-1 .dragon.alive > .eyes-shut {
+  animation: dragon-breathe var(--breath-t) ease-in-out infinite, dragon-sway var(--sway-t) ease-in-out infinite alternate,
+    blink var(--blink-t) step-end infinite, squint-1 .58s step-end;
+}
 @keyframes hop-0 {
   0% { transform: none; animation-timing-function: ease-out; }
   12% { transform: scale(1.08, .9); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
