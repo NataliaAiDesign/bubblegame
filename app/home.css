@@ -62,28 +62,34 @@
 }
 .lake-glints > i {
   position: absolute; inset: 0; background: url("art/sky.png") center bottom / auto 243.9% no-repeat;
-  filter: brightness(1.5) contrast(2.4) saturate(1.4);
+  filter: brightness(2.1) contrast(2.4) saturate(1.5);
 }
 @keyframes lake-drift {   /* each set of dashes drifts by its own tile, some the other way, so they cross and the light flickers */
   from { -webkit-mask-position: 0 0, 0 0, 0 0; mask-position: 0 0, 0 0, 0 0; }
   to { -webkit-mask-position: 84px 0, -114px 0, 125px 0; mask-position: 84px 0, -114px 0, 125px 0; }
 }
-@keyframes lake-flicker { from { opacity: .6; } to { opacity: 1; } }
+@keyframes lake-flicker { from { opacity: .75; } to { opacity: 1; } }
+/* small stars twinkle on the bright reflections */
+.lake-sparkles .sp { width: 9px; height: 9px; animation-duration: 3.1s; }
+.lake-sparkles .sp.s0 { left: 8%; top: 63.5%; } .lake-sparkles .sp.s1 { left: 18%; top: 66%; width: 7px; height: 7px; }
+.lake-sparkles .sp.s2 { left: 13%; top: 76%; } .lake-sparkles .sp.s3 { left: 51.5%; top: 61%; width: 12px; height: 12px; }
+.lake-sparkles .sp.s4 { left: 75.5%; top: 62%; width: 7px; height: 7px; } .lake-sparkles .sp.s5 { left: 85%; top: 68%; }
+.lake-sparkles .sp.s6 { left: 87.5%; top: 75%; width: 8px; height: 8px; } .lake-sparkles .sp.s7 { left: 93%; top: 63.5%; width: 7px; height: 7px; }
 /* and tiny sparkles, pink, purple and gold, rise off the water and fade: each drifts up slowly, swaying a little, glowing as it goes
-   (its place, size, rise, sway, pace and start in home.js) */
-.lake-sparkles { position: absolute; inset: 0; pointer-events: none; }
-.lake-sparkles > i {
-  --s: calc(10px * var(--z, 1));
+   (its place, rise, sway, pace and start in home.js) */
+.lake-motes { position: absolute; inset: 0; pointer-events: none; }
+.lake-motes > i {
+  --s: 10px;
   position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%; opacity: 0;
   background: radial-gradient(circle, var(--p-white) 0 9%, var(--c) 17% 26%, color-mix(in srgb, var(--c) 55%, transparent) 38%, transparent 70%);
   animation: lake-rise var(--t) linear var(--d) infinite, lake-sway calc(var(--t) / 2.4) ease-in-out var(--d) infinite alternate;
   will-change: transform, opacity;
 }
-.lake-sparkles > i.star { --s: calc(7.5px * var(--z, 1)); border-radius: 0; background: var(--c);
+.lake-motes > i.star { --s: 7px; border-radius: 0; background: var(--c);
   clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
-.lake-sparkles > .pink { --c: var(--p-red-300); }
-.lake-sparkles > .purple { --c: var(--p-purple-300); }
-.lake-sparkles > .gold { --c: var(--p-amber-400); }
+.lake-motes > .pink { --c: var(--p-red-300); }
+.lake-motes > .purple { --c: var(--p-purple-300); }
+.lake-motes > .gold { --c: var(--p-amber-400); }
 @keyframes lake-rise {
   0% { translate: 0 0; scale: .5; opacity: 0; }
   14% { scale: 1; opacity: 1; }
@@ -91,7 +97,7 @@
   100% { translate: 0 calc(var(--rise) * -1); scale: .35; opacity: 0; }
 }
 @keyframes lake-sway { from { transform: translateX(calc(var(--sway) * -1)); } to { transform: translateX(var(--sway)); } }
-.frame .lake-glints, .frame .lake-sparkles { display: none; }
+.frame .lake-glints, .frame .lake-sparkles, .frame .lake-motes { display: none; }
 
 /* the rings on the water under the next level, and its reflection: on the background, so they stay put when the map scrolls
    (home.js puts them under the next level as the map opens) */

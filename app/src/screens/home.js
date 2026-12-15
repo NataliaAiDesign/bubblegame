@@ -16,7 +16,7 @@ import { launched } from "../core/loading.js";
 import { LEVELS } from "../game/levels.js";
 import { flyCoins, flyEggs, flyFlame, FLY_MS } from "../ui/fly.js";
 import { Button, IconButton, CoinCapsule, Streak, Icon, Badge } from "../ui/kit.js";
-import { Dragon, Egg, Chest, LevelBubble, TrailLight, Ripple } from "../ui/art.js";
+import { Dragon, Egg, Chest, LevelBubble, TrailLight, Ripple, Sparkles } from "../ui/art.js";
 
 // The map is a column the levels climb: level 1 at the foot. STEP is the climb from one level to the next; each level leans a little
 // left or right of the middle (SWAY, by its number), so the trail winds.
@@ -48,16 +48,18 @@ function Trail({ n, state }) {
 
 const TINTS = ["r", "y", "b"];   // a level's three eggs, spotted as in the game's egg bar
 
-/* the lake's sparkles: tiny lights, pink, purple and gold, rising off its reflections and fading (home.css). Each: where it starts
-   on the stage (x, y, %), its colour, its size, how far it rises and sways (pt), how long it takes and when it started (s, before now,
-   so the lake is never empty); about one in three is a four-point star. Scattered the same way every time. Motion only: not in Figma. */
-const MOTES = Array.from({ length: 46 }, (_, i) => {
-  const r = (k) => { const v = Math.sin((i + 1) * k) * 43758.5453; return v - Math.floor(v); };
-  return { x: 3 + 94 * r(12.9898), y: 60 + 28 * r(78.233), c: ["pink", "purple", "gold"][i % 3], z: 0.65 + 0.45 * r(26.651),
-    rise: 80 + 75 * r(37.719), sway: 3 + 3.5 * r(4.581), t: 6.2 + 3 * r(9.137), d: 9.5 * r(3.733), star: r(5.29) < 0.33 };
-});
-const LakeSparkles = () => html`<div class="lake-sparkles" aria-hidden="true">${MOTES.map(({ x, y, c, z, rise, sway, t, d, star }) =>
-  html`<i class=${c + (star ? " star" : "")} style=${`--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--z:${z.toFixed(2)};--rise:${rise.toFixed(0)}px;--sway:${sway.toFixed(1)}px;--t:${t.toFixed(2)}s;--d:-${d.toFixed(2)}s`}></i>`)}</div>`;
+/* the lake's rising sparkles: tiny lights, pink, purple and gold, rising off its reflections and fading (home.css). Each: where it
+   starts on the stage (x, y, %), its colour, how far it rises and sways (pt), how long it takes and when it started (s, before now,
+   so the lake is never empty); a few are four-point stars. Motion only: not in Figma. */
+const MOTES = [
+  [6, 64, "pink", 110, 5, 7.4, 0.4], [11, 71, "gold", 90, 4, 6.6, 2.9, 1], [17, 66, "purple", 130, 6, 8.2, 5.1], [9, 79, "gold", 120, 5, 7.8, 1.7],
+  [22, 75, "pink", 95, 4, 6.9, 4.4], [15, 86, "purple", 140, 6, 8.8, 6.6, 1], [44, 63, "gold", 85, 3, 6.4, 3.3], [52, 67, "pink", 115, 5, 7.6, 0.9],
+  [58, 62, "purple", 100, 4, 7.1, 5.8, 1], [48, 74, "gold", 125, 6, 8.4, 2.2], [70, 66, "pink", 105, 5, 7.3, 6.1], [76, 61, "gold", 90, 4, 6.8, 1.2, 1],
+  [83, 70, "purple", 135, 6, 8.6, 3.9], [88, 64, "gold", 100, 4, 7.0, 5.4], [92, 76, "pink", 120, 5, 7.9, 0.2], [86, 83, "purple", 110, 5, 7.5, 4.8, 1],
+  [79, 78, "gold", 95, 4, 6.7, 7.2], [95, 68, "purple", 115, 5, 8.0, 2.6],
+];
+const LakeMotes = () => html`<div class="lake-motes" aria-hidden="true">${MOTES.map(([x, y, c, rise, sway, t, d, star]) =>
+  html`<i class=${c + (star ? " star" : "")} style=${`--x:${x}%;--y:${y}%;--rise:${rise}px;--sway:${sway}px;--t:${t}s;--d:-${d}s`}></i>`)}</div>`;
 
 /** Map/Level: State=Done (glass, played again on a tap) | Current (gold) | Next (glass, locked) | Locked (dim); Hard (the levels ahead).
     A Done level has its eggs (its stars) along its foot: Egg 1–3 = Lit (won) or Grey (missed).
@@ -358,7 +360,7 @@ export function Home({ nav }) {
   return html`<div class="screen home">
     <div class="sky shaded" aria-hidden="true"></div>
     <div class="map-water" aria-hidden="true">
-      <div class="lake-glints"><i></i></div><${LakeSparkles} />
+      <div class="lake-glints"><i></i></div><${Sparkles} cls="lake-sparkles" /><${LakeMotes} />
       <div class="map-ripple" ref=${water}><${Ripple} /></div>
     </div>
     <div class="map-scroll" ref=${scroller} role="region" aria-label="Levels" tabIndex="0"
