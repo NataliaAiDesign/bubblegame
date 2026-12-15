@@ -30,7 +30,7 @@ ul, ol { list-style: none; }
 .screen { position: absolute; inset: 0; }
 .grow { flex: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .layer { transition: opacity .2s; transform: none; opacity: 0; } .layer.on, .layer.under { opacity: 1; filter: none; } .layer.leave { opacity: 0; }
+  .layer, .layer.under, .layer.leave { transition: opacity .2s; transform: none; opacity: 0; } .layer.on, .layer.under { opacity: 1; filter: none; } .layer.leave { opacity: 0; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
 
