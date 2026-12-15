@@ -70,6 +70,19 @@
 /* You won!: confetti, the dragon behind the pink ribbon, the rewards */
 .popup.won .popup-top { margin-bottom: -62px; }
 .popup.won .popup-top .dragon { width: auto; height: 196px; filter: drop-shadow(0 6px 8px var(--p-alpha-black-25)); }
+/* the dragon pops up from behind the ribbon as the popup opens: its box is cut off at the bottom, where the ribbon hides the cut, and
+   it springs up out of there, stretching as it goes and squashing as it stops; then it floats, its own bounce, sway and wave going
+   on (ui.css). Frames and reduced motion show it in its place. */
+.popup.won .won-hero { display: block; clip-path: inset(-80px -80px 0 -80px); }
+.popup.won .won-hero .dragon { transform-origin: 50% 100%; animation: won-rise .72s ease-out .3s both, won-float 2.6s ease-in-out 1.02s infinite; }
+@keyframes won-rise {
+  0% { translate: 0 104%; scale: .9 1.08; }
+  55% { translate: 0 -9%; scale: .95 1.06; }
+  78% { translate: 0 2%; scale: 1.04 .96; }
+  100% { translate: 0 0; scale: 1; }
+}
+@keyframes won-float { 50% { translate: 0 -7px; } }
+.frame .popup.won .won-hero .dragon { animation: none; }
 .popup.won .popup-top .confetti { position: absolute; left: 50%; top: -24px; width: 393px; margin-left: -196.5px; height: auto; }
 .popup-ribbon { position: relative; width: 396px; height: 133px; margin: 0 -34px 6px; text-align: center; }
 .popup-ribbon .ribbon-art { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 4px 4px var(--p-alpha-black-25)); }
