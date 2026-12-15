@@ -91,7 +91,7 @@ function MapNode({ n, state, onClick, eggs = 0, intro = 0, unlock = false }) {
       aria-disabled=${locked ? "true" : undefined} data-level=${n} aria-label=${label} aria-current=${current ? "step" : undefined}>
     <span class="node-float">
       <${LevelBubble} state=${current ? "current" : state === "locked" ? "locked" : "open"} />
-      <b class=${current ? "t-extrabold-52" : "t-bold-40"}>${n}</b>
+      <b class=${current ? "t-extrabold-52" : "t-extrabold-36"}>${n}</b>
       ${LEVELS[n - 1].hard && !locked && !done && html`<span class="hard t-extrabold-16">HARD</span>`}
     </span>
     ${done && html`<span class="lvl-eggs" aria-hidden="true">${TINTS.map((tint, i) => {
@@ -398,7 +398,7 @@ export function Home({ nav }) {
     ${!save.finished && html`<div class="map-guide" ref=${guide}><${Dragon} pose="flying" /></div>`}
     <header class="map-hud">
       <${IconButton} icon="gear" label="Settings" onClick=${() => { sound.tap(); popups.open("settings"); }} />
-      <${CoinCapsule} coins=${Math.floor(coins.v)} cls=${popCls(coins)} />
+      <${CoinCapsule} coins=${Math.floor(coins.v)} cls=${popCls(coins)} onAdd=${() => { sound.tap(); nav.go("/shop"); }} />
     </header>
     <${ChestBar} shown=${eggs.v} tick=${eggs.tick} onClick=${() => { sound.tap(); popups.open(chestReady ? "chest-open" : "chest-info"); }} />
     <footer class="home-foot">

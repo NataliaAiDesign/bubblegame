@@ -17,14 +17,14 @@ export const Popup = ({ title, label, onClose, children, top, plain, ribbon, sub
     <div class="popup-card">
       ${ribbon
         ? html`<div class="popup-ribbon"><${Ribbon} /><h2 class="t-extrabold-36 outlined">${title}</h2>${sub && html`<p class="t-extrabold-20 outlined">${sub}</p>`}</div>`
-        : title && html`<h2 class=${"popup-title outlined " + (small ? "t-extrabold-24" : plain ? "t-extrabold-32" : "t-extrabold-36")}>${title}</h2>`}
+        : title && html`<h2 class=${"popup-title outlined " + (small ? "t-extrabold-24" : "t-extrabold-36")}>${title}</h2>`}
       ${onClose && html`<${Close} onClick=${onClose} />`}
       <div class="popup-body">${children}</div>
     </div>
   </div>`;
 
 /** Popup/Reward: what a win or the chest gives: its picture and the amount */
-export const Reward = ({ icon, amount, cls = "" }) => html`<div class=${"reward " + cls}><span class="reward-icon">${icon}</span><b class="t-bold-28 outlined">${amount}</b></div>`;
+export const Reward = ({ icon, amount, cls = "" }) => html`<div class=${"reward " + cls}><span class="reward-icon">${icon}</span><b class="t-extrabold-24 outlined">${amount}</b></div>`;
 
 export function PopupLayer({ popup }) {
   if (!popup) return null;

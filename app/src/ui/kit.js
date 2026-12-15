@@ -40,12 +40,13 @@ export const Icon = ({ name, fill, cls = "" }) => {
 /** AdTag: the watch-an-ad mark on a rewarded button's corner */
 export const AdTag = () => html`<span class="ad-tag" aria-hidden="true"><svg viewBox="0 0 43 28"><path d="M17.5 7.5v13l11-6.5z" /></svg></span>`;
 
-/** Button: Kind=Primary (yellow) | Secondary (blue); Size=Hero (PLAY) | Large | Small | Long (a link: the legal pages); Lead (an icon, a coin, a powerup or the level,
+/** Button: Kind=Primary (yellow) | Secondary (blue) | Buy (green: the shop's prices); Size=Hero (PLAY) | Large | Small | Long (a link: the legal
+    pages) | Price (the shop's compact price button); Lead (an icon, a coin, a powerup or the level,
     left of a divider); Ad (the AD tag); with no label and an icon, a square icon button */
 export function Button({ kind = "primary", size = "large", icon, lead, onClick, children, label, wide, ad, disabled, cls = "" }) {
   const front = lead || (icon && html`<${Icon} name=${icon} fill=${icon === "play"} />`);
   const square = !children && front;
-  const type = size === "hero" ? "t-extrabold-52" : size === "small" ? "t-bold-24" : size === "long" ? "t-bold-20" : "t-extrabold-32";
+  const type = { hero: "t-extrabold-52", small: "t-extrabold-24", long: "t-bold-20", price: "t-extrabold-20" }[size] || "t-extrabold-36";
   return html`<button class=${`btn btn-${kind} btn-${size}${wide ? " wide" : ""}${square ? " square" : ""} ${cls}`} onClick=${onClick}
       aria-label=${label} disabled=${disabled}>
     <span class="face">
@@ -62,10 +63,15 @@ export const IconButton = ({ icon, label, onClick, cls = "" }) => html`<button c
 /** Close: the popup's round jewel close control */
 export const Close = ({ onClick, label = "Close" }) => html`<button class="ibtn close-x" aria-label=${label} onClick=${onClick}><${Icon} name="close" /></button>`;
 
-/** CoinCapsule: the coin balance; Pill (on the map) or bare (in a level) */
-export const CoinCapsule = ({ coins, pill = true, cls = "" }) => html`<span class=${"coins" + (pill ? " pill " : " ") + cls} aria-label=${coins + " coins"}>
-  <${Coin} /><span class=${"cap-val " + (pill ? "t-extrabold-16" : "t-extrabold-20 outlined")}>${coins.toLocaleString("en")}</span>
-</span>`;
+/** CoinCapsule: the coin balance; Pill (on the map) or bare (in a level); Add (the green plus: a tap opens the shop) */
+export const CoinCapsule = ({ coins, pill = true, onAdd, cls = "" }) => {
+  const Tag = onAdd ? "button" : "span";
+  return html`<${Tag} class=${"coins" + (pill ? " pill" : "") + (onAdd ? " add " : " ") + cls} onClick=${onAdd}
+      aria-label=${coins + " coins" + (onAdd ? ". Get more in the shop" : "")}>
+    <${Coin} /><span class=${"cap-val " + (pill ? "t-extrabold-16" : "t-extrabold-20 outlined")}>${coins.toLocaleString("en")}</span>
+    ${onAdd && html`<span class="cap-add" aria-hidden="true"><${Icon} name="plus" /></span>`}
+  </${Tag}>`;
+};
 
 /** Toggle: On; Icon (the setting's picture above the switch). On: the green knob on the left of a violet track; off: red, right */
 export const Toggle = ({ on, onChange, label, icon }) => html`<button class=${"toggle" + (on ? " on" : "")} role="switch" aria-checked=${on}

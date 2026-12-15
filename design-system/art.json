@@ -81,6 +81,30 @@
       "prompt": "A single shiny gold game coin seen from the front, thick rim, an embossed dollar sign in the middle, bright specular highlight."
     },
     {
+      "id": "coins-1", "replaces": "CoinPack size=1: the shop's first coin pack", "size": [96, 96], "gen": "1024x1024",
+      "prompt": "Three shiny gold game coins, two lying and one leaning on them. The coins are the same as the coin picture: thick rim, embossed dollar sign, bright specular highlight."
+    },
+    {
+      "id": "coins-2", "replaces": "CoinPack size=2: the shop's second coin pack", "size": [96, 96], "gen": "1024x1024",
+      "prompt": "A small stack of five shiny gold game coins with one leaning against it. The coins are the same as the coin picture: thick rim, embossed dollar sign, bright specular highlight."
+    },
+    {
+      "id": "coins-3", "replaces": "CoinPack size=3: the shop's third coin pack", "size": [96, 96], "gen": "1024x1024",
+      "prompt": "A neat pile of about ten shiny gold game coins, a few standing on edge. The coins are the same as the coin picture: thick rim, embossed dollar sign, bright specular highlight."
+    },
+    {
+      "id": "coins-4", "replaces": "CoinPack size=4: the shop's fourth coin pack", "size": [96, 96], "gen": "1024x1024",
+      "prompt": "A heap of about twenty shiny gold game coins, glinting. The coins are the same as the coin picture: thick rim, embossed dollar sign, bright specular highlight."
+    },
+    {
+      "id": "coins-5", "replaces": "CoinPack size=5: the shop's fifth coin pack", "size": [96, 96], "gen": "1024x1024",
+      "prompt": "A large heap of gold game coins spilling forward, warm golden glow behind it. The coins are the same as the coin picture: thick rim, embossed dollar sign, bright specular highlight."
+    },
+    {
+      "id": "coins-6", "replaces": "CoinPack size=6: the shop's sixth coin pack", "size": [96, 96], "gen": "1024x1024",
+      "prompt": "A huge mountain of gold game coins with a few sparkling gems among them, strong golden glow and sparkles. The coins are the same as the coin picture: thick rim, embossed dollar sign, bright specular highlight."
+    },
+    {
       "id": "star", "replaces": "Star", "size": [40, 40], "gen": "1024x1024",
       "prompt": "A plump, glossy, rounded five-point star in warm yellow with an orange rim, soft and toy-like."
     },

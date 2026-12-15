@@ -170,7 +170,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
 <li><a href="app/?frame=home-first"><b>Journey map - First time</b><span>The journey map on a first launch: level 1, no coins yet, the Egg Chest still locked.</span></a></li>
 <li><a href="app/?frame=home"><b>Journey map</b><span>The journey map on level 12: the gold bubble, the Egg Chest filling.</span></a></li>
 <li><a href="app/?frame=home-end"><b>Journey map - Last level</b><span>The top of the map: the last level, with the levels won below it, each with its eggs.</span></a></li>
+<li><a href="app/?frame=home-done"><b>Journey map - All levels won</b><span>Every level won, each with its eggs: no gold bubble and no dragon; PLAY plays the last level again.</span></a></li>
 <li><a href="app/?frame=settings"><b>Popup - Settings</b><span>Sound, music, vibration, shapes on bubbles, the legal pages, and the version (tap it for the debug panel).</span></a></li>
+<li><a href="app/?frame=legal"><b>Popup - Legal page</b><span>From Settings: Terms and conditions, Privacy policy or the Consent form, until the store build links them. One layout where only the title and text change; the frame shows Terms and conditions. OK and X go back to Settings.</span></a></li>
 </ul>
 <h3>Gameplay</h3>
 <ul class="frames">
@@ -181,24 +183,34 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
 <li><a href="app/?frame=game-low"><b>Gameplay - Low bubbles</b><span>Four bubbles left: the counter turns red and +10 lights up.</span></a></li>
 <li><a href="app/?frame=game-picker"><b>Gameplay - Swap colour</b><span>The Swap colour powerup: a picker of the colours still on the board, over the dragon.</span></a></li>
 <li><a href="app/?frame=game-fire"><b>Gameplay - Fire breath</b><span>Fire breath armed: the aim line is a straight beam to the top.</span></a></li>
+<li><a href="app/?frame=game-rainbow"><b>Gameplay - Rainbow bubble</b><span>Rainbow bubble armed: the dragon holds the rainbow bubble, which matches any colour it lands next to.</span></a></li>
+<li><a href="app/?frame=game-mega"><b>Gameplay - Mega bubble</b><span>Mega bubble armed: the dragon holds the mega bubble, which pops everything around where it lands.</span></a></li>
 <li><a href="app/?frame=game-obstacles"><b>Gameplay - Chains and rocks</b><span>A later level with chained bubbles and rocks.</span></a></li>
 <li><a href="app/?frame=game-hint"><b>Gameplay - New powerup</b><span>The level a powerup unlocks on: its hint and its 2 free uses.</span></a></li>
 </ul>
 <h3>Popups</h3>
 <ul class="frames">
 <li><a href="app/?frame=complete"><b>Popup - You won!</b><span>The dragon cheers on the ribbon: the eggs and the coins won; x2 coins with an ad, then Continue: back to the journey map, where the next level opens.</span></a></li>
+<li><a href="app/?frame=complete-doubled"><b>Popup - You won! - Coins doubled</b><span>After the x2 coins ad: the coins twice, and Continue is the only button, now the yellow one.</span></a></li>
 <li><a href="app/?frame=continue"><b>Popup - You failed! - Continue</b><span>Out of bubbles: +5 bubbles by ad or for coins; Home or Restart give up.</span></a></li>
 <li><a href="app/?frame=failed"><b>Popup - You failed!</b><span>Given up: Restart (free) or Home.</span></a></li>
 <li><a href="app/?frame=leave"><b>Popup - Pause</b><span>Sound, music and vibration; Restart or Home; X keeps playing.</span></a></li>
 <li><a href="app/?frame=exit"><b>Popup - Exit?</b><span>Home from Pause asks first: leaving counts as a fail. Cancel or Leave game.</span></a></li>
-<li><a href="app/?frame=buy"><b>Popup - Buy powerup</b><span>A powerup with none left: buy one for coins, or one for an ad when short.</span></a></li>
+<li><a href="app/?frame=buy"><b>Popup - Buy powerup</b><span>A powerup with none left: buy one for coins.</span></a></li>
+<li><a href="app/?frame=buy-short"><b>Popup - Buy powerup - Short of coins</b><span>Too few coins to buy it: the price is greyed, and Get 1 free gives one for a video, two a level (how many are left shows under it).</span></a></li>
+<li><a href="app/?frame=buy-no-videos"><b>Popup - Buy powerup - No videos left</b><span>Short of coins with both of the level&#x27;s free videos used: only the greyed price, and a note. The next level gives two again.</span></a></li>
 <li><a href="app/?frame=chest-locked"><b>Popup - Egg Chest locked</b><span>Shows when the chest unlocks, before the player can collect eggs for it.</span></a></li>
 <li><a href="app/?frame=chest-info"><b>Popup - Egg Chest</b><span>Tap the chest bar: the chest, its eggs so far and its timer.</span></a></li>
 <li><a href="app/?frame=chest-opening"><b>Popup - Egg Chest opening</b><span>25 eggs: the chest arrives in confetti. Tap to open.</span></a></li>
 <li><a href="app/?frame=chest-open"><b>Popup - Egg Chest open</b><span>The rewards fan out of the open chest: Double (ad) or Continue.</span></a></li>
 <li><a href="app/?frame=chest-doubled"><b>Popup - Egg Chest doubled</b><span>After the ad: every reward twice.</span></a></li>
 <li><a href="app/?frame=rate"><b>Popup - Rate us</b><span>After a win at set levels: Rate us or No thanks.</span></a></li>
-<li><a href="app/?frame=debug"><b>Debug panel</b><span>QA only: set level, win, lose, coins, powerups, eggs, the chest, config presets, the event log.</span></a></li>
+<li><a href="app/?frame=debug"><b>Debug panel</b><span>QA only: set level, win, lose, coins, powerups, eggs, the chest, config presets, opening the shop, the event log.</span></a></li>
+</ul>
+<h3>Shop</h3>
+<ul class="frames">
+<li><a href="app/?frame=shop"><b>Shop</b><span>One list, as Royal Match&#x27;s: the one-time Starter pack, the free video, the bundles, the coin packs, the boosters. Opened from the plus on the map&#x27;s coins.</span></a></li>
+<li><a href="app/?frame=shop-coins"><b>Shop - Coins</b><span>Further down: the six coin packs as rows, each with its bonus over the first, then the boosters for coins.</span></a></li>
 </ul>
 <!-- @/frames -->
       </div>
@@ -282,16 +294,12 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
     <h3 class="sub">Type: Baloo 2</h3>
 <!-- @type -->
 <ul class="typestyles">
-<li class="ts"><span class="t-extrabold-52">Rescue the eggs</span><b>Baloo 2/ExtraBold/52</b><code>.t-extrabold-52</code><small>PLAY on the journey map.</small></li>
-<li class="ts"><span class="t-extrabold-36">Rescue the eggs</span><b>Baloo 2/ExtraBold/36</b><code>.t-extrabold-36</code><small>Popup titles: Settings, Pause, You won!</small></li>
-<li class="ts"><span class="t-extrabold-32">Rescue the eggs</span><b>Baloo 2/ExtraBold/32</b><code>.t-extrabold-32</code><small>The yellow button&#x27;s label, YOU FAILED!</small></li>
-<li class="ts"><span class="t-extrabold-24">Rescue the eggs</span><b>Baloo 2/ExtraBold/24</b><code>.t-extrabold-24</code><small>The shots counter.</small></li>
+<li class="ts"><span class="t-extrabold-52">Rescue the eggs</span><b>Baloo 2/ExtraBold/52</b><code>.t-extrabold-52</code><small>PLAY, and the current level&#x27;s number, on the journey map.</small></li>
+<li class="ts"><span class="t-extrabold-36">Rescue the eggs</span><b>Baloo 2/ExtraBold/36</b><code>.t-extrabold-36</code><small>Titles (popups, the shop), the yellow button&#x27;s label, YOU FAILED!, the level numbers in the map&#x27;s bubbles, the shop&#x27;s big amounts.</small></li>
+<li class="ts"><span class="t-extrabold-24">Rescue the eggs</span><b>Baloo 2/ExtraBold/24</b><code>.t-extrabold-24</code><small>The shots counter, a long popup title, the blue button&#x27;s label, reward amounts (+1, +3, +20).</small></li>
 <li class="ts"><span class="t-extrabold-20">Rescue the eggs</span><b>Baloo 2/ExtraBold/20</b><code>.t-extrabold-20</code><small>The level and coins at the top, the chest bar&#x27;s count, a ribbon&#x27;s second line.</small></li>
 <li class="ts"><span class="t-extrabold-16">Rescue the eggs</span><b>Baloo 2/ExtraBold/16</b><code>.t-extrabold-16</code><small>The hint&#x27;s title, the coin capsule, the chest&#x27;s timer, the map&#x27;s HARD tag, small labels.</small></li>
-<li class="ts"><span class="t-bold-40">Rescue the eggs</span><b>Baloo 2/Bold/40</b><code>.t-bold-40</code><small>The level numbers in the map&#x27;s bubbles.</small></li>
-<li class="ts"><span class="t-bold-28">Rescue the eggs</span><b>Baloo 2/Bold/28</b><code>.t-bold-28</code><small>Reward amounts: +1, +3, +20.</small></li>
-<li class="ts"><span class="t-bold-24">Rescue the eggs</span><b>Baloo 2/Bold/24</b><code>.t-bold-24</code><small>The blue button&#x27;s label, a popup&#x27;s lead line.</small></li>
-<li class="ts"><span class="t-bold-20">Rescue the eggs</span><b>Baloo 2/Bold/20</b><code>.t-bold-20</code><small>A popup&#x27;s text, the version.</small></li>
+<li class="ts"><span class="t-bold-20">Rescue the eggs</span><b>Baloo 2/Bold/20</b><code>.t-bold-20</code><small>A popup&#x27;s text and lead line, the legal links, the version.</small></li>
 <li class="ts"><span class="t-bold-14">Rescue the eggs</span><b>Baloo 2/Bold/14</b><code>.t-bold-14</code><small>Egg rescue labels, the count badges, the hint&#x27;s text.</small></li>
 <li class="ts"><span class="t-bold-11">Rescue the eggs</span><b>Baloo 2/Bold/11</b><code>.t-bold-11</code><small>The smallest text: Shots left, Swap, the banner&#x27;s label.</small></li>
 </ul>

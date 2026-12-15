@@ -1,4 +1,5 @@
-"""Pack a capture for tools/figma/screens.js: scale it to the 1080 x 2400 canvas, keep only what the renderer reads, and write
+"""Pack a capture for tools/figma/screens.js: the app's 393 x 873 points as they are (1 CSS px = 1 Figma pt, as CLAUDE.md has it, so
+every size and text style is the app's whole number), keep only what the renderer reads, and write
 carrier SVGs, each one text holding base64 JSON {code, data}. Claude uploads a carrier to the Figma file (the Figma MCP's
 upload_assets), then a use_figma call reads its text, removes it and runs renderScreens: one batch of screens per carrier.
 
@@ -16,11 +17,15 @@ sys.path.insert(0, str(HERE.parent))
 import build
 from figma.adapt import scale_capture
 
-W, H, GAP, TITLE, ROW = 1080, 2400, 200, 400, 800
-ROWS = [("Main screens", ["loading", "home-first", "home", "home-end", "settings"]),
-        ("Gameplay", ["game-tutorial", "game-start", "game-aim", "game-eggs", "game-low", "game-picker", "game-fire", "game-obstacles", "game-hint"]),
-        ("Popups", ["complete", "continue", "failed", "leave", "exit", "buy", "chest-locked"]),
-        ("Popups: the Egg Chest, Rate, Debug", ["chest-info", "chest-opening", "chest-open", "chest-doubled", "rate", "debug"])]
+W, H, GAP, TITLE, ROW = 393, 873, 80, 100, 240   # a screen, the space between two, a row's title above it, between two rows
+ART_TOP = -1800                                   # the Art row's pictures (the image fills' sources) sit above, from here down
+ROWS = [("Main screens", ["loading", "home-first", "home", "home-done", "home-end", "settings", "legal"]),
+        ("Gameplay", ["game-tutorial", "game-start", "game-aim", "game-eggs", "game-low", "game-picker", "game-fire", "game-rainbow",
+                      "game-mega", "game-obstacles", "game-hint"]),
+        ("Popups", ["complete", "complete-doubled", "continue", "failed", "leave", "exit", "buy", "buy-short", "buy-no-videos",
+                    "chest-locked"]),
+        ("Popups: the Egg Chest, Rate, Debug", ["chest-info", "chest-opening", "chest-open", "chest-doubled", "rate", "debug"]),
+        ("Shop", ["shop", "shop-coins"])]
 def art(url):
     m = re.search(r"/art/([\w-]+)\.png", url or "")
     return m.group(1) if m else None
@@ -98,7 +103,7 @@ def main():
     args = parser.parse_args()
 
     cap = {"frames": json.loads(args.capture.read_text())}
-    scale_capture(cap)
+    scale_capture(cap, W / 393)
     frames = []
     for f in cap["frames"]:
         roots = [r for r in (compact(n) for n in f["nodes"]) if r]
@@ -122,7 +127,7 @@ def main():
               "type": {"styles": tokens["type"]["styles"]}}
     title_color = next(t["value"] for t in tokens["palette"] if t["name"] == "royal/700")
 
-    titles, place, y = [{"text": "Art", "x": 0, "y": -2400}], {}, 0
+    titles, place, y = [{"text": "Art", "x": 0, "y": ART_TOP - TITLE}], {}, 0
     for title, ids in ROWS:
         titles.append({"text": title, "x": 0, "y": y})
         for i, fid in enumerate(ids):

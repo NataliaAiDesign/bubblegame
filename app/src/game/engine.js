@@ -8,6 +8,7 @@
      game.arm(p)              a powerup ready for the next shot: rainbow, fire, mega (swap opens the colour picker; plus10 acts at once)
      game.pickColor(c)        Swap colour: the loaded bubble becomes c
      game.addShots(k, how)    +10 bubbles or Continue: k bubbles that never count as shots left for eggs (the level's own go first)
+     game.powerupAdsLeft      boosters still to be had for a video on this level (Buy powerup, short of coins)
      game.leave()             the level's screen has gone (Home, the system back): the shot stops, a level not yet over counts as quit
      game.launcher            where shots start, in board points: the game screen sets it from its layout
 
@@ -48,6 +49,8 @@ export const game = {
   fx: [],                           // [{ id, kind, x, y, color, delay }]: pops, drops, cracks, the fire beam, the blast
   rescued: 0,                       // eggs rescued so far (lit in the egg bar)
   eggsWon: 0, coinsWon: 0, continues: 0, plus10Used: 0,
+  powerupAds: 0, adsLevel: 0,   // boosters got for a video on this level (a restart keeps the count; the next level starts it again)
+  get powerupAdsLeft() { return Math.max(0, config.get().powerupAdsPerLevel - game.powerupAds); },
   launcher: { x: B.BOARD_W / 2, y: 560 },
   shake: 0,
   fired: 0,                         // shots fired this level: the dragon hops after each one
@@ -62,6 +65,7 @@ export const game = {
     stop(); clearTimeout(endTimer); ended = false;
     const lv = levelOf(n);
     rng = seeded(lv.seed + 1);
+    if (game.adsLevel !== n) { game.powerupAds = 0; game.adsLevel = n; }
     attempt[n] = (attempt[n] || 0) + 1;
     Object.assign(game, {
       level: lv, board: B.createBoard(lv), own: lv.shots, extra: 0, phase: "ready",

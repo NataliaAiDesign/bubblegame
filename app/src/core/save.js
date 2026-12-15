@@ -8,6 +8,8 @@
      save.owned(p) / save.give(p, k) / save.use(p)   powerups: swap, rainbow, fire, mega, plus10
      save.chest             { eggs, endsAt }: the Egg Chest's bar and its timer
      save.settings          { sound, music, vibrate, shapes }
+     save.shopVideosLeft / save.watchedShopVideo()   the shop's free coins for a video, so many a day
+     save.bought(id) / save.addBundle(bundle)        what the shop sold: a bundle's coins and boosters (and a one-time one, once)
      save.sample(state)     show made-up progress (a frame, the debug panel) without writing anything until reload
    A frame (?frame=<id>) never writes the phone's save, not even the debug panel's Start over. */
 import { createStore } from "./store.js";
@@ -21,12 +23,14 @@ const KEY = "bubble-burst/v1";
 // Raise it to give every player a fresh start (2: the redesign, everything from level 1 again).
 const EPOCH = 2;
 const DAY = 864e5;
+const today = () => new Date().toDateString();
 const newChest = (eggs = 0) => ({ eggs, endsAt: Date.now() + config.get().chestDays * DAY });
 const fresh = () => ({
   level: 1, eggs: {}, coins: config.get().startCoins, owned: {}, gifted: {},
   chest: newChest(),
   settings: { sound: true, music: true, vibrate: true, shapes: false },
   seen: {}, rateAsked: [], rated: false, epoch: EPOCH,
+  shop: { day: "", videos: 0, bought: {} },   // the shop's videos watched on that day, and the one-time packs bought
 });
 
 function load() {
@@ -87,6 +91,17 @@ export const save = {
     keep();
   },
   setChest(eggs, endsInMs) { data.chest = { eggs, endsAt: Date.now() + (endsInMs ?? data.chest.endsAt - Date.now()) }; keep(); },
+
+  /** the shop: free videos left today (a new day starts again), the one-time packs bought, a bundle's contents */
+  get shopVideosLeft() { const s = data.shop; return config.get().shop.freePerDay - (s.day === today() ? s.videos : 0); },
+  watchedShopVideo() { const s = data.shop, d = today(); data.shop = { ...s, day: d, videos: (s.day === d ? s.videos : 0) + 1 }; keep(); },
+  bought(id) { return !!data.shop.bought[id]; },
+  addBundle({ id, coins = 0, items = {}, once }) {
+    data.coins += coins;
+    data.owned = { ...data.owned, ...Object.fromEntries(Object.entries(items).map(([p, k]) => [p, (data.owned[p] || 0) + k])) };
+    if (once) data.shop = { ...data.shop, bought: { ...data.shop.bought, [id]: true } };
+    keep();
+  },
 
   get settings() { return data.settings; },
   set(s) { data.settings = { ...data.settings, ...s }; keep(); },

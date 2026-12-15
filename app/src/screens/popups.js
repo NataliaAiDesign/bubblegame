@@ -44,8 +44,8 @@ const onward = async (placement, next) => {
 const EGGS_AT = 520;   // ms after You won! opens, once it has popped in, that its eggs fly in
 function LevelComplete() {
   useStore(game); useStore(save);
-  const [doubled, setDoubled] = useState(false);
-  const [coins, setCoins] = useState(game.coinsWon), [landed, setLanded] = useState(0);
+  const [doubled, setDoubled] = useState(!!popups.data.doubled);   // a frame can open it doubled
+  const [coins, setCoins] = useState(game.coinsWon * (doubled ? 2 : 1)), [landed, setLanded] = useState(0);
   const won = game.eggsWon, [eggs, setEggs] = useState(still || reducedMotion() ? won : 0), [eggLanded, setEggLanded] = useState(0);
   const n = game.level.n;
   // as it opens, the eggs the level gave lift off the Egg rescue bar behind it and fly into its egg, which counts up as they land
@@ -170,7 +170,7 @@ function Pause() {
 function Exit() {
   const leave = () => { failLevel("quit"); onward("afterLeave", returnToMap); };
   return html`<${Popup} title="Exit?" onClose=${close} top=${html`<${Dragon} mood="wondering" />`} cls="has-top">
-    <p class="popup-text t-bold-24">Are you sure you want to leave the game?</p>
+    <p class="popup-text t-bold-20">Are you sure you want to leave the game?</p>
     <div class="popup-actions">
       <${Button} kind="primary" onClick=${close}>Cancel</${Button}>
       <${Button} kind="secondary" size="small" onClick=${leave}>Leave game</${Button}>
@@ -178,7 +178,7 @@ function Exit() {
   </${Popup}>`;
 }
 
-// ---- a powerup with none left: buy one for coins (the yellow one), or one for an ad when short ----
+// ---- a powerup with none left: buy one for coins (the yellow one), or, short of coins, one for a video (so many a level) ----
 function BuyPowerup() {
   useStore(save);
   const id = popups.data.powerup || "fire", p = POWERUPS.find((x) => x.id === id), price = config.get().powerups[id].price;
@@ -187,14 +187,19 @@ function BuyPowerup() {
     save.give(id); track("resource_sink", { resource: "coins", amount: price, sink: "powerup_" + id }); track("resource_source", { resource: id, amount: 1, source: "buy" });
     sound.tap(); close();
   };
-  const byAd = async () => { if (await ads.rewarded("powerup")) { save.give(id); track("resource_source", { resource: id, amount: 1, source: "ad" }); close(); } };
-  const short = save.coins < price;
+  const byAd = async () => {
+    if (game.powerupAdsLeft <= 0 || !(await ads.rewarded("powerup"))) return;
+    game.powerupAds++; save.give(id); track("resource_source", { resource: id, amount: 1, source: "ad" }); close();
+  };
+  const short = save.coins < price, videos = game.powerupAdsLeft;
   return html`<${Popup} title=${p.name} onClose=${close} top=${html`<${Dragon} mood="idle" />`} cls="has-top">
     <${Reward} icon=${html`<${PowerupIcon} kind=${id} />`} amount="+1" cls="big" />
     <p class="popup-text t-bold-20">${p.hint}</p>
     <div class="popup-actions">
       <${Button} kind="primary" disabled=${short} onClick=${buy} label=${`Buy ${p.name} for ${price} coins`} lead=${html`<${Coin} />`}>${price}</${Button}>
-      ${short && html`<${Button} kind="secondary" size="small" ad onClick=${byAd}>Get 1 free</${Button}>`}
+      ${short && videos > 0 && html`<${Button} kind="secondary" size="small" ad onClick=${byAd}>Get 1 free</${Button}>
+        <p class="popup-note t-bold-14">${videos} free ${videos === 1 ? "video" : "videos"} left this level</p>`}
+      ${short && videos <= 0 && html`<p class="popup-note t-bold-14">No free videos left this level. Win coins to buy more.</p>`}
     </div>
   </${Popup}>`;
 }
@@ -234,7 +239,7 @@ function ChestOpen() {
       ? html`<button class="chest-tap" onClick=${open} aria-label="Open the Egg Chest"><${Chest} cls="chest-hero" /><span class="t-extrabold-20 outlined">Tap to open!</span></button>`
       : html`
         <div class="fan">${items.map((it, i) => html`<div class=${"fan-item f" + i}>
-          ${it.icon}${twice ? html`<b class="t-bold-28 outlined">+${it.k}</b><b class="t-bold-28 doubled">+${it.k}</b>` : html`<${Badge} round cls="fan-badge">${it.k}</${Badge}>`}
+          ${it.icon}${twice ? html`<b class="t-extrabold-24 outlined">+${it.k}</b><b class="t-extrabold-24 doubled">+${it.k}</b>` : html`<${Badge} round cls="fan-badge">${it.k}</${Badge}>`}
         </div>`)}</div>
         <${Chest} open cls="chest-hero" />
         <div class="popup-actions">
@@ -296,7 +301,7 @@ function Legal() {
   </${Popup}>`;
 }
 
-// ---- Debug panel (QA builds): set level, win, lose, bubbles left, coins and powerups, eggs and the chest, the music, frames, the event log ----
+// ---- Debug panel (QA builds): set level, win, lose, bubbles left, coins and powerups, eggs and the chest, the music, the shop, frames, the event log ----
 function Debug() {
   useStore(save); useStore(analytics); useStore(config);
   const inGame = inLevel() && game.level;
@@ -335,6 +340,9 @@ function Debug() {
         <${B} onClick=${() => tune({ homeBpm: m.homeBpm + 6, gameBpm: m.gameBpm + 6 })}>Faster</${B}>
       </div>
       <p class="dbg-note t-bold-11">Volume ${Math.round(m.volume * 100)}% (${Math.round(m.duck * 100)}% of it under a popup, like this one) · map ${m.homeBpm} bpm, level ${m.gameBpm} bpm</p></section>
+      <section><h3 class="t-bold-11">Shop</h3><div class="dbg-row">
+        <${B} onClick=${() => { close(); if (inLevel()) return; nav.go("/shop"); }}>Open the shop</${B}>
+      </div></section>
       <section><h3 class="t-bold-11">Frames (for Figma)</h3><div class="dbg-row">
         ${FRAMES.map((f) => html`<${B} onClick=${() => { close(); location.search = "?frame=" + f.id; }}>${f.name}</${B}>`)}
       </div></section>
