@@ -1,7 +1,8 @@
 /* Journey map: the levels climb the moonlit lake as glass bubbles joined by golden lights, each level won with its eggs under it; the
    next one is the gold bubble, floating, with the dragon flying ahead and ripples on the water under it (they stay on the water when the
    map scrolls). Settings, coins, the Egg Chest's bar and the win streak stay at the top (they count up as the map comes into view), PLAY
-   at the bottom. After a win the map plays it out: the level's eggs pop in, then the map climbs to the next level and opens it.
+   at the bottom. After a win the map plays it out: the level's eggs pop in, then the map climbs to the next level and opens it, and PLAY
+   bounces.
    Figma: "Journey map" frames, built from IconButton, CoinCapsule, Map/Chest bar, Map/Streak, Map/Level (LevelBubble), TrailLight,
    Ripple, Dragon (Pose=Flying) and Button (Size=Hero). */
 import { html, useEffect, useLayoutEffect, useRef, useState } from "../../vendor/htm-preact.js";
@@ -157,6 +158,7 @@ export function Home({ nav }) {
   const news = whatsNew();
   const [shown, setShown] = useState(null);       // while the win plays: { eggs: the eggs shown on news.r so far }
   const [unlocked, setUnlocked] = useState(0);    // the level that has just opened (its pop), for a moment
+  const [hops, setHops] = useState(0);            // PLAY's bounces so far: it bounces each time a level opens
   const at = news ? news.r : n;                   // the level the map is on: until the win has played, the one just won
   const opening = news?.unlock;                   // the next level is still shut until the climb ends
   useEffect(() => { if (!news) remember(); });
@@ -182,7 +184,7 @@ export function Home({ nav }) {
     for (let i = from; i < to; i++) later(EGG_AT + (i - from) * EGG_GAP, () => { setShown({ eggs: i + 1 }); sound.mapEgg(i); tick(12, save.settings.vibrate); });
     const end = () => {
       stop.current = null; remember(); setShown(null);
-      if (unlock) { setUnlocked(n); sound.unlock(); tick(20, save.settings.vibrate); setTimeout(() => setUnlocked((u) => (u === n ? 0 : u)), UNLOCK_MS); }
+      if (unlock) { setUnlocked(n); setHops((h) => h + 1); sound.unlock(); tick(20, save.settings.vibrate); setTimeout(() => setUnlocked((u) => (u === n ? 0 : u)), UNLOCK_MS); }
     };
     // a touch on the map while it plays ends it at once, the map staying where the finger has it; the level opens all the same
     stop.current = () => { gone = true; timers.forEach(clearTimeout); cancelAnimationFrame(raf); touched.current = true; end(); };
@@ -254,7 +256,7 @@ export function Home({ nav }) {
       <${Streak} n=${Math.floor(streak.v)} cls=${popCls(streak)} />
     </button>
     <footer class="home-foot">
-      <${Button} kind="primary" size="hero" wide onClick=${() => play(n)} label=${`Play level ${n}`}
+      <${Button} kind="primary" size="hero" wide cls=${hops ? "hop-" + (hops % 2) : ""} onClick=${() => play(n)} label=${`Play level ${n}`}
         lead=${html`<span class="lvl-lead"><b class="t-extrabold-16">Level</b><b class="t-extrabold-24">${n}</b></span>`}>PLAY</${Button}>
     </footer>
   </div>`;

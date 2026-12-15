@@ -116,3 +116,21 @@ button.chest-bar:active { transform: translateY(2px); }
 .lvl-lead { display: flex; flex-direction: column; align-items: center; color: var(--p-white); text-shadow: 0 1px 1px var(--p-alpha-black-50); }
 .lvl-lead > b:first-child { line-height: 16px; }
 .lvl-lead > b:last-child { line-height: 24px; }
+/* once the next level has opened after a win (home.js), PLAY bounces: it crouches, jumps, lands with a squash and hops once more
+   (hop-0 and hop-1 take turns, so the next win's bounce starts again) */
+.home-foot .btn.hop-0 { animation: play-hop-0 .95s .25s var(--ease-out) both; transform-origin: 50% 100%; }
+.home-foot .btn.hop-1 { animation: play-hop-1 .95s .25s var(--ease-out) both; transform-origin: 50% 100%; }
+@keyframes play-hop-0 {
+  14% { transform: scale(1.05, .92); }
+  36% { transform: translateY(-18px) scale(.97, 1.04); }
+  56% { transform: scale(1.06, .93); }
+  72% { transform: translateY(-7px); }
+  86% { transform: scale(1.02, .98); }
+}
+@keyframes play-hop-1 {
+  14% { transform: scale(1.05, .92); }
+  36% { transform: translateY(-18px) scale(.97, 1.04); }
+  56% { transform: scale(1.06, .93); }
+  72% { transform: translateY(-7px); }
+  86% { transform: scale(1.02, .98); }
+}

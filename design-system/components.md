@@ -47,7 +47,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Map/Level` | State = Done (glass, played again on a tap), Current (gold), Next (glass, the three after the current), Locked (dim); Level (text); Hard (boolean: on the levels ahead); Egg 1–3 = Lit, Grey (Done: the eggs won, the game's stars, along the bubble's foot; an `Egg` each). In motion: after a win the map opens on the level just won, its new eggs pop in one by one, then the map climbs to the next level, which turns gold with a pop; as the game opens, the eggs pop in, the nearest level first | `MapNode` |
+| `Map/Level` | State = Done (glass, played again on a tap), Current (gold), Next (glass, the three after the current), Locked (dim); Level (text); Hard (boolean: on the levels ahead); Egg 1–3 = Lit, Grey (Done: the eggs won, the game's stars, along the bubble's foot; an `Egg` each). In motion: after a win the map opens on the level just won, its new eggs pop in one by one, then the map climbs to the next level, which turns gold with a pop, and PLAY bounces; as the game opens, the eggs pop in, the nearest level first | `MapNode` |
 | `Map/Chest bar` | Locked (boolean: before the chest unlocks; its text says when); Eggs (text, "17/25"); Time (text). In motion, on the map: it fills up as the map comes into view (from empty at a launch, by the eggs won after a level), the count ticking up with a pop | `ChestBar` (on the map and in the Egg Chest popup) |
 | `Map/Streak` | Count (text). In motion: the count goes up as the map comes into view (from none at a launch, by one after a win), the flame flaring with each step | the streak button in `Home` (a `Streak`) |
 
