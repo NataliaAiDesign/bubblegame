@@ -1,9 +1,9 @@
 /* The small components every screen uses. Each is one Figma component (design-system/components.md), its props the component's
    properties: Button (Kind, Size, Lead, Ad), AdTag, IconButton (Icon), Close, CoinCapsule (Pill), Toggle (On, Icon), Divider, Badge (Kind),
-   Streak (Slashed), Bubble (Color, Chained, Rock), Icon, BannerAd. */
+   Bubble (Color, Chained, Rock), Icon, BannerAd. */
 import { html } from "../../vendor/htm-preact.js";
 import { R } from "../game/board.js";
-import { Coin, Chains, Flame } from "./art.js";
+import { Coin, Chains } from "./art.js";
 
 const PATHS = {
   pause: "M8.5 5.5v13M15.5 5.5v13",
@@ -17,16 +17,25 @@ const PATHS = {
   plus: "M12 5v14M5 12h14",
   close: "M6.5 6.5l11 11M17.5 6.5l-11 11",
   check: "M5 12.5l4.5 4.5L19 7.5",
-  sound: "M2.5 9h4l6-5v16l-6-5h-4zM15.4 8.1a5.2 5.2 0 0 1 0 7.8l-1.3-1.5a3.2 3.2 0 0 0 0-4.8zM18 5.3a9 9 0 0 1 0 13.4l-1.3-1.5a7 7 0 0 0 0-10.4z",
-  music: "M8 6.6 20 4v11.8a3 3 0 1 1-2-2.8V7.6l-8 1.8v8.4a3 3 0 1 1-2-2.8z",
-  vibrate: "M8.5 3h7A1.5 1.5 0 0 1 17 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5v-15A1.5 1.5 0 0 1 8.5 3zm.7 2.2v13.6h5.6V5.2zM4.4 8 2 12l2.4 4 1.3-.8L3.8 12l1.9-3.2zM19.6 8 22 12l-2.4 4-1.3-.8 1.9-3.2-1.9-3.2z",
-  shapes: "M4 20l4-8 4 8zM14 4h6v6h-6zM8 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+  sound: [["f", "M3 10a1 1 0 0 1 1-1h3l4.3-3.7c.6-.5 1.7-.1 1.7.8v11.8c0 .9-1.1 1.3-1.7.8L7 15H4a1 1 0 0 1-1-1z"],
+    ["s", "M16.2 9.3a3.8 3.8 0 0 1 0 5.4"], ["s", "M19 6.5a7.8 7.8 0 0 1 0 11"]],
+  music: [["f", "M7 20.3a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6zM17 18.3a2.8 2.8 0 1 1 0-5.6 2.8 2.8 0 0 1 0 5.6z"],
+    ["f", "M8.3 17.5V7.3a1 1 0 0 1 .8-1l10.6-2.2a1 1 0 0 1 1.2 1v10.4h-2V8.1l-8.6 1.8v7.6z"]],
+  vibrate: [["s", "M9.5 3.5h5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"], ["f", "M11 6.2h2a.8.8 0 0 1 0 1.6h-2a.8.8 0 0 1 0-1.6z"],
+    ["s", "M4.3 9 2.6 12l1.7 3"], ["s", "M19.7 9l1.7 3-1.7 3"]],
+  shapes: [["f", "M7 11.2a3.7 3.7 0 1 1 0-7.4 3.7 3.7 0 0 1 0 7.4zM14.6 3.8h4.8a1.2 1.2 0 0 1 1.2 1.2v4.8a1.2 1.2 0 0 1-1.2 1.2h-4.8a1.2 1.2 0 0 1-1.2-1.2V5a1.2 1.2 0 0 1 1.2-1.2z"],
+    ["f", "M11.1 13.6a1 1 0 0 1 1.8 0l4.3 6.9a1 1 0 0 1-.9 1.5H7.7a1 1 0 0 1-.9-1.5z"]],
   clock: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
   swap: "M2 5h11m-3-3 3 3-3 3m4 3H3m3-3-3 3 3 3",
 };
 
 /** Icon: Name */
-export const Icon = ({ name, fill, cls = "" }) => html`<svg class=${"icon" + (fill ? " fill " : " ") + cls} viewBox="0 0 24 24" aria-hidden="true"><path d=${PATHS[name]} /></svg>`;
+/* A path, or parts: ["f", d] solid, ["s", d] a line (the toggles' pictures: solid shapes, lines where they read better) */
+export const Icon = ({ name, fill, cls = "" }) => {
+  const d = PATHS[name];
+  return html`<svg class=${"icon" + (fill ? " fill " : " ") + cls} viewBox="0 0 24 24" aria-hidden="true" data-icon=${name}>${Array.isArray(d)
+    ? d.map(([kind, part]) => html`<path class=${kind} d=${part} />`) : html`<path d=${d} />`}</svg>`;
+};
 
 /** AdTag: the watch-an-ad mark on a rewarded button's corner */
 export const AdTag = () => html`<span class="ad-tag" aria-hidden="true"><svg viewBox="0 0 43 28"><path d="M17.5 7.5v13l11-6.5z" /></svg></span>`;
@@ -61,7 +70,7 @@ export const CoinCapsule = ({ coins, pill = true, cls = "" }) => html`<span clas
 /** Toggle: On; Icon (the setting's picture above the switch). On: the green knob on the left of a violet track; off: red, right */
 export const Toggle = ({ on, onChange, label, icon }) => html`<button class=${"toggle" + (on ? " on" : "")} role="switch" aria-checked=${on}
     aria-label=${label} onClick=${() => onChange(!on)}>
-  ${icon && html`<${Icon} name=${icon} fill cls="toggle-icon" />`}<span class="track"><i></i></span>
+  ${icon && html`<${Icon} name=${icon} cls="toggle-icon" />`}<span class="track"><i></i></span>
 </button>`;
 
 /** Divider: the rule between a popup's settings and its buttons */
@@ -69,11 +78,6 @@ export const Divider = () => html`<hr class="divider" />`;
 
 /** Badge: Kind=Tag (the white count on a powerup slot) | Round (the blue count on a reward in the chest) */
 export const Badge = ({ children, round, cls = "" }) => html`<span class=${(round ? "badge round t-extrabold-20 outlined " : "badge t-bold-14 ") + cls}>${children}</span>`;
-
-/** Streak: the win streak's flame and number; Slashed (lost) */
-export const Streak = ({ n, slashed, cls = "" }) => html`<span class=${"streak" + (slashed ? " slashed" : "") + " " + cls}>
-  <${Flame} /><b class="t-extrabold-24 outlined">${n}</b>${slashed && html`<i class="slash" aria-hidden="true"></i>`}
-</span>`;
 
 /** Bubble: Color (r o y g b p, w rainbow, m mega, x rock), Chained, Cracked; placed by its centre */
 export const Bubble = ({ v, x, y, cls = "", style = "" }) => {

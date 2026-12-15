@@ -135,7 +135,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
       <h1>
         <img class="hero-wordmark" src="app/art/title-wordmark.png" alt="Bubble Burst: Dragon Rescue" width="760" height="430" draggable="false" />
       </h1>
-      <p class="pitch muted">Aim, shoot, match three. Clear the board to rescue the dragon eggs: the fewer shots it takes, the more eggs you save. Win in a row to grow your streak.</p>
+      <p class="pitch muted">Aim, shoot, match three. Clear the board to rescue the dragon eggs: the fewer shots it takes, the more eggs you save.</p>
       <div class="ctas">
         <a class="cta" href="app/">▶ Play now</a>
         <a class="cta alt" href="#screens">See every screen</a>
@@ -167,11 +167,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
 <h3>Main screens</h3>
 <ul class="frames">
 <li><a href="app/?frame=loading"><b>Loading</b><span>The launch: the wordmark, the hatchling in its bubble over the lake, the studio and the loading bar. In the game the bar fills as the game loads, in bursts, then fades into the journey map; the frame holds it at 60%.</span></a></li>
-<li><a href="app/?frame=home-first"><b>Journey map - First time</b><span>The journey map on a first launch: level 1, no coins yet, the Egg Chest still locked, no streak.</span></a></li>
-<li><a href="app/?frame=home"><b>Journey map</b><span>The journey map on level 12: the gold bubble with the dragon flying ahead, the Egg Chest filling, a streak of 5.</span></a></li>
+<li><a href="app/?frame=home-first"><b>Journey map - First time</b><span>The journey map on a first launch: level 1, no coins yet, the Egg Chest still locked.</span></a></li>
+<li><a href="app/?frame=home"><b>Journey map</b><span>The journey map on level 12: the gold bubble, the Egg Chest filling.</span></a></li>
 <li><a href="app/?frame=home-end"><b>Journey map - Last level</b><span>The top of the map: the last level, with the levels won below it, each with its eggs.</span></a></li>
 <li><a href="app/?frame=settings"><b>Popup - Settings</b><span>Sound, music, vibration, shapes on bubbles, the legal pages, and the version (tap it for the debug panel).</span></a></li>
-<li><a href="app/?frame=streak"><b>Popup - Streak</b><span>Tap the flame: the win streak, and the powerup every 10 wins in a row earn.</span></a></li>
 </ul>
 <h3>Gameplay</h3>
 <ul class="frames">
@@ -187,12 +186,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
 </ul>
 <h3>Popups</h3>
 <ul class="frames">
-<li><a href="app/?frame=complete"><b>Popup - You won!</b><span>The dragon cheers on the ribbon: the streak, the eggs and the coins won; x2 coins with an ad, then Continue: back to the journey map, where the next level opens.</span></a></li>
-<li><a href="app/?frame=continue"><b>Popup - You failed! - Continue</b><span>Out of bubbles with a streak at stake: +5 bubbles by ad or for coins; Home or Restart give up.</span></a></li>
-<li><a href="app/?frame=failed"><b>Popup - You failed!</b><span>Given up: the streak is over; Restart (free) or Home.</span></a></li>
+<li><a href="app/?frame=complete"><b>Popup - You won!</b><span>The dragon cheers on the ribbon: the eggs and the coins won; x2 coins with an ad, then Continue: back to the journey map, where the next level opens.</span></a></li>
+<li><a href="app/?frame=continue"><b>Popup - You failed! - Continue</b><span>Out of bubbles: +5 bubbles by ad or for coins; Home or Restart give up.</span></a></li>
+<li><a href="app/?frame=failed"><b>Popup - You failed!</b><span>Given up: Restart (free) or Home.</span></a></li>
 <li><a href="app/?frame=leave"><b>Popup - Pause</b><span>Sound, music and vibration; Restart or Home; X keeps playing.</span></a></li>
 <li><a href="app/?frame=exit"><b>Popup - Exit?</b><span>Home from Pause asks first: leaving counts as a fail. Cancel or Leave game.</span></a></li>
-<li><a href="app/?frame=restart"><b>Popup - Restart?</b><span>Restart from Pause asks first while a win streak is at stake.</span></a></li>
 <li><a href="app/?frame=buy"><b>Popup - Buy powerup</b><span>A powerup with none left: buy one for coins, or one for an ad when short.</span></a></li>
 <li><a href="app/?frame=chest-locked"><b>Popup - Egg Chest locked</b><span>Shows when the chest unlocks, before the player can collect eggs for it.</span></a></li>
 <li><a href="app/?frame=chest-info"><b>Popup - Egg Chest</b><span>Tap the chest bar: the chest, its eggs so far and its timer.</span></a></li>
@@ -200,7 +198,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
 <li><a href="app/?frame=chest-open"><b>Popup - Egg Chest open</b><span>The rewards fan out of the open chest: Double (ad) or Continue.</span></a></li>
 <li><a href="app/?frame=chest-doubled"><b>Popup - Egg Chest doubled</b><span>After the ad: every reward twice.</span></a></li>
 <li><a href="app/?frame=rate"><b>Popup - Rate us</b><span>After a win at set levels: Rate us or No thanks.</span></a></li>
-<li><a href="app/?frame=debug"><b>Debug panel</b><span>QA only: set level, win, lose, coins, powerups, the streak, eggs, the chest, config presets, the event log.</span></a></li>
+<li><a href="app/?frame=debug"><b>Debug panel</b><span>QA only: set level, win, lose, coins, powerups, eggs, the chest, config presets, the event log.</span></a></li>
 </ul>
 <!-- @/frames -->
       </div>
@@ -247,9 +245,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
 <li class="sw"><i style="background:var(--p-gold-100)"></i><b>gold/100</b><code>#ffe9ae</code><span>The lit eggs&#x27; glow.</span></li>
 <li class="sw"><i style="background:var(--p-night-950)"></i><b>night/950</b><code>#0f0833</code><span>The deepest sky, the scrim&#x27;s colour.</span></li>
 <li class="sw"><i style="background:var(--p-night-700)"></i><b>night/700</b><code>#3b2c8d</code><span>A toggle&#x27;s track when off.</span></li>
-<li class="sw"><i style="background:var(--p-red-300)"></i><b>red/300</b><code>#ff9aa8</code><span>Light: the top of the gradient. Bubble: red. Also the off knob, the streak&#x27;s slash.</span></li>
-<li class="sw"><i style="background:var(--p-red-500)"></i><b>red/500</b><code>#ff3b57</code><span>Base. Bubble: red. Also the off knob, the streak&#x27;s slash.</span></li>
-<li class="sw"><i style="background:var(--p-red-700)"></i><b>red/700</b><code>#b80d2e</code><span>Dark: the rim. Bubble: red. Also the off knob, the streak&#x27;s slash.</span></li>
+<li class="sw"><i style="background:var(--p-red-300)"></i><b>red/300</b><code>#ff9aa8</code><span>Light: the top of the gradient. Bubble: red. Also the off knob.</span></li>
+<li class="sw"><i style="background:var(--p-red-500)"></i><b>red/500</b><code>#ff3b57</code><span>Base. Bubble: red. Also the off knob.</span></li>
+<li class="sw"><i style="background:var(--p-red-700)"></i><b>red/700</b><code>#b80d2e</code><span>Dark: the rim. Bubble: red. Also the off knob.</span></li>
 <li class="sw"><i style="background:var(--p-orange-300)"></i><b>orange/300</b><code>#ffd08a</code><span>Light: the top of the gradient. Bubble: orange.</span></li>
 <li class="sw"><i style="background:var(--p-orange-500)"></i><b>orange/500</b><code>#ff8a1f</code><span>Base. Bubble: orange.</span></li>
 <li class="sw"><i style="background:var(--p-orange-700)"></i><b>orange/700</b><code>#c2520a</code><span>Dark: the rim. Bubble: orange.</span></li>
@@ -287,9 +285,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
 <li class="ts"><span class="t-extrabold-52">Rescue the eggs</span><b>Baloo 2/ExtraBold/52</b><code>.t-extrabold-52</code><small>PLAY on the journey map.</small></li>
 <li class="ts"><span class="t-extrabold-36">Rescue the eggs</span><b>Baloo 2/ExtraBold/36</b><code>.t-extrabold-36</code><small>Popup titles: Settings, Pause, You won!</small></li>
 <li class="ts"><span class="t-extrabold-32">Rescue the eggs</span><b>Baloo 2/ExtraBold/32</b><code>.t-extrabold-32</code><small>The yellow button&#x27;s label, YOU FAILED!</small></li>
-<li class="ts"><span class="t-extrabold-24">Rescue the eggs</span><b>Baloo 2/ExtraBold/24</b><code>.t-extrabold-24</code><small>The shots counter, the streak&#x27;s number.</small></li>
+<li class="ts"><span class="t-extrabold-24">Rescue the eggs</span><b>Baloo 2/ExtraBold/24</b><code>.t-extrabold-24</code><small>The shots counter.</small></li>
 <li class="ts"><span class="t-extrabold-20">Rescue the eggs</span><b>Baloo 2/ExtraBold/20</b><code>.t-extrabold-20</code><small>The level and coins at the top, the chest bar&#x27;s count, a ribbon&#x27;s second line.</small></li>
-<li class="ts"><span class="t-extrabold-16">Rescue the eggs</span><b>Baloo 2/ExtraBold/16</b><code>.t-extrabold-16</code><small>The hint&#x27;s title, the coin capsule, the chest&#x27;s timer, small labels.</small></li>
+<li class="ts"><span class="t-extrabold-16">Rescue the eggs</span><b>Baloo 2/ExtraBold/16</b><code>.t-extrabold-16</code><small>The hint&#x27;s title, the coin capsule, the chest&#x27;s timer, the map&#x27;s HARD tag, small labels.</small></li>
 <li class="ts"><span class="t-bold-40">Rescue the eggs</span><b>Baloo 2/Bold/40</b><code>.t-bold-40</code><small>The level numbers in the map&#x27;s bubbles.</small></li>
 <li class="ts"><span class="t-bold-28">Rescue the eggs</span><b>Baloo 2/Bold/28</b><code>.t-bold-28</code><small>Reward amounts: +1, +3, +20.</small></li>
 <li class="ts"><span class="t-bold-24">Rescue the eggs</span><b>Baloo 2/Bold/24</b><code>.t-bold-24</code><small>The blue button&#x27;s label, a popup&#x27;s lead line.</small></li>

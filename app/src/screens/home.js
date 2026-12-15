@@ -1,9 +1,9 @@
 /* Journey map: the levels climb the moonlit lake as glass bubbles joined by golden lights, each level won with its eggs under it; the
    next one is the gold bubble, floating, with the dragon flying ahead and ripples on the water under it (they stay on the water when the
-   map scrolls; the lake's highlights shimmer and sparkle). Settings, coins, the Egg Chest's bar and the win streak stay at the top (they count up as the map comes into view), PLAY
-   at the bottom. After a win the map plays it out: the level's eggs pop in, the map climbs to the next level, the things won fly into
-   their counters, then the dragon swoops down and taps the next level open (it turns gold), and PLAY bounces.
-   Figma: "Journey map" frames, built from IconButton, CoinCapsule, Map/Chest bar, Map/Streak, Map/Level (LevelBubble), TrailLight,
+   map scrolls; the lake's highlights shimmer and sparkle). Settings, coins and the Egg Chest's bar stay at the top (they count up as
+   the map comes into view), PLAY at the bottom. After a win the map plays it out: the things won fly into their counters, the map
+   climbs to the next level, then the dragon flies in and taps the next level open (it turns gold), and PLAY bounces.
+   Figma: "Journey map" frames, built from IconButton, CoinCapsule, Map/Chest bar, Map/Level (LevelBubble), TrailLight,
    Ripple, Dragon (Pose=Flying) and Button (Size=Hero). */
 import { html, useEffect, useLayoutEffect, useRef, useState } from "../../vendor/htm-preact.js";
 import { useStore } from "../core/store.js";
@@ -14,9 +14,9 @@ import { sound } from "../core/sound.js";
 import { reducedMotion, still, tick } from "../core/platform.js";
 import { launched } from "../core/loading.js";
 import { LEVELS } from "../game/levels.js";
-import { flyCoins, flyEggs, flyFlame, FLY_MS } from "../ui/fly.js";
-import { Button, IconButton, CoinCapsule, Streak, Icon, Badge } from "../ui/kit.js";
-import { Dragon, Egg, Chest, LevelBubble, TrailLight, Ripple } from "../ui/art.js";
+import { flyCoins, flyEggs, FLY_MS } from "../ui/fly.js";
+import { Button, IconButton, CoinCapsule, Icon, Badge } from "../ui/kit.js";
+import { Dragon, Egg, Chest, LevelBubble, TrailLight, Ripple, Sparkles } from "../ui/art.js";
 
 // The map is a column the levels climb: level 1 at the foot. STEP is the climb from one level to the next; each level leans a little
 // left or right of the middle (SWAY, by its number), so the trail winds.
@@ -48,18 +48,20 @@ function Trail({ n, state }) {
 
 const TINTS = ["r", "y", "b"];   // a level's three eggs, spotted as in the game's egg bar
 
-/* the lake's sparkles: tiny lights, pink, purple and gold, rising off its reflections and fading (home.css). Each: where it starts
-   on the stage (x, y, %), its colour, its size, how far it rises and sways (pt), how long it takes and when it started (s, before now,
-   so the lake is never empty); about one in three is a four-point star. Scattered the same way every time. Motion only: not in Figma. */
-const MOTES = Array.from({ length: 46 }, (_, i) => {
-  const r = (k) => { const v = Math.sin((i + 1) * k) * 43758.5453; return v - Math.floor(v); };
-  return { x: 3 + 94 * r(12.9898), y: 60 + 28 * r(78.233), c: ["pink", "purple", "gold"][i % 3], z: 0.65 + 0.45 * r(26.651),
-    rise: 80 + 75 * r(37.719), sway: 3 + 3.5 * r(4.581), t: 6.2 + 3 * r(9.137), d: 9.5 * r(3.733), star: r(5.29) < 0.33 };
-});
-const LakeSparkles = () => html`<div class="lake-sparkles" aria-hidden="true">${MOTES.map(({ x, y, c, z, rise, sway, t, d, star }) =>
-  html`<i class=${c + (star ? " star" : "")} style=${`--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--z:${z.toFixed(2)};--rise:${rise.toFixed(0)}px;--sway:${sway.toFixed(1)}px;--t:${t.toFixed(2)}s;--d:-${d.toFixed(2)}s`}></i>`)}</div>`;
+/* the lake's rising sparkles: tiny lights, pink, purple and gold, rising off its reflections and fading (home.css). Each: where it
+   starts on the stage (x, y, %), its colour, how far it rises and sways (pt), how long it takes and when it started (s, before now,
+   so the lake is never empty); a few are four-point stars. Motion only: not in Figma. */
+const MOTES = [
+  [6, 64, "pink", 110, 5, 7.4, 0.4], [11, 71, "gold", 90, 4, 6.6, 2.9, 1], [17, 66, "purple", 130, 6, 8.2, 5.1], [9, 79, "gold", 120, 5, 7.8, 1.7],
+  [22, 75, "pink", 95, 4, 6.9, 4.4], [15, 86, "purple", 140, 6, 8.8, 6.6, 1], [44, 63, "gold", 85, 3, 6.4, 3.3], [52, 67, "pink", 115, 5, 7.6, 0.9],
+  [58, 62, "purple", 100, 4, 7.1, 5.8, 1], [48, 74, "gold", 125, 6, 8.4, 2.2], [70, 66, "pink", 105, 5, 7.3, 6.1], [76, 61, "gold", 90, 4, 6.8, 1.2, 1],
+  [83, 70, "purple", 135, 6, 8.6, 3.9], [88, 64, "gold", 100, 4, 7.0, 5.4], [92, 76, "pink", 120, 5, 7.9, 0.2], [86, 83, "purple", 110, 5, 7.5, 4.8, 1],
+  [79, 78, "gold", 95, 4, 6.7, 7.2], [95, 68, "purple", 115, 5, 8.0, 2.6],
+];
+const LakeMotes = () => html`<div class="lake-motes" aria-hidden="true">${MOTES.map(([x, y, c, rise, sway, t, d, star]) =>
+  html`<i class=${c + (star ? " star" : "")} style=${`--x:${x}%;--y:${y}%;--rise:${rise}px;--sway:${sway}px;--t:${t}s;--d:-${d}s`}></i>`)}</div>`;
 
-/** Map/Level: State=Done (glass, played again on a tap) | Current (gold) | Next (glass, locked) | Locked (dim); Hard (the levels ahead).
+/** Map/Level: State=Done (glass, played again on a tap) | Current (gold) | Next (glass, locked) | Locked (dim); Hard (the HARD tag on the current level).
     A Done level has its eggs (its stars) along its foot: Egg 1–3 = Lit (won) or Grey (missed).
     eggs: the eggs it shows; intro: the delay of their pop as the game opens (0: none); unlock: it has just turned gold (after a win) */
 export function MapNode({ n, state, onClick, eggs = 0, intro = 0, unlock = false }) {
@@ -70,7 +72,7 @@ export function MapNode({ n, state, onClick, eggs = 0, intro = 0, unlock = false
     <span class="node-float">
       <${LevelBubble} state=${current ? "current" : state === "locked" ? "locked" : "open"} />
       <b class=${current ? "t-extrabold-52" : "t-bold-40"}>${n}</b>
-      ${LEVELS[n - 1].hard && !locked && !done && html`<span class="hard t-bold-11">HARD</span>`}
+      ${LEVELS[n - 1].hard && !locked && !done && html`<span class="hard t-extrabold-16">HARD</span>`}
     </span>
     ${done && html`<span class="lvl-eggs" aria-hidden="true">${TINTS.map((tint, i) => {
       const got = i < eggs;
@@ -82,11 +84,11 @@ export function MapNode({ n, state, onClick, eggs = 0, intro = 0, unlock = false
 }
 
 /* After a win the map plays it out, as a real game's does: it opens on the level just won, its eggs already there, and the things
-   won fly into their counters (useCountUp): the coins first, as the map slides in, then the eggs, then the streak's flame. The map
-   then climbs to the next level, still glass, and once the flame has landed the dragon flies in from off the left of the screen, taps
+   won fly into their counters (useCountUp): the coins first, as the map slides in, then the eggs. The map then climbs to the next
+   level, still glass, and once the eggs have landed the dragon flies in from off the left of the screen, taps
    the level with its raised paw, and the level turns gold with a pop (PLAY bounces); the dragon waves, then flies on and off the right
-   of the screen, never turning round. It is not on the map when the map opens after a win, and it stays away until the next one
-   (when the game opens it hovers on the left, as in Figma). A better try at a level won before plays the same way, without the
+   of the screen, never turning round. It is on the map only for that: not when the game opens, not when the map opens after a
+   win, and not once it has flown off. A better try at a level won before plays the same way, without the
    dragon, and the map glides back to the level you are on. It plays what is new since the map last showed (kept here), so a few
    levels won at once (the debug panel) play out as one: one climb. Frames and reduced motion show it done. After a win the player
    always comes back here (You won!: Continue), and PLAY starts the next level. */
@@ -124,25 +126,23 @@ function whatsNew() {
 }
 const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2);
 
-/* On the map the coins, the Egg Chest bar and the win streak count up: from what they last showed this session (from none at a
+/* On the map the coins and the Egg Chest bar count up: from what they last showed this session (from none at a
    launch) to what there is now, once the map is in view (the loading screen gone, or the slide back from a level over), quick at
-   first and settling, with a pop and a rising blip as they go (the coins first, then the bar, then the streak). Coming back with more,
-   the coins, eggs and streak fly in instead (ui/fly.js): the coins first, bursting out of the level up into the capsule as the map
-   slides in, then the eggs, lifting off the level's eggs into the bar, then the streak's flame, rising out of the level into the
-   streak, and each counter goes up as each one lands (fly: when, after the map starts sliding in). Less than
-   before (coins spent, a chest just opened, a streak broken) shows at once; so does everything in frames and with reduced motion. */
+   first and settling, with a pop and a rising blip as they go (the coins first, then the bar). Coming back with more, the coins and
+   eggs fly in instead (ui/fly.js): the coins first, bursting out of the level up into the capsule as the map slides in, then the
+   eggs, lifting off the level's eggs into the bar, and each counter goes up as each one lands (fly: when, after the map starts
+   sliding in). Less than before (coins spent, a chest just opened) shows at once; so does everything in frames and with reduced motion. */
 const COUNT = {
   coins: { delay: 450, fly: 450, ms: (d) => Math.min(1400, 500 + 3 * d), blip: (i) => sound.coin(i) },
   eggs: { delay: 750, fly: 1050, ms: (d) => Math.min(1600, 500 + 80 * d), blip: (i) => sound.pop(i) },
-  streak: { delay: 1050, fly: 1650, ms: (d) => Math.min(1400, 400 + 90 * d), blip: (i) => sound.streak(i) },
 };
 const TICK_MS = 70;   // a pop at most this often
-const seen = { coins: 0, eggs: 0, streak: 0 };
-const pops = { coins: 0, eggs: 0, streak: 0 };   // every pop so far: tick-0 and tick-1 take turns, so each starts its animation again
+const seen = { coins: 0, eggs: 0 };
+const pops = { coins: 0, eggs: 0 };   // every pop so far: tick-0 and tick-1 take turns, so each starts its animation again
 /** the class that plays a counter's last pop (it stays on once the count has stopped, so the last step pops too) */
 const popCls = (c) => (c.tick ? "tick-" + (c.tick % 2) : "");
-const counted = { coins: false, eggs: false, streak: false };   // counted once already (the launch's count is over or under way)
-/** fly(delta, land): instead of counting, something flies in (coins, eggs, the flame), and land(share) adds each one's share as it lands, with a pop
+const counted = { coins: false, eggs: false };   // counted once already (the launch's count is over or under way)
+/** fly(delta, land): instead of counting, something flies in (coins, eggs), and land(share) adds each one's share as it lands, with a pop
     (the landings make their own sound). Not at the launch's count. */
 function useCountUp(key, value, live, fly = null) {
   const [shown, setShown] = useState({ v: seen[key], tick: pops[key] });
@@ -205,7 +205,6 @@ export function Home({ nav }) {
   const n = save.level;
   const onMap = nav.path === "/";
   const news = whatsNew();
-  const [away, setAway] = useState(false);        // the dragon has opened a level and flown off: it is gone till the next win
   const [unlocked, setUnlocked] = useState(0);    // the level that has just opened (its pop), for a moment
   const [hops, setHops] = useState(0);            // PLAY's bounces so far: it bounces each time a level opens
   const at = news ? news.r : n;                   // the level the map is on: until the win has played, the one just won
@@ -221,7 +220,7 @@ export function Home({ nav }) {
     if (!touched.current) el.scrollTop = top;
     touched.current = false;
     if (ripple) Object.assign(ripple.style, { top: `${Math.max(nodeY(at) - el.scrollTop, lake) + 53}px`, left: `${nodeX(at)}px` });
-    // the dragon too: it hovers on the left, where the level two ahead is when the map is on its level, and stays there as you scroll
+    // the dragon's layer too (its flights start from there): on the left, where the level two ahead is when the map is on its level
     if (guide.current) guide.current.style.top = `${guideY(at) - top}px`;
   }, [at, n]);
 
@@ -232,7 +231,6 @@ export function Home({ nav }) {
     const { r, unlock } = news;
     let gone = false, raf = 0, ended = false, climbed = false, flight = [];
     const timers = [], later = (ms, fn) => timers.push(setTimeout(() => !gone && fn(), ms));
-    if (unlock) setAway(true);   // it comes in to open the level, and is gone again after
     const end = () => {
       if (ended) return;
       ended = true; stop.current = null; remember();
@@ -279,10 +277,10 @@ export function Home({ nav }) {
         }, () => {});
       }, () => {});
     };
-    // it comes in as the streak's flame lands, the climb over by then
-    if (unlock) later(COUNT.streak.fly + FLY_MS, swoop);
-    // the map climbs to the next level once the flame has left the level won
-    later(COUNT.streak.fly + 150, () => {
+    // it comes in as the eggs land, the climb over by then
+    if (unlock) later(COUNT.eggs.fly + FLY_MS + 300, swoop);
+    // the map climbs to the next level once the eggs have left the level won
+    later(COUNT.eggs.fly + 300, () => {
       const el = scroller.current, lake = el.clientHeight * 0.675, max = el.scrollHeight - el.clientHeight;
       if (r === n) return later(450, end);   // the last level: no climb
       const y0 = el.scrollTop, y1 = Math.max(0, Math.min(nodeY(n) - lake, max)), dur = Math.min(1100, 500 + 120 * Math.abs(n - r));
@@ -334,17 +332,7 @@ export function Home({ nav }) {
       land((i + 1) / k); sound.pop(i); tick(6, save.settings.vibrate);
     } });
   };
-  // the streak's flame rises out of the level won (or the middle of the screen) and flies into the streak, which goes up as it lands
-  const flameUp = (delta, land) => {
-    const k = Math.max(1, Math.min(3, Math.round(delta))), stage = document.getElementById("stage").getBoundingClientRect();
-    const lvl = news && document.querySelector(`.node[data-level="${news.r}"] .level-bubble`);
-    const from = lvl ? lvl.getBoundingClientRect() : { left: stage.left + stage.width / 2, top: stage.top + stage.height * 0.55, width: 0, height: 0 };
-    flyFlame({ from, to: document.querySelector(".streak-btn .flame"), n: k, stagger: 160, onLand: (i) => {
-      land((i + 1) / k); sound.streak(4 + i); tick(10, save.settings.vibrate);
-    } });
-  };
   const coins = useCountUp("coins", save.coins, onMap, flyUp), eggs = useCountUp("eggs", save.chest.eggs, onMap && save.chestOpen, eggsUp);
-  const streak = useCountUp("streak", save.streak, onMap, flameUp);
   const filled = eggs.v >= save.chest.eggs;
   // a full chest opens itself once the bar has filled
   useEffect(() => {
@@ -360,7 +348,7 @@ export function Home({ nav }) {
   return html`<div class="screen home">
     <div class="sky shaded" aria-hidden="true"></div>
     <div class="map-water" aria-hidden="true">
-      <div class="lake-glints"><i></i></div><${LakeSparkles} />
+      <div class="lake-glints"><i></i></div><${Sparkles} cls="lake-sparkles" /><${LakeMotes} />
       <div class="map-ripple" ref=${water}><${Ripple} /></div>
     </div>
     <div class="map-scroll" ref=${scroller} role="region" aria-label="Levels" tabIndex="0"
@@ -372,15 +360,12 @@ export function Home({ nav }) {
           intro=${intro ? 350 + Math.min(Math.max(n - 1 - level, 0), 5) * 120 : 0} />`)}
       </div>
     </div>
-    ${!save.finished && html`<div class=${"map-guide" + (away || news?.unlock ? " away" : "")} ref=${guide}><${Dragon} pose="flying" /></div>`}
+    ${!save.finished && html`<div class="map-guide" ref=${guide}><${Dragon} pose="flying" /></div>`}
     <header class="map-hud">
       <${IconButton} icon="gear" label="Settings" onClick=${() => { sound.tap(); popups.open("settings"); }} />
       <${CoinCapsule} coins=${Math.floor(coins.v)} cls=${popCls(coins)} />
     </header>
     <${ChestBar} shown=${eggs.v} tick=${eggs.tick} onClick=${() => { sound.tap(); popups.open(chestReady ? "chest-open" : "chest-info"); }} />
-    <button class="streak-btn" aria-label=${`Win streak: ${save.streak}`} onClick=${() => { sound.tap(); popups.open("streak"); }}>
-      <${Streak} n=${Math.floor(streak.v)} cls=${popCls(streak)} />
-    </button>
     <footer class="home-foot">
       <${Button} kind="primary" size="hero" wide cls=${hops ? "hop-" + (hops % 2) : ""} onClick=${() => play(n)} label=${`Play level ${n}`}
         lead=${html`<span class="lvl-lead"><b class="t-extrabold-16">Level</b><b class="t-extrabold-24">${n}</b></span>`}>PLAY</${Button}>

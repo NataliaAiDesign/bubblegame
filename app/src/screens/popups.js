@@ -1,5 +1,5 @@
 /* Every popup (design document, "Popups", as the Figma design arranges them): You won!, You failed! (with or without a continue),
-   Pause, Exit?, Restart?, a powerup, Streak, the Egg Chest (info, and the opening), Rate us, Settings and its legal pages, and the debug
+   Pause, Exit?, a powerup, the Egg Chest (info, and the opening), Rate us, Settings and its legal pages, and the debug
    panel. Rules: one yellow (primary) button, the free and safest choice; a rewarded-ad button carries the AD tag; a choice that loses
    progress asks first. Figma: the Popup component (Kind=Panel | Plain), its frames named "Popup - ...". */
 import { html, useState, useEffect } from "../../vendor/htm-preact.js";
@@ -15,8 +15,8 @@ import { FRAMES } from "../frames.js";
 import { game, failLevel } from "../game/engine.js";
 import { LEVELS } from "../game/levels.js";
 import { Popup, Reward } from "../ui/popup.js";
-import { Button, Toggle, Icon, Divider, Badge, Streak } from "../ui/kit.js";
-import { Dragon, Coin, Chest, PowerupIcon, Egg, Star, Flame, Confetti } from "../ui/art.js";
+import { Button, Toggle, Icon, Divider, Badge } from "../ui/kit.js";
+import { Dragon, Coin, Chest, PowerupIcon, Egg, Star, Confetti } from "../ui/art.js";
 import { POWERUPS } from "./game.js";
 import { flyCoins, flyEggs } from "../ui/fly.js";
 import { tick, still, reducedMotion } from "../core/platform.js";
@@ -30,9 +30,8 @@ const returnToMap = () => {
   if (inLevel()) nav.back();
   else if (nav.path !== "/") nav.replace("/");
 };
-const puName = (id) => POWERUPS.find((p) => p.id === id).name;
 
-// ---- You won!: the dragon cheers over the ribbon (it pops up from behind it as the popup opens, then floats there: popups.css); the streak, the eggs and the coins won; x2 coins (ad), then Continue: back to the map,
+// ---- You won!: the dragon cheers over the ribbon (it pops up from behind it as the popup opens, then floats there: popups.css); the eggs and the coins won; x2 coins (ad), then Continue: back to the map,
 //      where the win plays out and the next level opens (PLAY starts it). As it opens the level's eggs fly off the Egg rescue bar into
 //      the egg, and after the x2 coins ad the second lot of coins flies from the button into the coin, each amount counting up as they
 //      land ----
@@ -42,7 +41,7 @@ function LevelComplete() {
   const [doubled, setDoubled] = useState(false);
   const [coins, setCoins] = useState(game.coinsWon), [landed, setLanded] = useState(0);
   const won = game.eggsWon, [eggs, setEggs] = useState(still || reducedMotion() ? won : 0), [eggLanded, setEggLanded] = useState(0);
-  const n = game.level.n, reward = game.streakReward;
+  const n = game.level.n;
   // as it opens, the eggs the level gave lift off the Egg rescue bar behind it and fly into its egg, which counts up as they land
   useEffect(() => {
     if (!won || eggs >= won) return;
@@ -76,10 +75,8 @@ function LevelComplete() {
   return html`<${Popup} title="You won!" sub=${"Level " + n} ribbon plain cls="won" onClose=${leave}
       top=${html`<${Confetti} /><span class="won-hero"><${Dragon} mood="happy" /></span>`}>
     <div class="rewards">
-      <${Reward} icon=${html`<${Streak} n=${save.streak} />`} amount="+1" />
       <${Reward} icon=${html`<${Egg} tint="r" />`} amount=${"+" + eggs} cls=${"eggs-won" + (eggLanded ? " land-" + (eggLanded % 2) : "")} />
       <${Reward} icon=${html`<${Coin} />`} amount=${"+" + coins} cls=${"coins-won" + (landed ? " land-" + (landed % 2) : "")} />
-      ${reward && html`<${Reward} icon=${html`<${PowerupIcon} kind=${reward} />`} amount=${"+" + config.get().streak.count} cls="earned" />`}
     </div>
     <div class="popup-actions">
       ${config.get().doubleCoins && !doubled && html`<${Button} kind="primary" ad onClick=${double}>x2 coins</${Button}>`}
@@ -88,12 +85,11 @@ function LevelComplete() {
   </${Popup}>`;
 }
 
-/** You failed!: the sad dragon and the streak at stake (slashed); the buttons below are the popup's own */
-function Failed({ streak, text, children }) {
+/** You failed!: the sad dragon; the buttons below are the popup's own */
+function Failed({ text, children }) {
   return html`<${Popup} title="YOU FAILED!" plain cls="lost">
     <div class="lost-art">
       <${Dragon} mood="sad" />
-      ${streak > 0 && html`<${Streak} n=${streak} slashed />`}
     </div>
     <p class="lost-text t-extrabold-20 outlined">${text}</p>
     <div class="popup-actions">${children}</div>
@@ -115,8 +111,7 @@ function Continue() {
     track("level_failed_action", { level: game.level.n, choice: "coins" }); track("resource_sink", { resource: "coins", amount: price, sink: "continue" });
     game.addShots(k, "continue");
   };
-  const streak = save.streak;
-  return html`<${Failed} streak=${streak} text=${streak > 0 ? "don’t lose your streak!" : `Out of bubbles! Get ${k} more?`}>
+  return html`<${Failed} text=${`Out of bubbles! Get ${k} more?`}>
     <${Button} kind="primary" ad wide onClick=${byAd} label=${`Continue: ${k} more bubbles for an ad`}
       lead=${html`<span class="more-lead"><${PowerupIcon} kind="plus10" /><b class="t-bold-20 outlined">+${k}</b></span>`}>Continue</${Button}>
     <${Button} kind="secondary" size="small" disabled=${save.coins < price} onClick=${byCoins} label=${`Continue: ${k} more bubbles for ${price} coins`}
@@ -132,8 +127,7 @@ function Continue() {
 function LevelFailed() {
   const again = async () => { popups.close(); await ads.interstitial("afterFail"); game.restart(); };
   const home = async () => { popups.close(); await ads.interstitial("afterFail"); returnToMap(); };
-  const lost = game.lostStreak || 0;
-  return html`<${Failed} streak=${lost} text=${lost > 0 ? "Your streak is over. Try again!" : "Try again: no lives needed."}>
+  return html`<${Failed} text="Try again: no lives needed.">
     <${Button} kind="primary" wide icon="restart" onClick=${again}>Restart</${Button}>
     <${Button} kind="secondary" size="small" icon="home" onClick=${home}>Home</${Button}>
   </${Failed}>`;
@@ -152,13 +146,9 @@ function Toggles({ shapes }) {
 }
 const Version = ({ onClick, taps = 0 }) => html`<button class="version t-bold-20" onClick=${onClick}>${"0.1 · " + build.id}${taps ? " · " + (5 - taps) : ""}</button>`;
 
-// ---- Pause: the toggles, Restart (asks first when a streak is at stake), Home (asks first: Exit?); X keeps playing ----
+// ---- Pause: the toggles, Restart, Home (asks first: Exit?); X keeps playing ----
 function Pause() {
-  const restart = () => {
-    sound.tap();
-    if (save.streak > 0) { popups.open("restart"); return; }
-    failLevel("quit"); close(); game.restart();
-  };
+  const restart = () => { sound.tap(); failLevel("quit"); close(); game.restart(); };
   return html`<${Popup} title="Pause" onClose=${close}>
     <${Toggles} />
     <${Divider} />
@@ -182,19 +172,6 @@ function Exit() {
   </${Popup}>`;
 }
 
-// ---- Restart?: only when a win streak is at stake ----
-function RestartConfirm() {
-  const n = save.streak;
-  const restart = () => { failLevel("quit"); close(); game.restart(); };
-  return html`<${Popup} title="Restart?" onClose=${close} top=${html`<${Dragon} mood="wondering" />`} cls="has-top">
-    <p class="popup-text t-bold-24">Restarting ends your win streak of ${n}.</p>
-    <div class="popup-actions">
-      <${Button} kind="primary" onClick=${close}>Cancel</${Button}>
-      <${Button} kind="secondary" size="small" onClick=${restart}>Restart</${Button}>
-    </div>
-  </${Popup}>`;
-}
-
 // ---- a powerup with none left: buy one for coins (the yellow one), or one for an ad when short ----
 function BuyPowerup() {
   useStore(save);
@@ -213,16 +190,6 @@ function BuyPowerup() {
       <${Button} kind="primary" disabled=${short} onClick=${buy} label=${`Buy ${p.name} for ${price} coins`} lead=${html`<${Coin} />`}>${price}</${Button}>
       ${short && html`<${Button} kind="secondary" size="small" ad onClick=${byAd}>Get 1 free</${Button}>`}
     </div>
-  </${Popup}>`;
-}
-
-// ---- Streak: wins in a row, and what every `every` of them earns ----
-function StreakInfo() {
-  useStore(save);
-  const st = config.get().streak;
-  return html`<${Popup} title="Streak" onClose=${close} top=${html`<${Streak} n=${save.streak} />`} cls="has-top streak-pop">
-    <${Reward} icon=${html`<${PowerupIcon} kind=${st.powerup} />`} amount=${"+" + st.count} cls="big" />
-    <p class="popup-text t-bold-24">Beat ${st.every} levels in a row to earn an extra ${puName(st.powerup).toLowerCase()}!</p>
   </${Popup}>`;
 }
 
@@ -319,28 +286,26 @@ function Legal() {
   </${Popup}>`;
 }
 
-// ---- Debug panel (QA builds): set level, win, lose, bubbles left, coins and powerups, the streak, eggs and the chest, frames, the event log ----
+// ---- Debug panel (QA builds): set level, win, lose, bubbles left, coins and powerups, eggs and the chest, the music, frames, the event log ----
 function Debug() {
   useStore(save); useStore(analytics); useStore(config);
   const inGame = inLevel() && game.level;
   const [lvl, setLvl] = useState(save.level);
-  const cfg = config.get();
+  const cfg = config.get(), m = cfg.music, tune = (patch) => config.set({ music: { ...m, ...patch } });
   const B = ({ onClick, children }) => html`<button class="dbg-b t-bold-14" onClick=${onClick}>${children}</button>`;
   return html`<${Popup} title="Debug" cls="debug" onClose=${close}>
     <div class="dbg-scroll">
       <section><h3 class="t-bold-11">Level</h3><div class="dbg-row">
         <label class="dbg-num"><input class="t-bold-14" type="number" min="1" max=${LEVELS.length} value=${lvl} onInput=${(e) => setLvl(+e.target.value)} /></label>
-        <${B} onClick=${() => { save.sample({ level: lvl, coins: save.coins, streak: save.streak }); close(); returnToMap(); }}>Set level</${B}>
+        <${B} onClick=${() => { save.sample({ level: lvl, coins: save.coins }); close(); returnToMap(); }}>Set level</${B}>
         <${B} onClick=${() => { close(); nav.replace("/play/" + lvl); }}>Play it</${B}>
         ${inGame && html`<${B} onClick=${() => { close(); game.end("win"); }}>Win level</${B}><${B} onClick=${() => { close(); game.end("lose"); }}>Lose level</${B}>
           <${B} onClick=${() => { close(); game.setShots(5); }}>5 bubbles left</${B}><${B} onClick=${() => { close(); game.setShots(1); }}>1 left</${B}>`}
       </div></section>
-      <section><h3 class="t-bold-11">Coins, powerups & streak</h3><div class="dbg-row">
+      <section><h3 class="t-bold-11">Coins & powerups</h3><div class="dbg-row">
         <${B} onClick=${() => save.addCoins(500)}>+500 coins</${B}>
         <${B} onClick=${() => POWERUPS.forEach((p) => save.give(p.id, 3))}>+3 each powerup</${B}>
-        <${B} onClick=${() => save.setStreak(cfg.streak.every - 1)}>Streak ${cfg.streak.every - 1}</${B}>
-        <${B} onClick=${() => save.breakStreak()}>Break streak</${B}>
-      </div><p class="dbg-note t-bold-11">Streak: ${save.streak} · every ${cfg.streak.every} wins: +${cfg.streak.count} ${cfg.streak.powerup}</p></section>
+      </div></section>
       <section><h3 class="t-bold-11">Eggs & Egg Chest</h3><div class="dbg-row">
         <${B} onClick=${() => save.setChest(save.chest.eggs + 5)}>+5 eggs</${B}>
         <${B} onClick=${() => save.setChest(cfg.chestEggs)}>Fill the chest</${B}>
@@ -352,8 +317,14 @@ function Debug() {
         <${B} onClick=${() => config.set({ eggThresholds: [0.1, 0.3, 0.5] })}>Easy eggs</${B}>
         <${B} onClick=${() => config.set({ interstitials: { afterWin: false, afterFail: false, afterLeave: false } })}>No interstitials</${B}>
         <${B} onClick=${() => config.set({ aimBounces: 3 })}>Long aim line</${B}>
-        <${B} onClick=${() => config.set({ streak: { ...cfg.streak, every: 3 } })}>Streak reward every 3</${B}>
       </div></section>
+      <section><h3 class="t-bold-11">Music</h3><div class="dbg-row">
+        <${B} onClick=${() => tune({ volume: Math.max(0, +(m.volume - 0.1).toFixed(2)) })}>Quieter</${B}>
+        <${B} onClick=${() => tune({ volume: Math.min(1, +(m.volume + 0.1).toFixed(2)) })}>Louder</${B}>
+        <${B} onClick=${() => tune({ homeBpm: m.homeBpm - 6, gameBpm: m.gameBpm - 6 })}>Slower</${B}>
+        <${B} onClick=${() => tune({ homeBpm: m.homeBpm + 6, gameBpm: m.gameBpm + 6 })}>Faster</${B}>
+      </div>
+      <p class="dbg-note t-bold-11">Volume ${Math.round(m.volume * 100)}% (${Math.round(m.duck * 100)}% of it under a popup, like this one) · map ${m.homeBpm} bpm, level ${m.gameBpm} bpm</p></section>
       <section><h3 class="t-bold-11">Frames (for Figma)</h3><div class="dbg-row">
         ${FRAMES.map((f) => html`<${B} onClick=${() => { close(); location.search = "?frame=" + f.id; }}>${f.name}</${B}>`)}
       </div></section>
@@ -371,9 +342,7 @@ export const POPUPS = {
   failed: { view: LevelFailed },
   leave: { view: Pause, dismiss: close },
   exit: { view: Exit, dismiss: close },
-  restart: { view: RestartConfirm, dismiss: close },
   buy: { view: BuyPowerup, dismiss: close },
-  streak: { view: StreakInfo, dismiss: close },
   "chest-info": { view: ChestInfo, dismiss: close },
   "chest-open": { view: ChestOpen },
   rate: { view: RateUs },

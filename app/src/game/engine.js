@@ -43,8 +43,6 @@ export const game = {
   fx: [],                           // [{ id, kind, x, y, color, delay }]: pops, drops, cracks, the fire beam, the blast
   rescued: 0,                       // eggs rescued so far (lit in the egg bar)
   eggsWon: 0, coinsWon: 0, continues: 0, plus10Used: 0,
-  streakReward: null,               // the powerup this win's streak earned (save.won), or null
-  lostStreak: 0,                    // the streak this level's give-up ended (failLevel)
   launcher: { x: B.BOARD_W / 2, y: 560 },
   shake: 0,
   fired: 0,                         // shots fired this level: the dragon hops after each one
@@ -63,7 +61,7 @@ export const game = {
     Object.assign(game, {
       level: lv, board: B.createBoard(lv), own: lv.shots, extra: 0, phase: "ready",
       angle: null, guide: null, shot: null, armed: null, picker: false, fx: [], rescued: 0,
-      eggsWon: 0, coinsWon: 0, continues: 0, plus10Used: 0, shake: 0, fired: 0, streakReward: null, lostStreak: 0,
+      eggsWon: 0, coinsWon: 0, continues: 0, plus10Used: 0, shake: 0, fired: 0,
     });
     game.board.maxRow = game.maxRow || 11;
     game.total = B.count(game.board);
@@ -72,8 +70,8 @@ export const game = {
     track("game_start", { level: n, attempt: attempt[n], bubbles: lv.shots, colours: lv.colors.length, obstacles: /[A-Zx]/.test(lv.rows.join("")), coins: save.coins });
     store.emit();
   },
-  /** play this level again; giving up a level not won ends the win streak */
-  restart() { if (game.phase !== "won") save.breakStreak(); game.start(game.level.n); },
+  /** play this level again */
+  restart() { game.start(game.level.n); },
 
   /** the game screen's layout: the playfield is h points tall; the launcher sits near its foot and the board may grow down to above it */
   fit(h) {
@@ -294,11 +292,10 @@ function check(now) {
     game.rescued = 3;
     game.eggsWon = game.eggsInReach;
     game.coinsWon = config.get().coinsPerWin;
-    game.streakReward = save.won(game.level.n, game.eggsWon);
+    save.won(game.level.n, game.eggsWon);
     save.addCoins(game.coinsWon);
     track("game_end", { level: game.level.n, result: "win", shots_left: game.own, eggs: game.eggsWon, continues: game.continues });
     track("resource_source", { resource: "coins", amount: game.coinsWon, source: "win" });
-    if (game.streakReward) track("resource_source", { resource: game.streakReward, amount: config.get().streak.count, source: "streak" });
     setTimeout(() => { sound.win(); if (game.phase === "won") popups.open("complete"); }, wait);
   } else if (game.shots <= 0) {
     game.phase = "lost";
@@ -311,10 +308,8 @@ function check(now) {
   store.emit();
 }
 
-/** the level is given up (Continue's Home or Restart, or Exit?): the win streak ends */
+/** the level is given up (Continue's Home or Restart, Pause's Restart, or Exit?) */
 export function failLevel(how) {
-  game.lostStreak = save.streak;
-  save.breakStreak();
   track("game_end", { level: game.level.n, result: how, shots_left: game.own, cleared: Math.round(game.cleared * 100), continues: game.continues });
   game.phase = "lost";
   store.emit();

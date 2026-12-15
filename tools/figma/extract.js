@@ -34,12 +34,12 @@
   const semantic = [
     [".btn", "Button"], [".ad-tag", "Ad tag"], [".close-x", "Close"], [".ibtn", "Icon button"],
     [".coins", "Coin capsule"], [".bubble", "Bubble"], [".toggle", "Toggle"], [".divider", "Divider"], [".badge", "Badge"],
-    [".streak", "Streak"], [".banner-ad", "Banner ad"], ["svg.icon", "Icon"], [".dragon", "Dragon"],
-    [".art.egg", "Egg"], [".art.coin", "Coin"], [".art.star", "Star"], [".art.flame", "Flame"], [".art.chest", "Chest"],
+    [".banner-ad", "Banner ad"], ["svg.icon", "Icon"], [".dragon", "Dragon"],
+    [".art.egg", "Egg"], [".art.coin", "Coin"], [".art.star", "Star"], [".art.chest", "Chest"],
     [".art.pu-icon", "Powerup icon"], [".level-bubble", "Level bubble"], [".trail-light", "Trail light"], [".ripple", "Ripple"],
     [".confetti", "Confetti"], [".ribbon-art", "Ribbon"], [".hatchling", "Hatchling"], [".chains", "Chains"],
     [".game-name,.sp-logo", "Logo"], [".studio-logo", "Studio logo"],
-    [".node", "Map/Level"], [".chest-bar", "Map/Chest bar"], [".streak-btn", "Map/Streak"],
+    [".node", "Map/Level"], [".chest-bar", "Map/Chest bar"],
     [".game-top", "Game/Top bar"], [".egg-hud", "Game/Egg bar"], [".shooter", "Game/Shooter"],
     [".guide", "Game/Aim line"], [".pu-bar button", "Game/Powerup slot"],
     [".picker", "Game/Colour picker"], [".hint-card", "Game/Hint"], [".tutorial", "Game/Tutorial"],
@@ -66,7 +66,7 @@
         variants = {Kind:label(all.find(k=>/^btn-(primary|secondary|ad|gold|danger)$/.test(k))?.slice(4) || "primary"), Size:c.contains("btn-small")?"Small":"Large"};
         break;
       case "Icon button": variants = {Icon:e.getAttribute("aria-label") || "Icon"}; break;
-      case "Icon": variants = {Name:label(iconNames[e.querySelector("path")?.getAttribute("d")] || "icon")}; break;
+      case "Icon": variants = {Name:label(e.dataset.icon || iconNames[e.querySelector("path")?.getAttribute("d")] || "icon")}; break;
       case "Bubble": variants = {Color:colorNames[all.find(k=>/^b-[roygbpwmx]$/.test(k))?.slice(2)] || "Red", Chained:!!e.querySelector(".chains"), Cracked:!!e.querySelector(".chains.cracked"), Shape:!!e.closest(".shapes")}; break;
       case "Toggle": variants = {On:c.contains("on")}; break;
       case "Dragon": variants = {Mood:label(authoredAsset(e).match(/dragon-(idle|happy|sad)/)?.[1] || "idle")}; break;

@@ -42,7 +42,7 @@ colour, text style and component in the app is one the Figma file will have, und
 
 ## Art
 
-- Illustrations (the dragon, eggs, coin, chest, level bubbles, the flame, powerup icons, the sky) are pictures once painted: Figma image
+- Illustrations (the dragon, eggs, coin, chest, level bubbles, powerup icons, the sky) are pictures once painted: Figma image
   fills, no tokens. `design-system/art.json` holds each one's prompt and size; `app/src/ui/art.js` draws the SVG stand-in until
   `app/art/<id>.png` exists.
 

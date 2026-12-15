@@ -14,9 +14,10 @@ export const DEFAULTS = {
   megaRings: 2, fireBounce: false,
   chestEggs: 25, chestDays: 3, chestUnlock: 5, chestRewards: { coins: 100, fire: 1, rainbow: 1 },
   rateUsLevels: [8, 25],
-  streak: { every: 10, powerup: "fire", count: 1 },   // wins in a row that earn the streak reward, and the reward
   legal: { terms: "", privacy: "" },  // Settings' Terms and conditions and Privacy policy pages (empty: not yet written)
   interstitials: { afterWin: true, afterFail: true, afterLeave: true },
+  // the map's and the level's themes (core/music.js): loudness 0-1, the share left under a popup, the crossfade, and the tempos
+  music: { volume: 0.6, duck: 0.4, fadeMs: 900, homeBpm: 84, gameBpm: 108 },
   powerups: {
     swap:    { unlock: 3,  free: 2, price: 60 },
     rainbow: { unlock: 6,  free: 2, price: 90 },
