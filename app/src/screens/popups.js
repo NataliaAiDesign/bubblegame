@@ -286,12 +286,12 @@ function Legal() {
   </${Popup}>`;
 }
 
-// ---- Debug panel (QA builds): set level, win, lose, bubbles left, coins and powerups, eggs and the chest, frames, the event log ----
+// ---- Debug panel (QA builds): set level, win, lose, bubbles left, coins and powerups, eggs and the chest, the music, frames, the event log ----
 function Debug() {
   useStore(save); useStore(analytics); useStore(config);
   const inGame = inLevel() && game.level;
   const [lvl, setLvl] = useState(save.level);
-  const cfg = config.get();
+  const cfg = config.get(), m = cfg.music, tune = (patch) => config.set({ music: { ...m, ...patch } });
   const B = ({ onClick, children }) => html`<button class="dbg-b t-bold-14" onClick=${onClick}>${children}</button>`;
   return html`<${Popup} title="Debug" cls="debug" onClose=${close}>
     <div class="dbg-scroll">
@@ -318,6 +318,13 @@ function Debug() {
         <${B} onClick=${() => config.set({ interstitials: { afterWin: false, afterFail: false, afterLeave: false } })}>No interstitials</${B}>
         <${B} onClick=${() => config.set({ aimBounces: 3 })}>Long aim line</${B}>
       </div></section>
+      <section><h3 class="t-bold-11">Music</h3><div class="dbg-row">
+        <${B} onClick=${() => tune({ volume: Math.max(0, +(m.volume - 0.1).toFixed(2)) })}>Quieter</${B}>
+        <${B} onClick=${() => tune({ volume: Math.min(1, +(m.volume + 0.1).toFixed(2)) })}>Louder</${B}>
+        <${B} onClick=${() => tune({ homeBpm: m.homeBpm - 6, gameBpm: m.gameBpm - 6 })}>Slower</${B}>
+        <${B} onClick=${() => tune({ homeBpm: m.homeBpm + 6, gameBpm: m.gameBpm + 6 })}>Faster</${B}>
+      </div>
+      <p class="dbg-note t-bold-11">Volume ${Math.round(m.volume * 100)}% (${Math.round(m.duck * 100)}% of it under a popup, like this one) · map ${m.homeBpm} bpm, level ${m.gameBpm} bpm</p></section>
       <section><h3 class="t-bold-11">Frames (for Figma)</h3><div class="dbg-row">
         ${FRAMES.map((f) => html`<${B} onClick=${() => { close(); location.search = "?frame=" + f.id; }}>${f.name}</${B}>`)}
       </div></section>

@@ -15,6 +15,7 @@ import { Game } from "./screens/game.js";
 import { POPUPS, setPopupNav } from "./screens/popups.js";
 import { PopupLayer, useModalFocus } from "./ui/popup.js";
 import { AdLayer } from "./ui/ad-layer.js";
+import { music } from "./core/music.js";
 
 const app = document.getElementById("app"), stage = document.getElementById("stage"), layers = document.getElementById("layers");
 const overlay = document.getElementById("overlay");
@@ -30,6 +31,10 @@ if (frame) history.replaceState(null, "", "#/");
 const levelPath = (path) => path.replace(/^\/map(?=\/|$)/, "") || "/";
 const nav = createNav(layers, routes, levelPath);
 setPopupNav(nav);
+// the map's theme on the map, the level's in a level (core/music.js; never in a frame)
+const theme = () => music.play(nav.path.startsWith("/play/") ? "game" : "home");
+nav.subscribe(theme);
+theme();
 
 // the popups and the ad go over every screen; "Shapes on bubbles" is a class on the stage
 function Overlay() {

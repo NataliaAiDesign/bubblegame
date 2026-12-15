@@ -1,9 +1,9 @@
 /* Sound: small synthesised blips (Web Audio), so the game has its feedback before the real sound design is in. Settings can turn sound
-   off (save.settings.sound). Music is a setting already; there is no music yet. */
+   off (save.settings.sound). The music (core/music.js) plays through the same audio context and has its own switch. */
 import { save } from "./save.js";
 
 let ctx = null;
-function audio() {
+export function audioContext() {
   // browsers only allow sound after the player has touched the page; until then (and in Figma frames) stay silent
   const ua = navigator.userActivation;
   if (!ctx && ua && !ua.hasBeenActive) return null;
@@ -13,7 +13,7 @@ function audio() {
 }
 function blip(freq, dur = 0.08, type = "sine", gain = 0.08, slide = 0) {
   if (!save.settings.sound) return;
-  const a = audio(); if (!a) return;
+  const a = audioContext(); if (!a) return;
   const o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
   o.type = type; o.frequency.setValueAtTime(freq, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
