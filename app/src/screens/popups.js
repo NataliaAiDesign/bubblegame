@@ -32,7 +32,7 @@ const returnToMap = () => {
 };
 const puName = (id) => POWERUPS.find((p) => p.id === id).name;
 
-// ---- You won!: the dragon cheers over the ribbon; the streak, the eggs and the coins won; x2 coins (ad), then Continue: back to the map,
+// ---- You won!: the dragon cheers over the ribbon (it pops up from behind it as the popup opens, then floats there: popups.css); the streak, the eggs and the coins won; x2 coins (ad), then Continue: back to the map,
 //      where the win plays out and the next level opens (PLAY starts it). As it opens the level's eggs fly off the Egg rescue bar into
 //      the egg, and after the x2 coins ad the second lot of coins flies from the button into the coin, each amount counting up as they
 //      land ----
@@ -74,7 +74,7 @@ function LevelComplete() {
     }
   };
   return html`<${Popup} title="You won!" sub=${"Level " + n} ribbon plain cls="won" onClose=${leave}
-      top=${html`<${Confetti} /><${Dragon} mood="happy" />`}>
+      top=${html`<${Confetti} /><span class="won-hero"><${Dragon} mood="happy" /></span>`}>
     <div class="rewards">
       <${Reward} icon=${html`<${Streak} n=${save.streak} />`} amount="+1" />
       <${Reward} icon=${html`<${Egg} tint="r" />`} amount=${"+" + eggs} cls=${"eggs-won" + (eggLanded ? " land-" + (eggLanded % 2) : "")} />

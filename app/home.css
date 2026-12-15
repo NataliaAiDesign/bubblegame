@@ -35,9 +35,8 @@
 .lvl-egg.e2 { transform: translate(21px, -6px) rotate(18deg); }
 .lvl-egg .egg { display: block; width: 100%; height: 100%; }
 .lvl-egg .egg.lit { filter: drop-shadow(0 1.5px 1.5px var(--p-alpha-black-25)); }
-.lvl-egg .glint { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
 /* popping in: after a win, the level's new eggs one by one (home.js); as the game opens, every level's, the nearest first */
-.lvl-egg.pop .egg, .map.intro .lvl-egg.got .egg { animation: lvl-egg-in .5s var(--ease-spring) var(--d, 0ms) both; }
+.map.intro .lvl-egg.got .egg { animation: lvl-egg-in .5s var(--ease-spring) var(--d, 0ms) both; }
 @keyframes lvl-egg-in { from { transform: translateY(-14px) scale(0); } 60% { transform: scale(1.3); } }
 /* the next level opening after a win: it turns gold with a pop and a flash */
 .node.unlock .node-float { animation: lvl-unlock .6s var(--ease-spring); }
@@ -70,11 +69,28 @@
   to { -webkit-mask-position: 84px 0, -114px 0, 125px 0; mask-position: 84px 0, -114px 0, 125px 0; }
 }
 @keyframes lake-flicker { from { opacity: .6; } to { opacity: 1; } }
-.lake-sparkles .sp { width: 9px; height: 9px; animation-duration: 3.1s; }
-.lake-sparkles .sp.s0 { left: 8%; top: 63.5%; } .lake-sparkles .sp.s1 { left: 18%; top: 66%; width: 7px; height: 7px; }
-.lake-sparkles .sp.s2 { left: 13%; top: 76%; } .lake-sparkles .sp.s3 { left: 51.5%; top: 61%; width: 12px; height: 12px; }
-.lake-sparkles .sp.s4 { left: 75.5%; top: 62%; width: 7px; height: 7px; } .lake-sparkles .sp.s5 { left: 85%; top: 68%; }
-.lake-sparkles .sp.s6 { left: 87.5%; top: 75%; width: 8px; height: 8px; } .lake-sparkles .sp.s7 { left: 93%; top: 63.5%; width: 7px; height: 7px; }
+/* and tiny sparkles, pink, purple and gold, rise off the water and fade: each drifts up slowly, swaying a little, glowing as it goes
+   (its place, size, rise, sway, pace and start in home.js) */
+.lake-sparkles { position: absolute; inset: 0; pointer-events: none; }
+.lake-sparkles > i {
+  --s: calc(10px * var(--z, 1));
+  position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, var(--p-white) 0 9%, var(--c) 17% 26%, color-mix(in srgb, var(--c) 55%, transparent) 38%, transparent 70%);
+  animation: lake-rise var(--t) linear var(--d) infinite, lake-sway calc(var(--t) / 2.4) ease-in-out var(--d) infinite alternate;
+  will-change: transform, opacity;
+}
+.lake-sparkles > i.star { --s: calc(7.5px * var(--z, 1)); border-radius: 0; background: var(--c);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+.lake-sparkles > .pink { --c: var(--p-red-300); }
+.lake-sparkles > .purple { --c: var(--p-purple-300); }
+.lake-sparkles > .gold { --c: var(--p-amber-400); }
+@keyframes lake-rise {
+  0% { translate: 0 0; scale: .5; opacity: 0; }
+  14% { scale: 1; opacity: 1; }
+  55% { opacity: .85; }
+  100% { translate: 0 calc(var(--rise) * -1); scale: .35; opacity: 0; }
+}
+@keyframes lake-sway { from { transform: translateX(calc(var(--sway) * -1)); } to { transform: translateX(var(--sway)); } }
 .frame .lake-glints, .frame .lake-sparkles { display: none; }
 
 /* the rings on the water under the next level, and its reflection: on the background, so they stay put when the map scrolls
@@ -89,6 +105,7 @@
 .map-guide .dragon { width: 135px; height: auto; filter: drop-shadow(0 8px 10px var(--p-alpha-black-25)); animation: bob 3s ease-in-out infinite; }
 /* after a win it swoops down to the next level and taps it open (home.js), over the bubbles */
 .map-guide.swoop { z-index: 3; }
+.map-guide.away:not(.swoop) { visibility: hidden; }   /* after a win: not there till it flies in, and gone once it has flown off */
 
 /* ---------- over the map: Settings and coins, the Egg Chest, the streak, PLAY ---------- */
 .map-hud {

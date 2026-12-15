@@ -26,7 +26,6 @@ export const sound = {
   pop: (i = 0) => blip(660 + i * 40, 0.07, "sine", 0.05, 200),
   coin: (i = 0) => blip(990 + i * 35, 0.05, "triangle", 0.035),
   streak: (i = 0) => blip(392 + i * 45, 0.09, "triangle", 0.045, 160),
-  mapEgg: (i = 0) => { const f = 784 * 2 ** (i / 3); blip(f, 0.1, "triangle", 0.055); setTimeout(() => blip(f * 1.5, 0.16, "triangle", 0.04), 70); },
   whoosh: () => blip(240, 0.3, "sine", 0.035, 420),
   unlock: () => { blip(523, 0.1, "sine", 0.06, 260); setTimeout(() => blip(1047, 0.24, "triangle", 0.045), 90); },
   drop: () => blip(300, 0.25, "sine", 0.04, -180),
