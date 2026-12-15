@@ -54,7 +54,6 @@ export const game = {
   /** egg i (0-2) still in reach: enough of the level's own shots left */
   inReach(i) { const th = (game.level.eggs || config.get().eggThresholds)[i]; return game.own / game.level.shots >= th - 1e-9; },
   get eggsInReach() { return [0, 1, 2].filter((i) => game.inReach(i)).length; },
-  get hasNext() { return game.level && game.level.n < LEVELS.length; },
 
   start(n) {
     stop();

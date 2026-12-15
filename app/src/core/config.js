@@ -8,7 +8,7 @@ export const DEFAULTS = {
   freeSwap: true,                     // tap the dragon: loaded and next swap
   eggThresholds: [0.2, 0.5, 0.8],     // shots left at the win (of the level's own) for egg 1, 2 and 3
   eggRescue: [0.35, 0.7, 1],          // share of the board cleared when each egg is rescued (lights up in the egg bar)
-  coinsPerWin: 20, doubleCoins: true, startCoins: 200,
+  coinsPerWin: 20, doubleCoins: true, startCoins: 0,   // a new game starts with none; the coins come from playing
   continueBubbles: 5, continuePrice: [100, 200], maxContinues: 2,
   plus10At: 5, plus10MaxUses: 1,
   megaRings: 2, fireBounce: false,

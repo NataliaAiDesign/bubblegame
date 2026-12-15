@@ -13,12 +13,12 @@ const level = (n, more) => ({ ...MID, level: n, ...more });
 
 export const SETUPS = {
   "loading": () => { document.getElementById("app").classList.add("hold-splash"); },
-  "home-first": (nav) => home(nav, { level: 1, coins: 200, chestEggs: 0, fresh: true }),
+  "home-first": (nav) => home(nav, { level: 1, coins: 0, chestEggs: 0, fresh: true }),
   "home": (nav) => home(nav, MID),
   "home-end": (nav) => home(nav, level(30, { coins: 2480, chestEggs: 22, streak: 18 })),
   "settings": (nav) => { home(nav, MID); popups.open("settings"); },
   "streak": (nav) => { home(nav, MID); popups.open("streak"); },
-  "game-tutorial": async (nav) => { save.sample({ level: 1, coins: 200, chestEggs: 0, fresh: true }); await play(nav, 1); },
+  "game-tutorial": async (nav) => { save.sample({ level: 1, coins: 0, chestEggs: 0, fresh: true }); await play(nav, 1); },
   "game-start": async (nav) => { save.sample(MID); await play(nav, 12); },
   "game-aim": async (nav) => { save.sample(MID); await play(nav, 12); game.aim(-0.62); },
   "game-eggs": async (nav) => { save.sample(MID); await play(nav, 12); game.thin(0.74, 20); },
@@ -34,7 +34,7 @@ export const SETUPS = {
   "exit": async (nav) => { save.sample(MID); await play(nav, 12); game.thin(0.4, 22); popups.open("exit"); },
   "restart": async (nav) => { save.sample(MID); await play(nav, 12); game.thin(0.4, 22); popups.open("restart"); },
   "buy": async (nav) => { save.sample(level(12, { owned: { mega: 0 } })); await play(nav, 12); popups.open("buy", { powerup: "mega" }); },
-  "chest-locked": (nav) => { home(nav, { level: 1, coins: 200, chestEggs: 0, fresh: true }); popups.open("chest-info"); },
+  "chest-locked": (nav) => { home(nav, { level: 1, coins: 0, chestEggs: 0, fresh: true }); popups.open("chest-info"); },
   "chest-info": (nav) => { home(nav, MID); popups.open("chest-info"); },
   "chest-opening": (nav) => { home(nav, MID); save.setChest(25); popups.open("chest-open", { stage: "closed" }); },
   "chest-open": (nav) => { home(nav, MID); save.setChest(25); popups.open("chest-open", { stage: "open" }); },

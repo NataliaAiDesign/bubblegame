@@ -71,7 +71,8 @@ export function MapNode({ n, state, onClick, eggs = 0, fresh = 3, intro = 0, unl
 /* After a win the map plays it out, as a real game's does: it opens on the level just won, whose eggs pop in one by one (a chime and a
    glint each), then it climbs to the next level, which turns gold with a pop, the dragon flying along. A better try at a level won
    before plays the same way, and the map glides back to the level you are on. It plays what is new since the map last showed (kept
-   here), so a few levels in a row (Next level) play out as one: the last one's eggs, one climb. Frames and reduced motion show it done. */
+   here), so a few levels won at once (the debug panel) play out as one: the last one's eggs, one climb. Frames and reduced motion show it
+   done. After a win the player always comes back here (You won!: Continue), and PLAY starts the next level. */
 const EGG_AT = 480, EGG_GAP = 300, CLIMB_AFTER = 250, UNLOCK_MS = 700;
 const last = { level: 0, finished: false, eggs: {} };
 const remember = () => {
