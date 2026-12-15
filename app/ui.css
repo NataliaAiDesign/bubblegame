@@ -199,7 +199,7 @@ img.art.painted { display: block; object-fit: contain; -webkit-user-drag: none; 
   animation: dragon-breathe var(--breath-t) ease-in-out infinite, dragon-sway var(--sway-t) ease-in-out infinite alternate,
     dragon-wave 2.8s ease-in-out infinite;
 }
-.frame .dragon.waves > .whole { visibility: visible; }
+.frame .dragon.waves > .whole { visibility: inherit; }   /* inherit: the map's dragon stays hidden until it flies */
 .frame .dragon.waves > .part { display: none; }
 @keyframes dragon-wave {
   0%, 50%, 100% { transform: translate(22.9%, -44.8%) rotate(0deg) translate(-22.9%, 44.8%); }
