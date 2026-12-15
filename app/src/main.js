@@ -9,7 +9,7 @@ import { popups } from "./core/popups.js";
 import { save } from "./core/save.js";
 import { useStore } from "./core/store.js";
 import { showFrame } from "./core/frames-run.js";
-import { playLoading } from "./core/loading.js";
+import { playLoading, launchDone } from "./core/loading.js";
 import { Home } from "./screens/home.js";
 import { Game } from "./screens/game.js";
 import { POPUPS, setPopupNav } from "./screens/popups.js";
@@ -51,6 +51,7 @@ function Overlay() {
         setTimeout(() => splash.remove(), 450);
       }
       setReady(true);
+      launchDone();
     };
     if (frame) { const timer = setTimeout(launch, 0); return () => { live = false; clearTimeout(timer); }; }
     playLoading(document.querySelector("#splash .sp-bar i"), reducedMotion()).then(launch);

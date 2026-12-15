@@ -1,13 +1,15 @@
 /* Journey map: the levels climb the moonlit lake as glass bubbles joined by golden lights; the next one is the gold bubble, floating,
-   with the dragon flying ahead and ripples on the water under it (they stay on the water when the map scrolls). Settings, coins, the Egg Chest's bar and the win streak stay at the top, PLAY at the bottom.
+   with the dragon flying ahead and ripples on the water under it (they stay on the water when the map scrolls). Settings, coins, the Egg Chest's bar (it fills up as the map comes into view) and the win streak stay at the top, PLAY at the bottom.
    Figma: "Journey map" frames, built from IconButton, CoinCapsule, Map/Chest bar, Map/Streak, Map/Level (LevelBubble), TrailLight,
    Ripple, Dragon (Pose=Flying) and Button (Size=Hero). */
-import { html, useEffect, useLayoutEffect, useRef } from "../../vendor/htm-preact.js";
+import { html, useEffect, useLayoutEffect, useRef, useState } from "../../vendor/htm-preact.js";
 import { useStore } from "../core/store.js";
 import { save } from "../core/save.js";
 import { config } from "../core/config.js";
 import { popups } from "../core/popups.js";
 import { sound } from "../core/sound.js";
+import { reducedMotion, still } from "../core/platform.js";
+import { launched } from "../core/loading.js";
 import { LEVELS } from "../game/levels.js";
 import { Button, IconButton, CoinCapsule, Streak, Icon } from "../ui/kit.js";
 import { Dragon, Egg, Chest, LevelBubble, TrailLight, Ripple } from "../ui/art.js";
@@ -53,18 +55,52 @@ export function MapNode({ n, state, onClick }) {
   </button>`;
 }
 
-/** Map/Chest bar: the Egg Chest's eggs so far and its timer, on the map and in the Egg Chest popup; Locked before chestUnlock */
-export function ChestBar({ onClick }) {
+/* On the map the Egg Chest bar fills up: from what it last showed this session (from none at a launch) to the eggs there are now,
+   once the map is in view (the loading screen gone, or the slide back from a level over), quick at first and settling, the count
+   ticking up egg by egg with a pop. Fewer eggs (a chest just opened) show at once; so does everything in frames and with reduced
+   motion. */
+const FILL_DELAY = 450, FILL_MS = 500, FILL_PER_EGG = 80, FILL_MAX_MS = 1600;
+let seen = 0;
+function useEggFill(eggs, live) {
+  const [shown, setShown] = useState(seen);
+  useEffect(() => {
+    if (!live) return;
+    if (still || reducedMotion() || eggs <= seen) { seen = eggs; setShown(eggs); return; }
+    const from = seen;
+    let raf = 0, timer = 0, gone = false, at = from;
+    launched.then(() => {
+      if (gone) return;
+      timer = setTimeout(() => {
+        const t0 = performance.now(), dur = Math.min(FILL_MAX_MS, FILL_MS + FILL_PER_EGG * (eggs - from));
+        const step = () => {
+          const k = Math.min(1, (performance.now() - t0) / dur), v = from + (eggs - from) * (1 - (1 - k) ** 3);
+          if (Math.floor(v) > Math.floor(at)) sound.pop(Math.min(12, Math.floor(v) - Math.floor(from)));
+          at = v; setShown(v);
+          if (k < 1) raf = requestAnimationFrame(step); else seen = eggs;
+        };
+        raf = requestAnimationFrame(step);
+      }, FILL_DELAY);
+    });
+    return () => { gone = true; clearTimeout(timer); cancelAnimationFrame(raf); seen = Math.max(seen, at); };
+  }, [eggs, live]);
+  return still ? eggs : shown;
+}
+
+/** Map/Chest bar: the Egg Chest's eggs so far and its timer, on the map and in the Egg Chest popup; Locked before chestUnlock.
+    shown: the eggs it shows while it fills on the map (useEggFill); the eggs there are, otherwise */
+export function ChestBar({ onClick, shown }) {
   useStore(save);
-  const c = save.chest, { chestEggs: need, chestUnlock } = config.get(), open = save.chestOpen, full = open && c.eggs >= need;
+  const c = save.chest, { chestEggs: need, chestUnlock } = config.get(), open = save.chestOpen;
+  const eggs = shown ?? c.eggs, count = Math.min(Math.floor(eggs), need), full = open && eggs >= need;
+  const filling = open && eggs < c.eggs;
   const Tag = onClick ? "button" : "div";
-  return html`<${Tag} class=${"chest-bar" + (open ? "" : " locked")} onClick=${onClick}
+  return html`<${Tag} class=${"chest-bar" + (open ? "" : " locked") + (filling ? " filling tick-" + (count % 2) : "")} onClick=${onClick}
       aria-label=${open ? `Egg Chest, ${Math.min(c.eggs, need)} of ${need} eggs, ends in ${timeLeft(c.endsAt - Date.now())}` : `Egg Chest, unlocks after level ${chestUnlock}`}>
     <span class="cb-frame" aria-hidden="true"></span>
     ${open && html`<span class="cb-tab t-bold-14" aria-hidden="true"><${Icon} name="clock" />${timeLeft(c.endsAt - Date.now())}</span>`}
-    <span class="cb-track" aria-hidden="true"><i style=${`width:${open ? Math.min(100, (c.eggs / need) * 100) : 0}%`}></i></span>
+    <span class="cb-track" aria-hidden="true"><i style=${`width:${open ? Math.min(100, (eggs / need) * 100) : 0}%`}></i></span>
     <${Egg} tint="r" cls="cb-egg" />
-    <b class=${"cb-count outlined " + (open ? "t-extrabold-20" : "t-extrabold-16")} aria-hidden="true">${open ? `${Math.min(c.eggs, need)}/${need}` : `Unlocks after level ${chestUnlock}`}</b>
+    <b class=${"cb-count outlined " + (open ? "t-extrabold-20" : "t-extrabold-16")} aria-hidden="true">${open ? `${count}/${need}` : `Unlocks after level ${chestUnlock}`}</b>
     <${Chest} open=${full} cls=${"cb-chest" + (full ? " bounce" : "")} />
   </${Tag}>`;
 }
@@ -87,13 +123,15 @@ export function Home({ nav }) {
   }, [n]);
 
   const chestReady = save.chestOpen && save.chest.eggs >= config.get().chestEggs;
+  const eggs = useEggFill(save.chest.eggs, onMap && save.chestOpen), filled = eggs >= save.chest.eggs;
+  // a full chest opens itself once the bar has filled
   useEffect(() => {
-    if (!onMap || !chestReady || popups.name) return;
+    if (!onMap || !chestReady || !filled || popups.name) return;
     const timer = setTimeout(() => {
       if (nav.path === "/" && !popups.name) popups.open("chest-open");
     }, 500);
     return () => clearTimeout(timer);
-  }, [onMap, chestReady]);
+  }, [onMap, chestReady, filled]);
 
   const play = (level) => { sound.tap(); nav.go("/play/" + level); };
   const state = (k) => (k < n || (save.finished && k <= n) ? "done" : k === n ? "current" : k <= n + AHEAD ? "next" : "locked");
@@ -112,7 +150,7 @@ export function Home({ nav }) {
       <${IconButton} icon="gear" label="Settings" onClick=${() => { sound.tap(); popups.open("settings"); }} />
       <${CoinCapsule} coins=${save.coins} />
     </header>
-    <${ChestBar} onClick=${() => { sound.tap(); popups.open(chestReady ? "chest-open" : "chest-info"); }} />
+    <${ChestBar} shown=${eggs} onClick=${() => { sound.tap(); popups.open(chestReady ? "chest-open" : "chest-info"); }} />
     <button class="streak-btn" aria-label=${`Win streak: ${save.streak}`} onClick=${() => { sound.tap(); popups.open("streak"); }}>
       <${Streak} n=${save.streak} />
     </button>

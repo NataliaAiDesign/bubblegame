@@ -48,7 +48,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | Figma name | Properties | App |
 |---|---|---|
 | `Map/Level` | State = Done (glass, played again on a tap), Current (gold), Next (glass, the three after the current), Locked (dim); Level (text); Hard (boolean) | `MapNode` |
-| `Map/Chest bar` | Locked (boolean: before the chest unlocks; its text says when); Eggs (text, "17/25"); Time (text) | `ChestBar` (on the map and in the Egg Chest popup) |
+| `Map/Chest bar` | Locked (boolean: before the chest unlocks; its text says when); Eggs (text, "17/25"); Time (text). In motion, on the map: it fills up as the map comes into view (from empty at a launch, by the eggs won after a level), the count ticking up with a pop | `ChestBar` (on the map and in the Egg Chest popup) |
 | `Map/Streak` | Count (text) | the streak button in `Home` (a `Streak`) |
 
 ## Gameplay (`app/src/screens/game.js`)
