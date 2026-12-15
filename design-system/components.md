@@ -12,7 +12,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Ad tag` | — | `AdTag` (the play mark on a rewarded button's corner) |
 | `Icon button` | Icon (instance swap) | `IconButton` (Pause, Settings: the round jewel) |
 | `Close` | — | `Close` (the jewel close control on popups) |
-| `Coin capsule` | Pill (boolean: on the map; bare in a level); Coins (text). In motion, on the map: the coins count up as the map comes into view (from none at a launch, by the coins won after a level), the coin popping as they go | `CoinCapsule` |
+| `Coin capsule` | Pill (boolean: on the map; bare in a level); Coins (text). In motion, on the map: the coins count up as the map comes into view from none at a launch; coins won later (a level, the Egg Chest) fly up into it, out of the level just won or the middle of the screen, and it counts up by each coin's share as it lands, the coin popping (`flyCoins`, ui/fly.js: motion only, no Figma component) | `CoinCapsule` |
 | `Toggle` | On (boolean); Icon (instance swap) | `Toggle` |
 | `Divider` | — | `Divider` (the rule under a popup's toggles) |
 | `Badge` | Kind = Tag (the white count on a powerup slot), Round (the blue count on a reward in the chest); Count (text) | `Badge` |
@@ -69,7 +69,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | Figma name | Properties | App |
 |---|---|---|
 | `Popup` | Kind = Panel (the blue panel), Plain (straight over the dimmed screen); Title (text); Small (boolean: a long title, smaller); Ribbon (boolean: the title on the pink `Ribbon`, with a second line); Top (boolean + instance swap: the dragon or the flame standing on the panel); Close (boolean) | `Popup` |
-| `Popup/Reward` | Icon (instance swap); Amount (text); Big (boolean: the amount at the picture's lower right) | `Reward` |
+| `Popup/Reward` | Icon (instance swap); Amount (text); Big (boolean: the amount at the picture's lower right). In motion, on You won!: after the x2 coins ad the second lot of coins flies from the button into the coin, the amount counting up by each coin's share as it lands, the coin popping | `Reward` |
 
 Each popup frame (You won!, You failed! with and without a continue, Pause, Exit?, Restart?, a powerup, Streak, the Egg Chest locked
 and filling, the chest opening, Rate us, Settings, Debug) is a `Popup` instance with its content, over the screen it opens on.

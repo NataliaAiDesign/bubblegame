@@ -55,7 +55,12 @@
 .reward > b { position: relative; z-index: 1; margin-top: -16px; font-variant-numeric: tabular-nums; }
 .reward.big .reward-icon > .art { width: 88px; height: 88px; }
 .reward.big > b { position: absolute; right: -18px; bottom: -6px; margin: 0; }
-.reward.bump > b { animation: pop-in .5s var(--ease-spring); }
+/* You won!'s coin as the x2 coins land in it (screens/popups.js, ui/fly.js): it and the amount pop with each coin (land-0 and land-1
+   take turns, so each pop starts again) */
+.reward.land-0 .reward-icon, .reward.land-0 > b { animation: coin-land-0 .26s var(--ease-out); }
+.reward.land-1 .reward-icon, .reward.land-1 > b { animation: coin-land-1 .26s var(--ease-out); }
+@keyframes coin-land-0 { 40% { transform: scale(1.18); } }
+@keyframes coin-land-1 { 40% { transform: scale(1.18); } }
 .reward.earned { animation: pop-in .6s .4s var(--ease-spring) both; }
 
 /* ---------- Kind=Plain: You won!, You failed!, the chest opening ---------- */

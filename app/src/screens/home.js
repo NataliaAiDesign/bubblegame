@@ -14,6 +14,7 @@ import { sound } from "../core/sound.js";
 import { reducedMotion, still, tick } from "../core/platform.js";
 import { launched } from "../core/loading.js";
 import { LEVELS } from "../game/levels.js";
+import { flyCoins } from "../ui/fly.js";
 import { Button, IconButton, CoinCapsule, Streak, Icon } from "../ui/kit.js";
 import { Dragon, Egg, Chest, LevelBubble, TrailLight, Ripple } from "../ui/art.js";
 
@@ -105,24 +106,36 @@ const seen = { coins: 0, eggs: 0, streak: 0 };
 const pops = { coins: 0, eggs: 0, streak: 0 };   // every pop so far: tick-0 and tick-1 take turns, so each starts its animation again
 /** the class that plays a counter's last pop (it stays on once the count has stopped, so the last step pops too) */
 const popCls = (c) => (c.tick ? "tick-" + (c.tick % 2) : "");
-function useCountUp(key, value, live, wait = 0) {
+const counted = { coins: false, eggs: false, streak: false };   // counted once already (the launch's count is over or under way)
+/** fly(delta, land): instead of counting, something flies in (the coins), and land(share) adds each one's share as it lands, with a pop
+    (the landings make their own sound). Not at the launch's count. */
+function useCountUp(key, value, live, wait = 0, fly = null) {
   const [shown, setShown] = useState({ v: seen[key], tick: pops[key] });
   useEffect(() => {
     if (!live) return;
+    const back = counted[key]; counted[key] = true;
     if (still || reducedMotion() || value <= seen[key]) { seen[key] = value; setShown({ v: value, tick: pops[key] }); return; }
     const { delay, ms, blip } = COUNT[key], from = seen[key];
     let raf = 0, timer = 0, gone = false, at = from, ticks = 0, last = 0;
+    const count = (dur) => {
+      const t0 = performance.now();
+      const step = () => {
+        const now = performance.now(), k = Math.min(1, (now - t0) / dur), v = from + (value - from) * (1 - (1 - k) ** 3);
+        if (Math.floor(v) > Math.floor(at) && now - last >= TICK_MS) { ticks++; pops[key]++; last = now; blip(Math.min(12, ticks)); }
+        at = v; setShown({ v, tick: pops[key] });
+        if (k < 1) raf = requestAnimationFrame(step); else seen[key] = value;
+      };
+      raf = requestAnimationFrame(step);
+    };
     launched.then(() => {
       if (gone) return;
       timer = setTimeout(() => {
-        const t0 = performance.now(), dur = ms(value - from);
-        const step = () => {
-          const now = performance.now(), k = Math.min(1, (now - t0) / dur), v = from + (value - from) * (1 - (1 - k) ** 3);
-          if (Math.floor(v) > Math.floor(at) && now - last >= TICK_MS) { ticks++; pops[key]++; last = now; blip(Math.min(12, ticks)); }
-          at = v; setShown({ v, tick: pops[key] });
-          if (k < 1) raf = requestAnimationFrame(step); else seen[key] = value;
-        };
-        raf = requestAnimationFrame(step);
+        if (fly && back) fly(value - from, (share) => {
+          if (gone) return;
+          at = from + (value - from) * share; pops[key]++; setShown({ v: at, tick: pops[key] });
+          if (share >= 1) seen[key] = value;
+        });
+        else count(ms(value - from));
       }, delay + wait);
     });
     return () => { gone = true; clearTimeout(timer); cancelAnimationFrame(raf); seen[key] = Math.max(seen[key], at); };
@@ -218,7 +231,16 @@ export function Home({ nav }) {
   const chestReady = save.chestOpen && save.chest.eggs >= config.get().chestEggs;
   // the counters wait for the level's eggs when a win plays
   const wait = news ? (news.to - news.from) * EGG_GAP + 150 : 0;
-  const coins = useCountUp("coins", save.coins, onMap, wait), eggs = useCountUp("eggs", save.chest.eggs, onMap && save.chestOpen, wait);
+  // coins won (a win, the Egg Chest) fly up into the capsule, out of the level just won or the middle of the screen; it counts as they land
+  const flyUp = (delta, land) => {
+    const k = Math.max(4, Math.min(10, Math.round(delta / 5))), stage = document.getElementById("stage").getBoundingClientRect();
+    const lvl = news && document.querySelector(`.node[data-level="${news.r}"] .level-bubble`);
+    const from = lvl ? lvl.getBoundingClientRect() : { left: stage.left + stage.width / 2, top: stage.top + stage.height * 0.55, width: 0, height: 0 };
+    flyCoins({ from, to: document.querySelector(".map-hud .coins .coin"), n: k, onLand: (i) => {
+      land((i + 1) / k); sound.coin(i); tick(6, save.settings.vibrate);
+    } });
+  };
+  const coins = useCountUp("coins", save.coins, onMap, wait, flyUp), eggs = useCountUp("eggs", save.chest.eggs, onMap && save.chestOpen, wait);
   const streak = useCountUp("streak", save.streak, onMap, wait);
   const filled = eggs.v >= save.chest.eggs;
   // a full chest opens itself once the bar has filled

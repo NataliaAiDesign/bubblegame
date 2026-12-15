@@ -18,6 +18,8 @@ import { Popup, Reward } from "../ui/popup.js";
 import { Button, Toggle, Icon, Divider, Badge, Streak } from "../ui/kit.js";
 import { Dragon, Coin, Chest, PowerupIcon, Egg, Star, Flame, Confetti } from "../ui/art.js";
 import { POWERUPS } from "./game.js";
+import { flyCoins } from "../ui/fly.js";
+import { tick } from "../core/platform.js";
 import { ChestBar } from "./home.js";
 
 let nav = null;   // main.js gives the popups the navigation
@@ -31,10 +33,12 @@ const returnToMap = () => {
 const puName = (id) => POWERUPS.find((p) => p.id === id).name;
 
 // ---- You won!: the dragon cheers over the ribbon; the streak, the eggs and the coins won; x2 coins (ad), then Continue: back to the map,
-//      where the win plays out and the next level opens (PLAY starts it) ----
+//      where the win plays out and the next level opens (PLAY starts it). After the x2 coins ad the second lot of coins flies from the
+//      button into the coin, the amount counting up as each lands ----
 function LevelComplete() {
   useStore(game); useStore(save);
   const [doubled, setDoubled] = useState(false);
+  const [coins, setCoins] = useState(game.coinsWon), [landed, setLanded] = useState(0);
   const n = game.level.n, reward = game.streakReward;
   // after the popup: the interstitial (not after an ad), then Rate us at its levels, then the map
   const leave = async () => {
@@ -43,10 +47,15 @@ function LevelComplete() {
     if (save.shouldAskRate(n)) { popups.open("rate", { level: n }); return; }
     returnToMap();
   };
-  const double = async () => {
+  const double = async (e) => {
+    const from = e.currentTarget.getBoundingClientRect(), won = game.coinsWon;
     if (await ads.rewarded("double_coins")) {
-      save.addCoins(game.coinsWon); setDoubled(true); sound.win();
-      track("resource_source", { resource: "coins", amount: game.coinsWon, source: "double" });
+      save.addCoins(won); setDoubled(true); sound.win();
+      track("resource_source", { resource: "coins", amount: won, source: "double" });
+      const k = Math.max(4, Math.min(10, Math.round(won / 4)));
+      flyCoins({ from, to: document.querySelector(".popup.won .coins-won .reward-icon"), n: k, onLand: (i) => {
+        setCoins(won + Math.round((won * (i + 1)) / k)); setLanded((l) => l + 1); sound.coin(i); tick(8, save.settings.vibrate);
+      } });
     }
   };
   return html`<${Popup} title="You won!" sub=${"Level " + n} ribbon plain cls="won" onClose=${leave}
@@ -54,7 +63,7 @@ function LevelComplete() {
     <div class="rewards">
       <${Reward} icon=${html`<${Streak} n=${save.streak} />`} amount="+1" />
       <${Reward} icon=${html`<${Egg} tint="r" />`} amount=${"+" + game.eggsWon} />
-      <${Reward} icon=${html`<${Coin} />`} amount=${"+" + game.coinsWon * (doubled ? 2 : 1)} cls=${doubled ? "bump" : ""} />
+      <${Reward} icon=${html`<${Coin} />`} amount=${"+" + coins} cls=${"coins-won" + (landed ? " land-" + (landed % 2) : "")} />
       ${reward && html`<${Reward} icon=${html`<${PowerupIcon} kind=${reward} />`} amount=${"+" + config.get().streak.count} cls="earned" />`}
     </div>
     <div class="popup-actions">
