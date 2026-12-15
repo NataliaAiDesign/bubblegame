@@ -226,12 +226,12 @@ function StreakInfo() {
   </${Popup}>`;
 }
 
-// ---- Egg Chest: the bar and how it fills (tap the bar on the map); locked until chestUnlock ----
+// ---- Egg Chest: the bar and how it fills (tap the bar on the map); locked until chestUnlock, with the lock a locked powerup has ----
 function ChestInfo() {
   useStore(save);
   const { chestUnlock } = config.get();
   return html`<${Popup} title="Egg Chest" onClose=${close}>
-    <${Chest} cls="chest-hero" />
+    <span class="chest-hero-wrap"><${Chest} cls="chest-hero" />${!save.chestOpen && html`<${Badge} cls="chest-lock"><${Icon} name="lock" /></${Badge}>`}</span>
     ${save.chestOpen
       ? html`<div class="cb-wrap"><${ChestBar} /></div><p class="popup-text t-bold-20">Collect eggs by winning levels to open this chest!</p>`
       : html`<p class="popup-text t-bold-20">Unlocks after level ${chestUnlock}. Then every egg you rescue goes into it!</p>`}

@@ -54,8 +54,9 @@
 .map-ripple { position: absolute; top: calc(67.5% + 53px); left: 50%; width: 167px; margin-left: -83.5px; }
 .map-ripple .ripple { width: 100%; height: auto; }
 
-/* the dragon, flying ahead on the left */
-.map-guide { position: absolute; z-index: 1; left: 3px; width: 135px; pointer-events: none; }
+/* the dragon, flying ahead on the left: over the map, not on it, so it stays put when the map scrolls (home.js puts it ahead of the
+   level the map is on) */
+.map-guide { position: absolute; z-index: 2; left: 3px; top: calc(67.5% - 289px); width: 135px; pointer-events: none; }
 .map-guide .dragon { width: 135px; height: auto; filter: drop-shadow(0 8px 10px var(--p-alpha-black-25)); animation: bob 3s ease-in-out infinite; }
 /* after a win it swoops down to the next level and taps it open (home.js), over the bubbles */
 .map-guide.swoop { z-index: 3; }
@@ -104,6 +105,9 @@ button.chest-bar:active { transform: translateY(2px); }
 .cb-chest { position: absolute; left: 289px; top: 0; width: 65px; height: 54px; filter: drop-shadow(0 1.5px 1.5px var(--p-alpha-black-25)); }
 .cb-chest.bounce { animation: bob 1.2s ease-in-out infinite; }
 .chest-bar.locked .cb-chest { filter: grayscale(.6) brightness(.85) drop-shadow(0 1.5px 1.5px var(--p-alpha-black-25)); }
+/* locked, it has the lock the game's locked powerups have (a Badge with the lock icon), at the chest's lower right */
+.cb-lock { position: absolute; left: 334px; top: 31px; }
+.cb-lock .icon { width: 12px; height: 12px; stroke-width: 3; }
 
 /* Map/Streak: the win streak's flame at the right */
 .streak-btn { position: absolute; z-index: 5; top: calc(var(--safe-t) + 152px); right: 12px; padding: 0; border: 0; background: none; transition: transform var(--dur-fast) var(--ease-out); }

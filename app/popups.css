@@ -89,6 +89,10 @@
 
 /* the Egg Chest: the chest, the bar (Map/Chest bar at 0.71) */
 .chest-hero { width: 164px; height: auto; filter: drop-shadow(0 8px 10px var(--p-alpha-black-25)); }
+/* locked: the lock badge of a locked powerup at the chest's lower right, grown to the chest's size (the same Badge, scaled) */
+.chest-hero-wrap { position: relative; display: block; }
+.chest-lock { position: absolute; right: 6px; bottom: 16px; transform: scale(1.75); transform-origin: 100% 100%; }
+.chest-lock .icon { width: 12px; height: 12px; stroke-width: 3; }
 .cb-wrap { position: relative; width: 257px; height: 39px; }
 .cb-wrap .chest-bar { position: absolute; top: 0; left: 0; margin: 0; transform: scale(.712); transform-origin: 0 0; }
 .chest-seq .popup-top { position: absolute; inset: -120px -40px auto; }

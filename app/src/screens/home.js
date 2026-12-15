@@ -15,7 +15,7 @@ import { reducedMotion, still, tick } from "../core/platform.js";
 import { launched } from "../core/loading.js";
 import { LEVELS } from "../game/levels.js";
 import { flyCoins, flyEggs, flyFlame, FLY_MS } from "../ui/fly.js";
-import { Button, IconButton, CoinCapsule, Streak, Icon } from "../ui/kit.js";
+import { Button, IconButton, CoinCapsule, Streak, Icon, Badge } from "../ui/kit.js";
 import { Dragon, Egg, Chest, LevelBubble, TrailLight, Ripple } from "../ui/art.js";
 
 // The map is a column the levels climb: level 1 at the foot. STEP is the climb from one level to the next; each level leans a little
@@ -27,6 +27,7 @@ const nodeX = (n) => MID + SWAY[n % SWAY.length];
 const mapH = () => TOP + (LEVELS.length - 1) * STEP + BOTTOM;
 const nodeY = (n) => mapH() - BOTTOM - (n - 1) * STEP;
 const radius = (state) => (state === "current" ? 44 : 37);
+const guideY = (n) => nodeY(Math.min(n + 2, LEVELS.length)) - 85;   // the dragon's top on the map, flying ahead of level n
 
 export function timeLeft(ms) {
   const h = Math.max(0, Math.floor(ms / 36e5)), d = Math.floor(h / 24);
@@ -170,6 +171,7 @@ export function ChestBar({ onClick, shown, tick = 0 }) {
     <${Egg} tint="r" cls="cb-egg" />
     <b class=${"cb-count outlined " + (open ? "t-extrabold-20" : "t-extrabold-16")} aria-hidden="true">${open ? `${count}/${need}` : `Unlocks after level ${chestUnlock}`}</b>
     <${Chest} open=${full} cls=${"cb-chest" + (full ? " bounce" : "")} />
+    ${!open && html`<${Badge} cls="cb-lock"><${Icon} name="lock" /></${Badge}>`}
   </${Tag}>`;
 }
 
@@ -187,8 +189,8 @@ export function Home({ nav }) {
   const opening = news?.unlock;                   // the next level is still shut until the dragon taps it
   useEffect(() => { if (!news) remember(); });
 
-  // the level the map is on sits two thirds of the way down, above PLAY, and the ripples lie on the water under it; they stay there as
-  // the map scrolls. Near the top of the map (levels 27-30) it cannot scroll that far and the level sits higher; the ripples stay on the lake.
+  // the level the map is on sits two thirds of the way down, above PLAY, and the ripples lie on the water under it, the dragon flying
+  // ahead on the left; they stay there as the map scrolls. Near the top of the map (levels 27-30) it cannot scroll that far and the level sits higher; the ripples stay on the lake.
   useLayoutEffect(() => {
     const el = scroller.current, ripple = water.current;
     if (!el) return;
@@ -196,6 +198,8 @@ export function Home({ nav }) {
     if (!touched.current) el.scrollTop = top;
     touched.current = false;
     if (ripple) Object.assign(ripple.style, { top: `${Math.max(nodeY(at) - el.scrollTop, lake) + 53}px`, left: `${nodeX(at)}px` });
+    // the dragon too: it hovers on the left, where the level two ahead is when the map is on its level, and stays there as you scroll
+    if (guide.current) guide.current.style.top = `${guideY(at) - top}px`;
   }, [at, n]);
 
   // the win, once the map is in view: the eggs, the climb, then (after the flights) the dragon taps the next level open. Leaving the map
@@ -251,7 +255,7 @@ export function Home({ nav }) {
       const el = scroller.current, lake = el.clientHeight * 0.675, max = el.scrollHeight - el.clientHeight;
       if (r === n) return later(450, end);   // the last level: no climb
       const y0 = el.scrollTop, y1 = Math.max(0, Math.min(nodeY(n) - lake, max)), dur = Math.min(1100, 500 + 120 * Math.abs(n - r));
-      const g0 = nodeY(Math.min(r + 2, LEVELS.length)) - 85, g1 = nodeY(Math.min(n + 2, LEVELS.length)) - 85;
+      const g0 = guideY(r) - y0, g1 = guideY(n) - y1;   // on the screen (the same spot, but near the top of the map)
       const w0 = parseFloat(water.current.style.top), w1 = Math.max(nodeY(n) - y1, lake) + 53, x0 = nodeX(r), x1 = nodeX(n), t0 = performance.now();
       const step = () => {
         const k = Math.min(1, (performance.now() - t0) / dur), e = ease(k);
@@ -325,7 +329,6 @@ export function Home({ nav }) {
   const play = (level) => { sound.tap(); nav.go("/play/" + level); };
   const state = (k) => (k < n || (save.finished && k <= n) ? "done" : k === n ? (opening ? "next" : "current") : k <= n + AHEAD - (opening ? 1 : 0) ? "next" : "locked");
   const eggsOn = (k) => (news && k === news.r ? (shown?.eggs ?? news.from) : save.eggs(k));
-  const guideY = nodeY(Math.min(at + 2, LEVELS.length)) - 85;
   return html`<div class="screen home">
     <div class="sky shaded" aria-hidden="true"></div>
     <div class="map-water" aria-hidden="true"><div class="map-ripple" ref=${water}><${Ripple} /></div></div>
@@ -336,9 +339,9 @@ export function Home({ nav }) {
         ${LEVELS.map(({ n: level }) => html`<${MapNode} key=${level} n=${level} state=${state(level)} onClick=${() => play(level)}
           eggs=${eggsOn(level)} fresh=${news && level === news.r ? news.from : 3} unlock=${unlocked === level}
           intro=${intro ? 350 + Math.min(Math.max(n - 1 - level, 0), 5) * 120 : 0} />`)}
-        ${!save.finished && html`<div class="map-guide" ref=${guide} style=${`top:${guideY}px`}><${Dragon} pose="flying" /></div>`}
       </div>
     </div>
+    ${!save.finished && html`<div class="map-guide" ref=${guide}><${Dragon} pose="flying" /></div>`}
     <header class="map-hud">
       <${IconButton} icon="gear" label="Settings" onClick=${() => { sound.tap(); popups.open("settings"); }} />
       <${CoinCapsule} coins=${Math.floor(coins.v)} cls=${popCls(coins)} />
