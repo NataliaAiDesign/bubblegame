@@ -99,13 +99,12 @@
 .map-ripple { position: absolute; top: calc(67.5% + 53px); left: 50%; width: 167px; margin-left: -83.5px; }
 .map-ripple .ripple { width: 100%; height: auto; }
 
-/* the dragon, flying ahead on the left: over the map, not on it, so it stays put when the map scrolls (home.js puts it ahead of the
-   level the map is on) */
+/* the dragon's layer, on the left: over the map, not on it, so the map scrolls under it (home.js puts it ahead of the level the map
+   is on). The dragon is there only while it flies in after a win, taps the next level open and flies off (home.js) */
 .map-guide { position: absolute; z-index: 2; left: 3px; top: calc(67.5% - 289px); width: 135px; pointer-events: none; }
 .map-guide .dragon { width: 135px; height: auto; filter: drop-shadow(0 8px 10px var(--p-alpha-black-25)); animation: bob 3s ease-in-out infinite; }
-/* after a win it swoops down to the next level and taps it open (home.js), over the bubbles */
-.map-guide.swoop { z-index: 3; }
-.map-guide.away:not(.swoop) { visibility: hidden; }   /* after a win: not there till it flies in, and gone once it has flown off */
+.map-guide:not(.swoop) { visibility: hidden; }
+.map-guide.swoop { z-index: 3; }   /* over the bubbles */
 
 /* ---------- over the map: Settings and coins, the Egg Chest, the streak, PLAY ---------- */
 .map-hud {

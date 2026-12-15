@@ -3,7 +3,7 @@
   "frames": [
     {"id": "loading", "name": "Loading", "group": "Main screens", "about": "The launch: the wordmark, the hatchling in its bubble over the lake, the studio and the loading bar. In the game the bar fills as the game loads, in bursts, then fades into the journey map; the frame holds it at 60%."},
     {"id": "home-first", "name": "Journey map - First time", "group": "Main screens", "about": "The journey map on a first launch: level 1, no coins yet, the Egg Chest still locked, no streak."},
-    {"id": "home", "name": "Journey map", "group": "Main screens", "about": "The journey map on level 12: the gold bubble with the dragon flying ahead, the Egg Chest filling, a streak of 5."},
+    {"id": "home", "name": "Journey map", "group": "Main screens", "about": "The journey map on level 12: the gold bubble, the Egg Chest filling, a streak of 5."},
     {"id": "home-end", "name": "Journey map - Last level", "group": "Main screens", "about": "The top of the map: the last level, with the levels won below it, each with its eggs."},
     {"id": "settings", "name": "Popup - Settings", "group": "Main screens", "about": "Sound, music, vibration, shapes on bubbles, the legal pages, and the version (tap it for the debug panel)."},
     {"id": "streak", "name": "Popup - Streak", "group": "Main screens", "about": "Tap the flame: the win streak, and the powerup every 10 wins in a row earn."},

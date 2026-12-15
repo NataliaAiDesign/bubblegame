@@ -85,8 +85,8 @@ export function MapNode({ n, state, onClick, eggs = 0, intro = 0, unlock = false
    won fly into their counters (useCountUp): the coins first, as the map slides in, then the eggs, then the streak's flame. The map
    then climbs to the next level, still glass, and once the flame has landed the dragon flies in from off the left of the screen, taps
    the level with its raised paw, and the level turns gold with a pop (PLAY bounces); the dragon waves, then flies on and off the right
-   of the screen, never turning round. It is not on the map when the map opens after a win, and it stays away until the next one
-   (when the game opens it hovers on the left, as in Figma). A better try at a level won before plays the same way, without the
+   of the screen, never turning round. It is on the map only for that: not when the game opens, not when the map opens after a
+   win, and not once it has flown off. A better try at a level won before plays the same way, without the
    dragon, and the map glides back to the level you are on. It plays what is new since the map last showed (kept here), so a few
    levels won at once (the debug panel) play out as one: one climb. Frames and reduced motion show it done. After a win the player
    always comes back here (You won!: Continue), and PLAY starts the next level. */
@@ -205,7 +205,6 @@ export function Home({ nav }) {
   const n = save.level;
   const onMap = nav.path === "/";
   const news = whatsNew();
-  const [away, setAway] = useState(false);        // the dragon has opened a level and flown off: it is gone till the next win
   const [unlocked, setUnlocked] = useState(0);    // the level that has just opened (its pop), for a moment
   const [hops, setHops] = useState(0);            // PLAY's bounces so far: it bounces each time a level opens
   const at = news ? news.r : n;                   // the level the map is on: until the win has played, the one just won
@@ -221,7 +220,7 @@ export function Home({ nav }) {
     if (!touched.current) el.scrollTop = top;
     touched.current = false;
     if (ripple) Object.assign(ripple.style, { top: `${Math.max(nodeY(at) - el.scrollTop, lake) + 53}px`, left: `${nodeX(at)}px` });
-    // the dragon too: it hovers on the left, where the level two ahead is when the map is on its level, and stays there as you scroll
+    // the dragon's layer too (its flights start from there): on the left, where the level two ahead is when the map is on its level
     if (guide.current) guide.current.style.top = `${guideY(at) - top}px`;
   }, [at, n]);
 
@@ -232,7 +231,6 @@ export function Home({ nav }) {
     const { r, unlock } = news;
     let gone = false, raf = 0, ended = false, climbed = false, flight = [];
     const timers = [], later = (ms, fn) => timers.push(setTimeout(() => !gone && fn(), ms));
-    if (unlock) setAway(true);   // it comes in to open the level, and is gone again after
     const end = () => {
       if (ended) return;
       ended = true; stop.current = null; remember();
@@ -372,7 +370,7 @@ export function Home({ nav }) {
           intro=${intro ? 350 + Math.min(Math.max(n - 1 - level, 0), 5) * 120 : 0} />`)}
       </div>
     </div>
-    ${!save.finished && html`<div class=${"map-guide" + (away || news?.unlock ? " away" : "")} ref=${guide}><${Dragon} pose="flying" /></div>`}
+    ${!save.finished && html`<div class="map-guide" ref=${guide}><${Dragon} pose="flying" /></div>`}
     <header class="map-hud">
       <${IconButton} icon="gear" label="Settings" onClick=${() => { sound.tap(); popups.open("settings"); }} />
       <${CoinCapsule} coins=${Math.floor(coins.v)} cls=${popCls(coins)} />
