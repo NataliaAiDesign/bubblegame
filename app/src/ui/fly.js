@@ -1,35 +1,45 @@
-/* Coins flying: the coins won burst out of one place, hang there a moment, then fly one after another in an arc into their counter (the
-   coin on You won! after the x2 coins ad; the map's coin capsule when you come back from a win). Motion only, nothing in Figma: the
-   coins are Coin pictures on a layer over the stage, gone when they land.
+/* Things won flying into their counter: they burst out of where they were won (or lift off it), hang there a moment, then fly one after
+   another in an arc into the counter. Motion only, nothing in Figma: they are the pictures themselves (Coin, Egg) on a layer over the
+   stage, gone when they land.
 
-     flyCoins({ from, to, n, onLand })   from: a DOMRect (or an element), to: the element they land in; onLand(i) as coin i lands,
-                                         so the counter counts up and pops with each one. Frames and reduced motion: every coin lands at once. */
+     flyCoins({ from, to, n, onLand })   the coins won, bursting out in a ring: into the coin on You won! after the x2 coins ad, and
+                                         up into the map's coin capsule when you come back from a win
+     flyEggs({ from, to, n, onLand })    the eggs won, lifting off the level's eggs: up into the map's Egg Chest bar
+
+   from: a DOMRect or an element, or (i) => one, for each its own place; to: the element they land in; onLand(i) as each one lands, so
+   the counter counts up and pops with it. Frames and reduced motion: everything lands at once. */
 import { html, render } from "../../vendor/htm-preact.js";
-import { Coin } from "./art.js";
+import { Coin, Egg } from "./art.js";
 import { reducedMotion, still } from "../core/platform.js";
 
-const BURST = 300, HOLD = 90, TRAVEL = 480, SIZE = 30;
+const BURST = 300, HOLD = 90, TRAVEL = 480;
+const TINTS = ["r", "y", "b"];
 
-export function flyCoins({ from, to, n = 8, stagger = 75, onLand = () => {} }) {
+export const flyCoins = (o) => fly({ ...o, draw: () => html`<${Coin} />`, w: 30, h: 28, out: (i, n) => ring(i, n, 34, 22) });
+export const flyEggs = (o) => fly({ ...o, draw: (i) => html`<${Egg} tint=${TINTS[i % 3]} />`, w: 22, h: 27, out: () => ({ x: (Math.random() - 0.5) * 10, y: -20 }) });
+
+// out in a ring around the place, a little flattened
+const ring = (i, n, r, spread) => { const a = (i / n) * Math.PI * 2 + Math.random() * 0.7, d = r + Math.random() * spread; return { x: Math.cos(a) * d, y: Math.sin(a) * d * 0.75 }; };
+
+function fly({ from, to, n = 8, stagger = 75, onLand = () => {}, draw, w, h, out }) {
   const stage = document.getElementById("stage");
   if (!stage || !to || still || reducedMotion()) { for (let i = 0; i < n; i++) onLand(i); return; }
   const sr = stage.getBoundingClientRect(), s = sr.width / 393;
-  const mid = (r) => ({ x: (r.left + r.width / 2 - sr.left) / s, y: (r.top + r.height / 2 - sr.top) / s });
-  const a = mid(from.getBoundingClientRect ? from.getBoundingClientRect() : from), b = mid(to.getBoundingClientRect());
+  const mid = (r) => { r = r.getBoundingClientRect ? r.getBoundingClientRect() : r; return { x: (r.left + r.width / 2 - sr.left) / s, y: (r.top + r.height / 2 - sr.top) / s }; };
+  const b = mid(to);
   const layer = document.createElement("div");
   layer.className = "fly-layer";
   layer.setAttribute("aria-hidden", "true");
   stage.appendChild(layer);
-  const at = (p, k) => `translate(${(p.x - SIZE / 2).toFixed(1)}px, ${(p.y - SIZE / 2).toFixed(1)}px) scale(${k})`;
+  const at = (p, k) => `translate(${(p.x - w / 2).toFixed(1)}px, ${(p.y - h / 2).toFixed(1)}px) scale(${k})`;
   let left = n;
   for (let i = 0; i < n; i++) {
     const el = document.createElement("div");
-    el.className = "fly-coin";
-    render(html`<${Coin} />`, el);
+    el.className = "fly-item";
+    el.style.cssText = `width:${w}px;height:${h}px`;
+    render(draw(i), el);
     layer.appendChild(el);
-    // the burst: all at once, out in a ring around where they come from
-    const ang = (i / n) * Math.PI * 2 + Math.random() * 0.7, r = 34 + Math.random() * 22;
-    const p1 = { x: a.x + Math.cos(ang) * r, y: a.y + Math.sin(ang) * r * 0.75 };
+    const a = mid(typeof from === "function" ? from(i) : from), o = out(i, n), p1 = { x: a.x + o.x, y: a.y + o.y };
     // the flight: a curve to the counter, bending to one side or the other, quickening as it goes
     const dx = b.x - p1.x, dy = b.y - p1.y, len = Math.hypot(dx, dy) || 1, bend = (i % 2 ? 1 : -1) * Math.min(70, len * 0.22);
     const c = { x: (p1.x + b.x) / 2 - (dy / len) * bend, y: (p1.y + b.y) / 2 + (dx / len) * bend };
