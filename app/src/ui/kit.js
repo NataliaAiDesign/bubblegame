@@ -46,7 +46,7 @@ export const AdTag = () => html`<span class="ad-tag" aria-hidden="true"><svg vie
 export function Button({ kind = "primary", size = "large", icon, lead, onClick, children, label, wide, ad, disabled, cls = "" }) {
   const front = lead || (icon && html`<${Icon} name=${icon} fill=${icon === "play"} />`);
   const square = !children && front;
-  const type = { hero: "t-extrabold-52", small: "t-bold-24", long: "t-bold-20", price: "t-extrabold-20" }[size] || "t-extrabold-32";
+  const type = { hero: "t-extrabold-52", small: "t-extrabold-24", long: "t-bold-20", price: "t-extrabold-20" }[size] || "t-extrabold-36";
   return html`<button class=${`btn btn-${kind} btn-${size}${wide ? " wide" : ""}${square ? " square" : ""} ${cls}`} onClick=${onClick}
       aria-label=${label} disabled=${disabled}>
     <span class="face">

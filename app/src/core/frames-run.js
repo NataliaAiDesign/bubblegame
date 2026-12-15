@@ -5,15 +5,14 @@ import { save } from "./save.js";
 import { popups } from "./popups.js";
 import { game, failLevel } from "../game/engine.js";
 import { config } from "./config.js";
-import { showShopTab } from "../screens/shop.js";
 
 const later = (f, ms = 120) => new Promise((r) => setTimeout(() => { f(); r(); }, ms));
 function play(nav, n) { game.start(n); game.prepared = n; nav.replace("/play/" + n); return later(() => {}); }
 const home = (nav, sample) => { save.sample(sample); nav.replace("/"); };
 const MID = { level: 12, coins: 650, chestEggs: 17 };   // a player some way in: the journey map's frames and most popups'
 const level = (n, more) => ({ ...MID, level: n, ...more });
-// the shop in one of its proposed layouts (and, for the tabs, on one tab)
-const shop = (nav, layout, tab) => { save.sample(MID); config.set({ shop: { ...config.get().shop, layout } }); if (tab) showShopTab(tab); nav.replace("/shop"); };
+// the shop, with the sample progress's coins
+const shop = (nav) => { save.sample(MID); nav.replace("/shop"); };
 
 export const SETUPS = {
   "loading": () => { document.getElementById("app").classList.add("hold-splash"); },
@@ -50,11 +49,8 @@ export const SETUPS = {
   "chest-doubled": (nav) => { home(nav, MID); save.setChest(25); popups.open("chest-open", { stage: "doubled" }); },
   "rate": (nav) => { home(nav, level(9, { coins: 860, chestEggs: 9 })); popups.open("rate", { level: 8 }); },
   "debug": (nav) => { home(nav, MID); popups.open("debug"); },
-  "shop-feed": (nav) => shop(nav, "feed"),
-  "shop-feed-coins": async (nav) => { shop(nav, "feed"); await later(() => { const el = document.querySelector(".shop-coin-packs"); el.closest(".shop-scroll").scrollTop = el.offsetTop - 64; }, 300); },
-  "shop-tabs": (nav) => shop(nav, "tabs", "coins"),
-  "shop-tabs-boosters": (nav) => shop(nav, "tabs", "boosters"),
-  "shop-showcase": (nav) => shop(nav, "showcase"),
+  "shop": (nav) => shop(nav),
+  "shop-coins": async (nav) => { shop(nav); await later(() => { const el = document.querySelector(".shop-coin-packs"); el.closest(".shop-scroll").scrollTop = el.offsetTop - 64; }, 300); },
 };
 
 export async function showFrame(id, nav) {

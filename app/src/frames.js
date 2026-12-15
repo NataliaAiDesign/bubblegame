@@ -171,28 +171,13 @@ export const FRAMES = [
     "group": "Popups"
   },
   {
-    "id": "shop-feed",
-    "name": "Shop - A Feed",
-    "group": "Shop (three proposals)"
+    "id": "shop",
+    "name": "Shop",
+    "group": "Shop"
   },
   {
-    "id": "shop-feed-coins",
-    "name": "Shop - A Feed - Coins",
-    "group": "Shop (three proposals)"
-  },
-  {
-    "id": "shop-tabs",
-    "name": "Shop - B Tabs - Coins",
-    "group": "Shop (three proposals)"
-  },
-  {
-    "id": "shop-tabs-boosters",
-    "name": "Shop - B Tabs - Boosters",
-    "group": "Shop (three proposals)"
-  },
-  {
-    "id": "shop-showcase",
-    "name": "Shop - C Showcase",
-    "group": "Shop (three proposals)"
+    "id": "shop-coins",
+    "name": "Shop - Coins",
+    "group": "Shop"
   }
 ];

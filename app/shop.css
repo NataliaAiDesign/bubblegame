@@ -1,5 +1,5 @@
-/* The shop (screens/shop.js): its header, the cards of its goods, and its three proposed layouts (feed, tabs, showcase). The cards
-   are the popups' blue panel (royal), the prices the green Buy button, the stickers yellow; every colour is the palette's. */
+/* The shop (screens/shop.js): its header and one list of the cards of its goods. The cards are the popups' blue panel (royal), the
+   prices the green Buy button, the stickers yellow; every colour is the palette's. */
 .shop { display: flex; flex-direction: column; color: var(--p-white); }
 
 /* ---------- Shop/Header: Back, the title, the coins, on the popups' blue ---------- */
@@ -17,7 +17,7 @@
 
 /* the list under it */
 .shop-scroll { position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 14px;
-  padding: 18px 16px calc(var(--safe-b) + 28px); }
+  padding: 26px 16px calc(var(--safe-b) + 28px); }
 .shop-scroll::-webkit-scrollbar { display: none; }
 .shop-scroll > * { flex: none; }
 .shop-h { margin: 8px 4px -2px; }
@@ -69,8 +69,8 @@
   background: radial-gradient(closest-side, color-mix(in srgb, var(--p-gold-100) 75%, transparent), transparent);
 }
 
-/* ---------- Shop/Bundle Size=Wide: the heap, the name and coins, the price; the boosters under them ---------- */
-.bundle.wide { display: flex; flex-direction: column; gap: 10px; padding: 16px 14px 14px; }
+/* ---------- Shop/Bundle: the heap, the name and coins, the price; the boosters under them ---------- */
+.bundle { display: flex; flex-direction: column; gap: 10px; padding: 16px 14px 14px; }
 .bundle-top { display: flex; align-items: center; gap: 12px; }
 .bundle-art { flex: none; display: flex; align-items: flex-end; width: 66px; height: 66px; }
 .bundle-art .coin-pack { flex: none; }
@@ -78,26 +78,20 @@
 .bundle-name h3 { margin: 0; }
 .bundle-buy { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .bundle-buy .btn { min-width: 96px; }
-.bundle.wide .shop-timer { position: absolute; top: -11px; right: 16px; padding: 0 10px; border-radius: 999px; background: var(--p-glass-950); }
+.bundle .shop-timer { position: absolute; top: -11px; right: 16px; padding: 0 10px; border-radius: 999px; background: var(--p-glass-950); }
 
-/* ---------- Shop/Coin pack Layout=Row ---------- */
-.pack.row { display: flex; align-items: center; gap: 10px; min-height: 78px; padding: 6px 12px 6px 8px; }
-.pack.row .pack-art { flex: none; display: flex; align-items: flex-end; width: 70px; height: 64px; }
+/* ---------- Shop/Coin pack: a row ---------- */
+.shop-coin-packs { display: flex; flex-direction: column; gap: 12px; }
+.pack { display: flex; align-items: center; gap: 10px; min-height: 78px; padding: 6px 12px 6px 8px; }
+.pack-art { flex: none; display: flex; align-items: flex-end; width: 70px; height: 64px; }
 .pack-art .coin-pack { flex: none; }
-.pack.row .pack-amount { flex: 1; display: flex; flex-direction: column; margin: 0; line-height: 1.05; }
-.pack.row .pack-amount span { color: var(--p-ice-200); }
-.pack.row .btn { flex: none; min-width: 96px; }
-.pack.tagged, .pack.row.popular, .pack.row.best { margin-top: 6px; }
+.pack-amount { flex: 1; display: flex; flex-direction: column; margin: 0; line-height: 1.05; }
+.pack-amount span { color: var(--p-ice-200); }
+.pack .btn { flex: none; min-width: 96px; }
+.pack.popular, .pack.best { margin-top: 6px; }
 
-/* ---------- Shop/Coin pack Layout=Tile ---------- */
-.pack.tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 10px 12px; }
-.pack.tile .shop-tag { left: 50%; transform: translateX(-50%); }
-.pack.tile .pack-art { display: flex; align-items: flex-end; width: 84px; height: 84px; margin-top: 2px; }
-.pack.tile .pack-amount { margin: 0; }
-.pack.tile .shop-bonus { position: absolute; top: 16px; right: -4px; transform: rotate(8deg); }
-.pack.tile .btn { margin-top: auto; }
-
-/* ---------- Shop/Booster pack ---------- */
+/* ---------- Shop/Booster pack: three to a row ---------- */
+.shop-boosters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 10px; }
 .boost { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px 10px; text-align: center; }
 .boost-art { position: relative; width: 58px; height: 58px; margin-bottom: 2px; }
 .boost-art .pu-icon { width: 100%; height: 100%; filter: drop-shadow(0 2px 2px var(--p-alpha-black-25)); }
@@ -108,7 +102,7 @@
 .boost.got-0 .boost-art { animation: count-tick-0 .3s var(--ease-spring); }
 .boost.got-1 .boost-art { animation: count-tick-1 .3s var(--ease-spring); }
 
-/* ---------- Shop/Free coins Size=Wide | Strip: the light card of the first design's shop, the dragon cheering on it ---------- */
+/* ---------- Shop/Free coins: the light card of the first design's shop, the dragon cheering on it ---------- */
 .shop-free {
   position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 92px; padding: 8px 18px 8px 104px; border: 0;
   border-radius: 24px; text-align: left; color: var(--p-jewel-700);
@@ -124,69 +118,6 @@
 .free-amount .coin { width: 34px; height: 32px; filter: drop-shadow(0 2px 1px var(--p-alpha-black-25)); }
 .shop-free .ad-tag { top: -8px; right: 10px; }
 .shop-free.none { filter: grayscale(.6); opacity: .75; }
-.shop-free.strip { min-height: 60px; padding: 4px 16px 4px 74px; }
-.shop-free.strip .free-dragon { width: 62px; left: 6px; }
-.shop-free.strip .free-amount .coin { width: 28px; height: 27px; }
-
-/* ---------- Shop/Tabs ---------- */
-.shop-tabs {
-  position: relative; z-index: 1; flex: none; display: flex; gap: 6px; margin: 16px 16px 0; padding: 5px; border-radius: 999px;
-  background: var(--p-alpha-night-950-80); box-shadow: inset 0 1px 3px var(--p-alpha-black-50), 0 1px 0 var(--p-alpha-white-15);
-}
-.shop-tab { flex: 1; min-height: 44px; border: 0; border-radius: 999px; background: none; color: var(--p-alpha-white-70); }
-.shop-tab.on {
-  color: var(--p-white); border: 1.2px solid var(--p-jewel-700);
-  background: linear-gradient(180deg, var(--p-jewel-400) 7%, var(--p-jewel-500) 98%);
-  box-shadow: inset 3px 2px 3px color-mix(in srgb, var(--p-white) 21%, transparent), 0 2px 0 var(--p-royal-900);
-}
-.shop-tab:active { transform: scale(.97); }
-
-/* grids and shelves */
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 12px; padding-top: 10px; }
-.grid.three { grid-template-columns: repeat(3, 1fr); gap: 12px 10px; padding-top: 0; }
-.shelf { display: flex; gap: 10px; margin: 0 -16px; padding: 14px 16px 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; }
-.shelf::-webkit-scrollbar { display: none; }
-.shelf > * { flex: none; width: 112px; scroll-snap-align: start; }
-.rows { display: flex; flex-direction: column; gap: 12px; }
-
-/* ---------- Layout=Feed ---------- */
-.layout-feed .shop-scroll { padding-top: 26px; }
-
-/* ---------- Layout=Showcase: one screen; the hero offer, then two shelves ---------- */
-.shop-scroll.fixed { gap: 10px; padding-top: 20px; overflow: hidden; }
-.layout-showcase .shop-h { margin: 2px 4px -10px; }
-.layout-showcase .shelf .pack.tile { padding: 16px 8px 10px; }
-.layout-showcase .shelf .pack.tile { gap: 2px; }
-.layout-showcase .shelf .pack.tile .pack-art { width: 58px; height: 58px; }
-.layout-showcase .shelf .pack.tile .shop-bonus { top: 14px; right: -2px; }
-.layout-showcase .shelf .boost { width: 104px; padding: 10px 8px 8px; }
-.layout-showcase .shelf .boost-art { width: 42px; height: 42px; }
-.layout-showcase .shelf .boost-have { display: none; }
-.hero-wrap { position: relative; }
-.bundle.hero {
-  display: grid; grid-template-columns: 118px 1fr; align-items: center; gap: 8px; min-height: 206px; padding: 14px 14px 24px 6px;
-  border-width: 3px; border-radius: 32px; overflow: visible;
-  background: radial-gradient(120% 90% at 18% 60%, color-mix(in srgb, var(--p-amber-400) 40%, transparent), transparent 60%),
-    linear-gradient(180deg, var(--p-purple-700), var(--p-royal-500));
-}
-.hero-art { position: relative; align-self: stretch; }
-.hero-dragon { position: absolute; left: 6px; bottom: 30px; width: 96px; }
-.hero-dragon .dragon { display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 6px var(--p-alpha-black-25)); }
-.hero-art .coin-pack { position: absolute; left: 18px; bottom: -4px; width: 90px; }
-.hero-sparkles { position: absolute; inset: 0; }
-.hero-main { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
-.hero-main h3 { margin: 0; }
-.hero-buy { display: flex; align-items: center; gap: 10px; width: 100%; }
-.hero-buy .btn { flex: 1; }
-.bundle.hero .shop-timer { position: absolute; top: -11px; right: 18px; padding: 0 10px; border-radius: 999px; background: var(--p-glass-950); }
-.hero-step { position: absolute; z-index: 3; top: 50%; width: 44px; height: 44px; margin-top: -28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--p-white); }
-.hero-step .icon { width: 26px; height: 26px; stroke-width: 3.6; filter: drop-shadow(0 1px 1px var(--p-alpha-black-50)); }
-.hero-step.prev { left: -14px; }
-.hero-step.next { right: -14px; }
-.hero-step.next .icon { transform: scaleX(-1); }
-.hero-dots { position: absolute; left: 0; right: 0; bottom: 9px; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
-.hero-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--p-alpha-white-30); }
-.hero-dots i.on { width: 20px; border-radius: 999px; background: var(--p-white); }
 
 @media (prefers-reduced-motion: reduce) {
   .boost.got-0 .boost-art, .boost.got-1 .boost-art, .shop-head .coins .coin, .shop-head .coins .cap-val { animation: none; }

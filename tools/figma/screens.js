@@ -1,4 +1,5 @@
-/* Write captured frames into a Figma page as plain screens, the way the studio draws its own: one 1080 x 2400 frame per screen,
+/* Write captured frames into a Figma page as plain screens, the way the studio draws its own: one frame per screen at the app's
+   393 x 873 points (1 CSS px = 1 Figma pt, so every size is the app's),
    absolutely placed layers (no auto layout), the painted art as image fills, Baloo 2 text on the palette's text styles, every
    colour bound to the palette's variables. A popup frame keeps the screen under it as its own layers, then the scrim and the popup.
    Runs in the Plugin API with paints.js and render.js's colour helpers loaded first: tools/figma/screens_pack.py packs them. */
@@ -45,19 +46,16 @@ async function screensTokens(figma, tokens, scale) {
     return { ...figma.variables.setBoundVariableForPaint(paint, "color", variable), opacity: paint.opacity };
   }
 
-  // The type styles, by their tokens.json names, at the canvas's scale (1080 / 393 of the app's points).
+  // The type styles, by their tokens.json names, made or brought in line with tokens.json at the canvas's scale (1: the app's points).
   const local = await figma.getLocalTextStylesAsync();
   const styles = new Map();
   for (const token of tokens.type.styles) {
-    let style = local.find((entry) => entry.name === token.name);
-    if (!style) {
-      style = figma.createTextStyle();
-      style.name = token.name;
-      style.fontName = fonts[token.weight];
-      style.fontSize = Math.round(token.size * scale * 100) / 100;
-      style.lineHeight = { unit: "PIXELS", value: Math.round(token.line * scale * 100) / 100 };
-      style.description = `${token.usage || ""} ${token.size} pt in the app (393 pt wide); ${style.fontSize} on the 1080 canvas.`.trim();
-    }
+    const style = local.find((entry) => entry.name === token.name) || figma.createTextStyle();
+    style.name = token.name;
+    style.fontName = fonts[token.weight];
+    style.fontSize = Math.round(token.size * scale * 100) / 100;
+    style.lineHeight = { unit: "PIXELS", value: Math.round(token.line * scale * 100) / 100 };
+    style.description = (token.usage || "") + (scale === 1 ? "" : ` ${token.size} pt in the app; ${style.fontSize} here.`);
     styles.set(token.class, style);
   }
   return { fonts, boundColor, styles };
@@ -155,18 +153,18 @@ async function renderScreens(figma, data) {
     return layer;
   }
 
-  // Each group's title, as the studio's pages have them: Baloo 2 ExtraBold, above its row.
+  // Each group's title, as the studio's pages have them: the biggest text style (Baloo 2/ExtraBold/52), above its row.
   for (const title of data.titles || []) {
     let node = page.children.find((entry) => entry.type === "TEXT" && entry.name === title.text);
     if (!node) {
       node = figma.createText();
       page.appendChild(node);
       node.fontName = fonts[800];
-      node.fontSize = 200;
       node.characters = title.text;
       node.name = title.text;
       node.fills = [boundColor(data.titleColor)];
     }
+    await node.setTextStyleIdAsync(styles.get("t-extrabold-52").id);
     node.x = title.x;
     node.y = title.y;
   }

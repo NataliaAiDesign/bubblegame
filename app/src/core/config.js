@@ -29,7 +29,6 @@ export const DEFAULTS = {
   // The shop (screens/shop.js). Prices in money are the store's own (localised by the App Store or Google Play); these stand in for
   // them, in US dollars. A pack's bonus and the Best value tag are worked out from the amounts, so the labels always tell the truth.
   shop: {
-    layout: "feed",                   // while three are proposed: feed (one list) | tabs (Offers, Coins, Boosters) | showcase (one screen)
     freeCoins: 20, freePerDay: 5,     // Watch a video: coins for a rewarded ad, so many times a day
     coinPacks: [                      // coins for money; the first is the bonus's yardstick
       { id: "coins-1", coins: 250, price: 0.99 },

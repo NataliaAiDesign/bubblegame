@@ -64,17 +64,15 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 ## Shop (`app/src/screens/shop.js`)
 
-Three layouts to choose from (config `shop.layout`, the debug panel): A Feed (one list, bundles first), B Tabs (Offers, Coins,
-Boosters), C Showcase (one big offer to swipe, shelves below). All three are built from these.
+One list, the offers first: the one-time Starter pack, the free video, the bundles, the coin packs, the boosters.
 
 | Figma name | Properties | App |
 |---|---|---|
 | `Shop/Header` | Coins (text) | `Header` (Back, the title, the `Coin capsule`) |
-| `Shop/Free coins` | Strip (boolean: the thin one of the Showcase); Left (text, "3 left today"); None (boolean: none left today, "Come back tomorrow", greyed) | `FreeCoins` |
-| `Shop/Bundle` | Kind = Wide (a row), Hero (the Showcase's big card); Name (text); Coins (text); Items (the powerups and their counts); Tag (boolean + `Shop/Tag`); Bonus (boolean + `Shop/Bonus`); Timer (boolean: a one-time offer's time left); Price (text) | `Bundle` |
-| `Shop/Coin pack` | Kind = Row, Tile; Size (as `Coin pack`); Coins (text); Tag (boolean + `Shop/Tag`); Bonus (boolean + `Shop/Bonus`); Price (text) | `CoinPackCard` |
+| `Shop/Free coins` | Left (text, "3 left today"); None (boolean: none left today, "Come back tomorrow", greyed) | `FreeCoins` |
+| `Shop/Bundle` | Name (text); Coins (text); Items (the powerups and their counts); Tag (boolean + `Shop/Tag`); Bonus (boolean + `Shop/Bonus`); Timer (boolean: a one-time offer's time left); Price (text) | `Bundle` |
+| `Shop/Coin pack` | Size (as `Coin pack`); Coins (text); Tag (boolean + `Shop/Tag`); Bonus (boolean + `Shop/Bonus`); Price (text) | `CoinPackCard` |
 | `Shop/Booster pack` | Powerup (instance swap: `Powerup icon`); Count (text, "×3"); Owned (text, "You have 2"); Price (text, in coins) | `BoosterPack` |
-| `Shop/Tabs` | Active = Offers, Coins, Boosters | `Tabs` |
 | `Shop/Tag` | Kind = Popular, Best value, One time | `Tag` |
 | `Shop/Bonus` | Text (text, "+30%", "x2.4 value") | `Bonus` |
 

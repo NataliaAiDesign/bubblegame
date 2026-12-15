@@ -54,7 +54,8 @@ so a 1080 x 2400 instance lays out like the app on a 20:9 phone. Labels use edit
 page, the screens use its buttons (Btn_green, Btn_ad, Btn_close...) and its page colour, titles and Visualization frame. The plugin runs offline. Use `--output` to choose where the ZIP is saved or `--chromium` to use a local Chromium binary.
 
 Claude can also write the screens straight into a Figma file through the Figma MCP, drawn the way the studio's own screens are:
-each frame a plain 1080 x 2400 frame (the app at 393 x 873 points, a 20:9 phone) of absolutely placed layers, no auto layout,
+each frame a plain 393 x 873 frame (the app's own points on a 20:9 phone, so every size and text style is the app's whole
+number) of absolutely placed layers, no auto layout,
 the art as image fills, the text on the `Baloo 2/...` text styles and the colours bound to the palette's variables. A popup frame
 keeps the screen under it, then the scrim and the popup. `node tools/figma/screens_capture.js` captures the frames from the
 running site, `python3 tools/figma/screens_pack.py` packs them with the renderer (`tools/figma/screens.js`) into files Claude
@@ -79,7 +80,7 @@ app/                 the game (index.html, styles: styles.css, ui.css, home.css,
   src/main.js        the stage, the routes (/ the journey map, /play/<n> a level, /shop the shop), the popups and the ad layer
   src/core/          stage scaling, navigation, save, config (remote config defaults), analytics, ads, the shop's catalogue and purchases, sound, music, frames
   src/game/          levels.js (the 30 levels), board.js (the hex grid), engine.js (the game's state and rules)
-  src/screens/       home.js (the journey map), game.js (gameplay), shop.js (the shop, in three layouts), popups.js (popups, Settings and Debug)
+  src/screens/       home.js (the journey map), game.js (gameplay), shop.js (the shop), popups.js (popups, Settings and Debug)
   src/ui/            kit.js (buttons, capsules, bubbles, toggles), art.js (the illustrations), popup.js, ad-layer.js
 design-system/       tokens.json, frames.json, components.md, art.json; tokens.css is generated
 website/index.html   the website

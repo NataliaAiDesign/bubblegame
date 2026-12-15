@@ -135,8 +135,10 @@ def check_frames_run():
 def check_vars():
     """Every design variable the app and the website use (var(--p-…), var(--bubble-…), the sizes and the motion) is one tokens.css
     defines: an unknown name silently draws nothing in the browser, and has no variable to bind to in Figma. That covers var(--x) and
-    var(--x, fallback), and in the JS a palette name in quotes ("orange-300": art.js's v() and grad() make it var(--p-orange-300))."""
+    var(--x, fallback), and in the JS a palette name in quotes ("orange-300": art.js's v() and grad() make it var(--p-orange-300)).
+    A type class (t-extrabold-36) is one of tokens.json's styles, so no size outside the scale comes back."""
     defined = set(re.findall(r'^\s*(--[a-z0-9-]+):', read(P('design-system', 'tokens.css')), re.M))
+    styles = {s['class'] for s in tokens()['type']['styles']}   # and every type class is one of tokens.json's styles
     prefixes = ('--p-', '--bubble-', '--space-', '--radius-', '--size-', '--dur-', '--ease-', '--font-')
     groups = sorted({c['name'].split('/')[0] for c in tokens()['palette'] if '/' in c['name']})
     quoted = re.compile(r'["\'`]((?:%s)-[a-z0-9-]*[0-9])["\'`]' % '|'.join(map(re.escape, groups)))
@@ -151,6 +153,8 @@ def check_vars():
                 if f.endswith('.js'): names += ['--p-' + x for x in quoted.findall(text)]
                 for name in set(names):
                     if name.startswith(prefixes) and name not in defined: bad.append('%s: %s' % (os.path.relpath(os.path.join(root, f), ROOT), name))
+                for name in set(re.findall(r'\bt-(?:bold|extrabold)-\d+\b', text)) - styles:
+                    bad.append('%s: .%s (not a type style)' % (os.path.relpath(os.path.join(root, f), ROOT), name))
     if bad: sys.exit('Not in design-system/tokens.css:\n  ' + '\n  '.join(sorted(bad)))
 
 

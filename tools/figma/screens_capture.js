@@ -1,4 +1,4 @@
-// Capture every design frame at 393 x 873 (a 20:9 phone, 1080 x 2400 at 1080 / 393) with extract.js, for screens_pack.py.
+// Capture every design frame at 393 x 873 points (a 20:9 phone; Figma draws it at the same size) with extract.js, for screens_pack.py.
 // Usage: python3 tools/build.py --serve (or --site and any server on :4177), then node tools/figma/screens_capture.js [frame ids].
 const { chromium } = require('playwright');
 const fs = require('fs');

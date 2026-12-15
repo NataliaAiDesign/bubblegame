@@ -135,7 +135,7 @@
 /* the debug panel */
 .popup.debug { width: 350px; }
 .dbg-scroll { width: 100%; max-height: min(560px, calc(100vh - 220px)); overflow-y: auto; text-align: left; display: flex; flex-direction: column; gap: 14px; }
-.dbg-scroll h3 { margin-bottom: 6px; color: var(--p-ice-200); letter-spacing: .08em; text-transform: uppercase; }
+.dbg-scroll h3 { margin-bottom: 6px; color: var(--p-ice-200); text-transform: uppercase; }
 .dbg-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .dbg-b { min-height: 34px; padding: 0 12px; border: 1px solid var(--p-royal-300); border-radius: 999px; background: var(--p-white); color: var(--p-royal-900); }
 .dbg-b:active { background: var(--p-ice-200); }

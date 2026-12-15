@@ -170,7 +170,7 @@ function Pause() {
 function Exit() {
   const leave = () => { failLevel("quit"); onward("afterLeave", returnToMap); };
   return html`<${Popup} title="Exit?" onClose=${close} top=${html`<${Dragon} mood="wondering" />`} cls="has-top">
-    <p class="popup-text t-bold-24">Are you sure you want to leave the game?</p>
+    <p class="popup-text t-bold-20">Are you sure you want to leave the game?</p>
     <div class="popup-actions">
       <${Button} kind="primary" onClick=${close}>Cancel</${Button}>
       <${Button} kind="secondary" size="small" onClick=${leave}>Leave game</${Button}>
@@ -239,7 +239,7 @@ function ChestOpen() {
       ? html`<button class="chest-tap" onClick=${open} aria-label="Open the Egg Chest"><${Chest} cls="chest-hero" /><span class="t-extrabold-20 outlined">Tap to open!</span></button>`
       : html`
         <div class="fan">${items.map((it, i) => html`<div class=${"fan-item f" + i}>
-          ${it.icon}${twice ? html`<b class="t-bold-28 outlined">+${it.k}</b><b class="t-bold-28 doubled">+${it.k}</b>` : html`<${Badge} round cls="fan-badge">${it.k}</${Badge}>`}
+          ${it.icon}${twice ? html`<b class="t-extrabold-24 outlined">+${it.k}</b><b class="t-extrabold-24 doubled">+${it.k}</b>` : html`<${Badge} round cls="fan-badge">${it.k}</${Badge}>`}
         </div>`)}</div>
         <${Chest} open cls="chest-hero" />
         <div class="popup-actions">
@@ -301,7 +301,7 @@ function Legal() {
   </${Popup}>`;
 }
 
-// ---- Debug panel (QA builds): set level, win, lose, bubbles left, coins and powerups, eggs and the chest, the music, the shop's layout, frames, the event log ----
+// ---- Debug panel (QA builds): set level, win, lose, bubbles left, coins and powerups, eggs and the chest, the music, the shop, frames, the event log ----
 function Debug() {
   useStore(save); useStore(analytics); useStore(config);
   const inGame = inLevel() && game.level;
@@ -340,8 +340,7 @@ function Debug() {
         <${B} onClick=${() => tune({ homeBpm: m.homeBpm + 6, gameBpm: m.gameBpm + 6 })}>Faster</${B}>
       </div>
       <p class="dbg-note t-bold-11">Volume ${Math.round(m.volume * 100)}% (${Math.round(m.duck * 100)}% of it under a popup, like this one) · map ${m.homeBpm} bpm, level ${m.gameBpm} bpm</p></section>
-      <section><h3 class="t-bold-11">Shop (layout: ${cfg.shop.layout})</h3><div class="dbg-row">
-        ${["feed", "tabs", "showcase"].map((l) => html`<${B} onClick=${() => config.set({ shop: { ...cfg.shop, layout: l } })}>${l[0].toUpperCase() + l.slice(1)}</${B}>`)}
+      <section><h3 class="t-bold-11">Shop</h3><div class="dbg-row">
         <${B} onClick=${() => { close(); if (inLevel()) return; nav.go("/shop"); }}>Open the shop</${B}>
       </div></section>
       <section><h3 class="t-bold-11">Frames (for Figma)</h3><div class="dbg-row">
