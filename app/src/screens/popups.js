@@ -44,8 +44,8 @@ const onward = async (placement, next) => {
 const EGGS_AT = 520;   // ms after You won! opens, once it has popped in, that its eggs fly in
 function LevelComplete() {
   useStore(game); useStore(save);
-  const [doubled, setDoubled] = useState(false);
-  const [coins, setCoins] = useState(game.coinsWon), [landed, setLanded] = useState(0);
+  const [doubled, setDoubled] = useState(!!popups.data.doubled);   // a frame can open it doubled
+  const [coins, setCoins] = useState(game.coinsWon * (doubled ? 2 : 1)), [landed, setLanded] = useState(0);
   const won = game.eggsWon, [eggs, setEggs] = useState(still || reducedMotion() ? won : 0), [eggLanded, setEggLanded] = useState(0);
   const n = game.level.n;
   // as it opens, the eggs the level gave lift off the Egg rescue bar behind it and fly into its egg, which counts up as they land

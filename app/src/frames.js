@@ -21,8 +21,18 @@ export const FRAMES = [
     "group": "Main screens"
   },
   {
+    "id": "home-done",
+    "name": "Journey map - All levels won",
+    "group": "Main screens"
+  },
+  {
     "id": "settings",
     "name": "Popup - Settings",
+    "group": "Main screens"
+  },
+  {
+    "id": "legal",
+    "name": "Popup - Legal page",
     "group": "Main screens"
   },
   {
@@ -61,6 +71,16 @@ export const FRAMES = [
     "group": "Gameplay"
   },
   {
+    "id": "game-rainbow",
+    "name": "Gameplay - Rainbow bubble",
+    "group": "Gameplay"
+  },
+  {
+    "id": "game-mega",
+    "name": "Gameplay - Mega bubble",
+    "group": "Gameplay"
+  },
+  {
     "id": "game-obstacles",
     "name": "Gameplay - Chains and rocks",
     "group": "Gameplay"
@@ -73,6 +93,11 @@ export const FRAMES = [
   {
     "id": "complete",
     "name": "Popup - You won!",
+    "group": "Popups"
+  },
+  {
+    "id": "complete-doubled",
+    "name": "Popup - You won! - Coins doubled",
     "group": "Popups"
   },
   {
@@ -98,6 +123,11 @@ export const FRAMES = [
   {
     "id": "buy",
     "name": "Popup - Buy powerup",
+    "group": "Popups"
+  },
+  {
+    "id": "buy-short",
+    "name": "Popup - Buy powerup - Short of coins",
     "group": "Popups"
   },
   {
