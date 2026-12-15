@@ -69,7 +69,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | Figma name | Properties | App |
 |---|---|---|
 | `Popup` | Kind = Panel (the blue panel), Plain (straight over the dimmed screen); Title (text); Small (boolean: a long title, smaller); Ribbon (boolean: the title on the pink `Ribbon`, with a second line); Top (boolean + instance swap: the dragon or the flame standing on the panel); Close (boolean) | `Popup` |
-| `Popup/Reward` | Icon (instance swap); Amount (text); Big (boolean: the amount at the picture's lower right). In motion, on You won!: after the x2 coins ad the second lot of coins flies from the button into the coin, the amount counting up by each coin's share as it lands, the coin popping | `Reward` |
+| `Popup/Reward` | Icon (instance swap); Amount (text); Big (boolean: the amount at the picture's lower right). In motion, on You won!: as it opens, the eggs the level gave lift off the Egg rescue bar behind it and fly into the egg, the amount counting up from +0 as each lands, the egg popping; after the x2 coins ad the second lot of coins flies from the button into the coin, the amount counting up by each coin's share as it lands, the coin popping | `Reward` |
 
 Each popup frame (You won!, You failed! with and without a continue, Pause, Exit?, Restart?, a powerup, Streak, the Egg Chest locked
 and filling, the chest opening, Rate us, Settings, Debug) is a `Popup` instance with its content, over the screen it opens on.

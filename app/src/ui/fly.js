@@ -4,11 +4,13 @@
 
      flyCoins({ from, to, n, onLand })   the coins won, bursting out in a ring: into the coin on You won! after the x2 coins ad, and
                                          up into the map's coin capsule when you come back from a win
-     flyEggs({ from, to, n, onLand })    the eggs won, lifting off the level's eggs: up into the map's Egg Chest bar
+     flyEggs({ from, to, n, onLand })    the eggs won, lifting off the level's eggs: into the egg on You won! as it opens, off the
+                                         Egg rescue bar, and up into the map's Egg Chest bar off the level's eggs there
      flyFlame({ from, to, n, onLand })   the win streak's flame, rising out of the level won: up into the map's streak, growing into it
 
    from: a DOMRect or an element, or (i) => one, for each its own place; to: the element they land in; onLand(i) as each one lands, so
-   the counter counts up and pops with it. Frames and reduced motion: everything lands at once. */
+   the counter counts up and pops with it; end: their size as they land (by default a little smaller). Returns stop(), which clears
+   whatever is still flying (no more landings). Frames and reduced motion: everything lands at once. */
 import { html, render } from "../../vendor/htm-preact.js";
 import { Coin, Egg, Flame } from "./art.js";
 import { reducedMotion, still } from "../core/platform.js";
@@ -25,7 +27,7 @@ const ring = (i, n, r, spread) => { const a = (i / n) * Math.PI * 2 + Math.rando
 
 function fly({ from, to, n = 8, stagger = 75, onLand = () => {}, draw, w, h, out, end = 0.7 }) {
   const stage = document.getElementById("stage");
-  if (!stage || !to || still || reducedMotion()) { for (let i = 0; i < n; i++) onLand(i); return; }
+  if (!stage || !to || still || reducedMotion()) { for (let i = 0; i < n; i++) onLand(i); return () => {}; }
   const sr = stage.getBoundingClientRect(), s = sr.width / 393;
   const mid = (r) => { r = r.getBoundingClientRect ? r.getBoundingClientRect() : r; return { x: (r.left + r.width / 2 - sr.left) / s, y: (r.top + r.height / 2 - sr.top) / s }; };
   const b = mid(to);
@@ -34,7 +36,7 @@ function fly({ from, to, n = 8, stagger = 75, onLand = () => {}, draw, w, h, out
   layer.setAttribute("aria-hidden", "true");
   stage.appendChild(layer);
   const at = (p, k) => `translate(${(p.x - w / 2).toFixed(1)}px, ${(p.y - h / 2).toFixed(1)}px) scale(${k})`;
-  let left = n;
+  let left = n, stopped = false;
   for (let i = 0; i < n; i++) {
     const el = document.createElement("div");
     el.className = "fly-item";
@@ -56,8 +58,10 @@ function fly({ from, to, n = 8, stagger = 75, onLand = () => {}, draw, w, h, out
       frames.push({ transform: at({ x: u * u * p1.x + 2 * u * e * c.x + e * e * b.x, y: u * u * p1.y + 2 * u * e * c.y + e * e * b.y }, 1 + (end - 1) * e), offset: (leave + TRAVEL * t) / total });
     }
     el.animate(frames, { duration: total, fill: "both" }).finished.then(() => {
+      if (stopped) return;
       el.remove(); onLand(i);
       if (--left === 0) layer.remove();
     }, () => {});
   }
+  return () => { stopped = true; layer.remove(); };
 }
