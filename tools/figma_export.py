@@ -92,7 +92,7 @@ Game revision {revision}
 The plugin adds one page, Bubble Burst, organised like the studio template and at its sizes:
 Assets to export, Components, UI screens (each screen a 1080 x 1920 component) and Visualization
 (the screens again at 1080 x 2400 and at the tablet's 1440 x 1920). Screens the template has no
-counterpart for are listed under Bubble Burst only, with their own Visualization. It uses Nunito
+counterpart for are listed under Bubble Burst only, with their own Visualization. It uses Baloo 2
 for editable text, keeps the painted artwork as image components, and, when the file has the
 "Page  template" page, uses that template's buttons (Btn_green, Btn_ad, Btn_close...).
 Existing pages are preserved. The same capture can be run again without creating duplicates.

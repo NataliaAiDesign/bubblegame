@@ -1,124 +1,128 @@
 {
-  "about": "The painted artwork of Bubble Burst: Dragon Rescue. Until it is made, the app draws each piece as a simple SVG (app/src/ui/art.js), so every screen works without it. Each asset here has the prompt that makes it (tools/art.py sends them to OpenAI's image API; or paste the prompt into ChatGPT and save the picture as app/art/<id>.png), the size it is drawn at in the app (points, 1 pt = 1 px on the 393-wide stage), and the SVG component it replaces. Pictures are illustrations: in Figma they are image fills, not vectors, and they carry no colour tokens.",
-  "style": "Soft 3D casual-game illustration for Bubble Burst: Dragon Rescue. Rounded, clean silhouettes with frosted blue, lavender and teal reflected light, subdued highlights and warm gold accents. The world is a luminous crystal archipelago. Friendly for all ages. Centered subject, fully inside the frame with a small margin, on a fully transparent background. No text, no letters, no watermark, no border, no drop shadow on the background.",
-  "palette": "Deep night purples (#1a0f52, #2b1880, #4a32c4), warm pink dawn (#ff8fd0), bubble colours red #ff3b57, orange #ff8a1f, yellow #ffd21f, green #3fd94a, blue #2e95ff, purple #a04dff, teal accents #3fe0d0, cream #fff8ec, gold coins #ffd21f to #c79100.",
+  "about": "The painted artwork of Bubble Burst: Dragon Rescue, from the Figma file's \"new design\" page. Until a picture is made, the app draws a simple SVG stand-in (app/src/ui/art.js), so every screen works without it. Each asset has the prompt that would remake it (tools/art.py sends them to OpenAI's image API), the size it is drawn at in the app (points, 1 pt = 1 px on the 393-wide stage), and the component it is part of. Pictures are illustrations: in Figma they are image fills, not vectors, and they carry no colour tokens.",
+  "style": "Glossy soft-3D casual-game illustration for Bubble Burst: Dragon Rescue. Rounded, chunky shapes with bright specular highlights. The world is a night forest by a glowing lake: deep royal blues, teal canopies, violet flowers, warm gold light. The mascot is an orange baby dragon with a pink crest, violet wings and green eyes. Friendly for all ages. Centered subject, fully inside the frame with a small margin, on a fully transparent background. No text, no letters, no watermark, no border, no drop shadow on the background.",
+  "palette": "Royal night blues (#101a6d, #22369a, #4647dd), sky glints (#66bffd), teal canopy greens, violet (#a04dff), the dragon's orange (#ff8a1f) and pink crest, bubble colours red #ff3b57, orange #ff8a1f, yellow #ffd21f, green #3fd94a, blue #2e95ff, purple #a04dff, gold #ffd015 to #f38e00.",
   "out": "app/art",
   "assets": [
     {
-      "id": "dragon-idle", "replaces": "Dragon mood=idle", "size": [116, 116], "gen": "1024x1024",
-      "prompt": "A baby dragon mascot sitting upright and facing the viewer, holding its front paws together in front of its chest as if about to throw a ball. Purple body (#a04dff) with a cream-yellow striped belly, small teal wings (#3fe0d0), two tiny cream horns, a short curled tail, huge shiny eyes, a small happy smile. Full body."
+      "id": "dragon-idle", "replaces": "Dragon mood=idle", "size": [150, 185], "gen": "1024x1024",
+      "prompt": "An orange baby dragon mascot standing upright, waving one paw at the viewer with a big open smile. Peach-orange body with a cream belly, a crest of pink and coral feathery spikes, small violet wings, huge green eyes, freckles on the cheeks. Full body."
     },
     {
-      "id": "dragon-happy", "replaces": "Dragon mood=happy", "size": [116, 116], "gen": "1024x1024",
-      "prompt": "The same baby purple dragon mascot (purple body, cream striped belly, teal wings, tiny cream horns, curled tail), cheering: eyes closed in happy arcs, mouth open in a big grin, wings spread wide, paws raised. Full body."
+      "id": "dragon-happy", "replaces": "Dragon mood=happy", "size": [150, 185], "gen": "1024x1024",
+      "prompt": "The same orange baby dragon (cream belly, pink crest, violet wings, green eyes), cheering: eyes closed in happy arcs, mouth wide open, both paws raised, hopping. Full body."
     },
     {
-      "id": "dragon-sad", "replaces": "Dragon mood=sad", "size": [116, 116], "gen": "1024x1024",
-      "prompt": "The same baby purple dragon mascot (purple body, cream striped belly, teal wings, tiny cream horns, curled tail), sad and pouting: big watery eyes, droopy wings, small frown, looking up at the viewer. Full body."
+      "id": "dragon-sad", "replaces": "Dragon mood=sad", "size": [150, 185], "gen": "1024x1024",
+      "prompt": "The same orange baby dragon (cream belly, pink crest, violet wings, green eyes), sad: paws clasped at the chest, a tear on one cheek, a small frown, looking up at the viewer. Full body."
     },
     {
-      "id": "egg-red", "replaces": "Egg tint=r", "size": [44, 52], "gen": "1024x1024",
-      "prompt": "A single glossy dragon egg standing upright, cream-white shell with rounded red spots (#ff3b57), soft warm glow around it, a few tiny sparkles."
+      "id": "dragon-wondering", "replaces": "Dragon mood=wondering", "size": [150, 185], "gen": "1024x1024",
+      "prompt": "The same orange baby dragon (cream belly, pink crest, violet wings, green eyes), unsure: one paw at the chin, eyebrows raised, a small round mouth, wondering. Full body."
     },
     {
-      "id": "egg-yellow", "replaces": "Egg tint=y", "size": [44, 52], "gen": "1024x1024",
-      "prompt": "A single glossy dragon egg standing upright, cream-white shell with rounded golden-yellow spots (#ffd21f), soft warm glow around it, a few tiny sparkles."
+      "id": "dragon-flying", "replaces": "Dragon pose=flying (the journey map's guide)", "size": [108, 134], "gen": "1024x1024",
+      "prompt": "The same orange baby dragon flying to the right with violet wings spread, waving, its curled tail behind it. Full body."
     },
     {
-      "id": "egg-blue", "replaces": "Egg tint=b", "size": [44, 52], "gen": "1024x1024",
-      "prompt": "A single glossy dragon egg standing upright, cream-white shell with rounded sky-blue spots (#2e95ff), soft warm glow around it, a few tiny sparkles."
+      "id": "dragon-shooter", "replaces": "Dragon pose=shooter (gameplay)", "size": [100, 125], "gen": "1024x1024",
+      "prompt": "The same orange baby dragon seen from the front, sitting, holding both paws up in front of its chest as if cradling a ball, a soft shadow under its feet. Full body."
     },
     {
-      "id": "egg-flying", "replaces": "Egg wings=true", "size": [64, 52], "gen": "1536x1024",
-      "prompt": "A cute cream dragon egg with purple spots and two small feathered white wings flapping, flying to the right, a short sparkle trail behind it."
+      "id": "egg-red", "replaces": "Egg tint=r", "size": [25, 30], "gen": "1024x1024",
+      "prompt": "A single glossy dragon egg standing upright, cream shell with big rounded red spots, a faint pearly rim light."
     },
     {
-      "id": "nest", "replaces": "Nest (the eyrie)", "size": [100, 44], "gen": "1536x1024",
-      "prompt": "A cosy round bird-style nest woven from warm brown twigs and straw, seen slightly from above and in front, empty, wide and shallow, a few soft feathers on the rim."
+      "id": "egg-yellow", "replaces": "Egg tint=y", "size": [25, 30], "gen": "1024x1024",
+      "prompt": "A single glossy dragon egg standing upright, cream shell with rounded golden-orange spots, a faint pearly rim light."
     },
     {
-      "id": "coin", "replaces": "Coin", "size": [36, 36], "gen": "1024x1024",
-      "prompt": "A single shiny gold game coin seen from the front, thick rim, an embossed small dragon-egg emblem in the middle, bright specular highlight and a tiny sparkle."
+      "id": "egg-teal", "replaces": "Egg tint=b", "size": [25, 30], "gen": "1024x1024",
+      "prompt": "A single glossy dragon egg standing upright, cream shell with big rounded teal spots, a faint pearly rim light."
     },
     {
-      "id": "chest-closed", "replaces": "Chest open=false", "size": [92, 80], "gen": "1024x1024",
-      "prompt": "A closed silver-blue and indigo ceramic chest with restrained gold metal bands and an aqua diamond latch, viewed in rounded three-quarter perspective."
+      "id": "coin", "replaces": "Coin", "size": [28, 28], "gen": "1024x1024",
+      "prompt": "A single shiny gold game coin seen from the front, thick rim, an embossed dollar sign in the middle, bright specular highlight."
     },
     {
-      "id": "chest-open", "replaces": "Chest open=true", "size": [120, 104], "gen": "1024x1024",
-      "prompt": "The same silver-blue and indigo chest with gold bands and an aqua diamond latch, open to reveal three cream dragon eggs lit by soft golden light."
+      "id": "star", "replaces": "Star", "size": [40, 40], "gen": "1024x1024",
+      "prompt": "A plump, glossy, rounded five-point star in warm yellow with an orange rim, soft and toy-like."
     },
     {
-      "id": "island-dawn", "replaces": "Island kind=dawn", "size": [140, 90], "gen": "1536x1024",
-      "prompt": "An oval floating stepping stone: pale sandstone, mint meadow grass, small cyan crystals along the far edge, and a tapered underside with a clear place for a level marker."
+      "id": "streak-fire", "replaces": "Streak flame", "size": [73, 80], "gen": "1024x1024",
+      "prompt": "A chunky cartoon flame, red-orange outside and a yellow core, glossy, with room in the middle for a white number."
     },
     {
-      "id": "island-ember", "replaces": "Island kind=ember", "size": [140, 90], "gen": "1536x1024",
-      "prompt": "An oval floating stepping stone: lavender basalt with warm amber seams, tiny coral crystals, and a clear place for a level marker."
+      "id": "chest-closed", "replaces": "Chest open=false", "size": [190, 173], "gen": "1024x1024",
+      "prompt": "A closed porcelain chest, white with indigo leaf patterns, gold rims and an aqua diamond latch, in rounded three-quarter view."
     },
     {
-      "id": "island-moon", "replaces": "Island kind=moon", "size": [140, 90], "gen": "1536x1024",
-      "prompt": "An oval floating stepping stone: periwinkle slate, frosted silvery moss, blue crystals and a clear place for a level marker."
+      "id": "chest-open", "replaces": "Chest open=true", "size": [190, 204], "gen": "1024x1024",
+      "prompt": "The same porcelain chest with indigo patterns and gold rims, open, three cream eggs with red spots inside, lit by warm golden light."
     },
     {
-      "id": "landmark-dawn", "replaces": "Island kind=dawn landmark=true", "size": [192, 189], "gen": "1024x1024",
-      "prompt": "Sunny Shores: a floating grass terrace with a sandstone arch, cyan crystals, and a small waterfall spilling off its edge."
+      "id": "pu-swap", "replaces": "PowerupIcon kind=swap", "size": [38, 38], "gen": "1024x1024",
+      "prompt": "A game power-up icon: a round gold-rimmed button split into red, green, blue and yellow quarters with two curved white arrows circling."
     },
     {
-      "id": "landmark-ember", "replaces": "Island kind=ember landmark=true", "size": [192, 189], "gen": "1024x1024",
-      "prompt": "Emberpeak: a tiny volcanic arch with warm peach light in its hollow, coral crystals and terraced purple rock."
+      "id": "pu-rainbow", "replaces": "PowerupIcon kind=rainbow", "size": [38, 38], "gen": "1024x1024",
+      "prompt": "A game power-up icon: one glossy round bubble swirled with all rainbow colours, bright highlight."
     },
     {
-      "id": "landmark-moon", "replaces": "Island kind=moon landmark=true", "size": [192, 189], "gen": "1024x1024",
-      "prompt": "Moonlit Isles: a periwinkle slate ledge with two glowing teal crystal clusters, a silver arch and lavender moss."
+      "id": "pu-fire", "replaces": "PowerupIcon kind=fire", "size": [38, 38], "gen": "1024x1024",
+      "prompt": "A game power-up icon: a chunky glossy flame, red-orange outside and yellow inside."
     },
     {
-      "id": "pu-swap", "replaces": "PowerupIcon kind=swap", "size": [40, 40], "gen": "1024x1024",
-      "prompt": "A game power-up icon: a round colour wheel made of six glossy segments (red, orange, yellow, green, blue, purple) with two curved white arrows circling it."
+      "id": "pu-mega", "replaces": "PowerupIcon kind=mega", "size": [38, 38], "gen": "1024x1024",
+      "prompt": "A game power-up icon: a round glossy purple bomb with a gold star on it and a short fuse on top."
     },
     {
-      "id": "pu-rainbow", "replaces": "PowerupIcon kind=rainbow", "size": [40, 40], "gen": "1024x1024",
-      "prompt": "A game power-up icon: one glossy round bubble swirled with all rainbow colours, bright highlight, tiny sparkles."
+      "id": "pu-plus10", "replaces": "PowerupIcon kind=plus10", "size": [38, 38], "gen": "1024x1024",
+      "prompt": "A game power-up icon: three glossy bubbles (red, blue, yellow) with a bold green plus sign in front. No numbers or letters."
     },
     {
-      "id": "pu-fire", "replaces": "PowerupIcon kind=fire", "size": [40, 40], "gen": "1024x1024",
-      "prompt": "A game power-up icon: a chunky stylised flame, orange outside, yellow then white-hot core, soft glow."
+      "id": "level-glass", "replaces": "Map/Node state=Open", "size": [86, 86], "gen": "1024x1024",
+      "prompt": "A clear blue glass bubble with an iridescent pink and cyan rim and a soft white highlight, empty inside."
     },
     {
-      "id": "pu-mega", "replaces": "PowerupIcon kind=mega", "size": [40, 40], "gen": "1024x1024",
-      "prompt": "A game power-up icon: a big glossy purple bubble with a gold star inside and a lit fuse on top like a cartoon bomb, sparks flying."
+      "id": "level-gold", "replaces": "Map/Node state=Current", "size": [100, 100], "gen": "1024x1024",
+      "prompt": "A glowing golden glass bubble with a bright rim and a soft white highlight, empty inside."
     },
     {
-      "id": "pu-plus10", "replaces": "PowerupIcon kind=plus10", "size": [40, 40], "gen": "1024x1024",
-      "prompt": "A game power-up icon: a small stack of three glossy bubbles (red, blue, yellow) with a bold green plus sign beside them. No numbers or letters."
+      "id": "level-dim", "replaces": "Map/Node state=Locked", "size": [86, 86], "gen": "1024x1024",
+      "prompt": "A faint, mostly transparent glass bubble with a lavender rim, empty inside."
     },
     {
-      "id": "title-wordmark", "replaces": "The Bubble Burst wordmark on the title, loading screen, and website", "size": [307, 128], "gen": "1536x1024",
-      "prompt": "Original sculpted wordmark on transparent alpha. Exact words Bubble BURST, stacked closely in ice cyan and honey gold with deep indigo depth, a little lavender dragon-tail curl and a few glass bubbles. No subtitle or backdrop."
+      "id": "trail-light", "replaces": "Map/Path light", "size": [24, 24], "gen": "1024x1024",
+      "prompt": "A tiny warm golden point of light with a soft glow, on transparent."
     },
     {
-      "id": "title-terrace", "replaces": "The title screen's backdrop", "size": [393, 852], "gen": "1024x1536", "opaque": true,
-      "prompt": "The original purple baby dragon sits on a sunlit crystal-island terrace. Feet and tail rest on a broad sandstone shelf with natural contact shadows. Aqua crystals, soft flowers and misty floating islands frame the scene, with a clear blue top third for live title text."
+      "id": "ripple", "replaces": "Map/Node ripple (under the current level)", "size": [175, 111], "gen": "1536x1024",
+      "prompt": "Glowing iridescent water rings on a dark lake and the blurred reflection of a golden bubble below them, seen from a low angle."
+    },
+    {
+      "id": "ribbon-pink", "replaces": "Popup ribbon (You won!)", "size": [410, 138], "gen": "1536x1024",
+      "prompt": "A blank horizontal satin title ribbon with folded ends, glossy magenta-pink, on transparent. The central face clear for live text."
+    },
+    {
+      "id": "confetti", "replaces": "Confetti (win and chest)", "size": [316, 158], "gen": "1536x1024",
+      "prompt": "Sparse celebratory confetti: a few curled ribbons, small iridescent bubbles and white glints, on transparent, open in the middle."
+    },
+    {
+      "id": "hatchling-bubble", "replaces": "Loading hero", "size": [262, 259], "gen": "1024x1024",
+      "prompt": "The orange baby dragon peeking out of a cracked cream egg with teal spots, inside a large clear iridescent soap bubble."
+    },
+    {
+      "id": "title-wordmark", "replaces": "The Bubble Burst wordmark (loading screen, website)", "size": [290, 164], "gen": "1536x1024",
+      "prompt": "Original sculpted wordmark: Bubble in glossy sky blue over BURST in orange-gold with a flame on the T, a pink ribbon underneath reading DRAGON RESCUE, a few soap bubbles."
+    },
+    {
+      "id": "studio-logo", "replaces": "The studio's logo on the loading screen", "size": [146, 32], "gen": "1536x1024",
+      "prompt": "The studio's white wordmark logo with a soft drop shadow, on transparent."
     },
     {
       "id": "sky", "replaces": "the .sky background of every screen", "size": [393, 852], "gen": "1024x1536", "opaque": true,
-      "prompt": "A vertical, full-bleed crystal-sky archipelago at blue hour, with floating islands, aqua crystals at the outer edges, blue-lavender clouds and a warm horizon. The central play area is calm, with no characters, props, text or interface."
-    },
-    {
-      "id": "ribbon-sky", "replaces": "Popup ribbon tone=Info", "size": [354, 99], "gen": "1536x1024",
-      "prompt": "A blank horizontal arched fabric title ribbon with tucked folded ends on a transparent background. Ocean blue satin with small aquamarine crystals at the folded ends. Keep the central face clear for live text."
-    },
-    {
-      "id": "ribbon-gold", "replaces": "Popup ribbon tone=Win", "size": [354, 99], "gen": "1536x1024",
-      "prompt": "A blank horizontal arched fabric title ribbon with tucked folded ends on a transparent background. Amber satin with honey-gold crystals and warm ochre folds. Keep the central face clear for live text."
-    },
-    {
-      "id": "ribbon-violet", "replaces": "Popup ribbon tone=Lose and Debug", "size": [354, 99], "gen": "1536x1024",
-      "prompt": "A blank horizontal arched fabric title ribbon with tucked folded ends on a transparent background. Lavender satin with amethyst crystals and deep plum folds. Keep the central face clear for live text."
-    },
-    {
-      "id": "ribbon-coral", "replaces": "Popup ribbon tone=Warn", "size": [354, 99], "gen": "1536x1024",
-      "prompt": "A blank horizontal arched fabric title ribbon with tucked folded ends on a transparent background. Warm coral satin with rosy crystals and darker folded ends. Keep the central face clear for live text."
+      "prompt": "A vertical, full-bleed night forest lake: tall trees with round teal canopies on both sides, violet flowers, small floating islands in a deep blue sky and a calm glowing lake in the lower half. No characters, text or interface."
     }
   ]
 }

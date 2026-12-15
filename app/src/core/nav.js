@@ -1,13 +1,13 @@
-/* Navigation: screens are layers that slide over each other, the way a native app's do, and the address (#/map) says where you are,
+/* Navigation: screens are layers that slide over each other, the way a native app's do, and the address (#/play/3) says where you are,
    so a link, a home-screen shortcut and the system back all work. Written after the BestPlay app's (natalivm/design-system, app/src/core/nav.js).
 
-   A path is a stack: /map/play/3 is the title, then the map, then level 3. Back from a direct level link still leads to the map. Screens are Preact components; a route is { pattern, screen }, and pattern may have :params.
+   A path is a stack: /play/3 is the journey map, then level 3. Back from a direct level link still leads to the map. Screens are Preact components; a route is { pattern, screen }, and pattern may have :params.
 
      const nav = createNav(layersEl, routes)
-     nav.go("/map")          push (adds a history entry)
+     nav.go("/play/4")       push (adds a history entry)
      nav.back()                 pop
-     nav.replace("/map/play/4")     swap the top screen, without an animation
-     nav.home()                 back to the title
+     nav.replace("/play/5")  swap the top screen, without an animation
+     nav.home()                 back to the journey map
      nav.path / nav.route       where we are; nav.subscribe(fn) hears every change (core/store.js)
 
    Framed (the website's phone), the app adds no history entries: the frame's history is the page's, so a step back could land on one of

@@ -1,5 +1,5 @@
 /* The app starts here: the stage, the screens and their routes, the popups and the ad layer over them, the updates, and the end of the
-   loading screen. Navigation: title -> journey map -> level -> journey map. No pre-level screen, no lives. ?frame=<id> opens the app on a frame of design-system/frames.json (core/frames-run.js). */
+   loading screen. Navigation: loading -> journey map -> level -> journey map. No pre-level screen, no lives. ?frame=<id> opens the app on a frame of design-system/frames.json (core/frames-run.js). */
 import { html, render, useEffect, useState } from "../vendor/htm-preact.js";
 import { createNav } from "./core/nav.js";
 import { startStage } from "./core/stage.js";
@@ -9,7 +9,6 @@ import { popups } from "./core/popups.js";
 import { save } from "./core/save.js";
 import { useStore } from "./core/store.js";
 import { showFrame } from "./core/frames-run.js";
-import { Title } from "./screens/title.js";
 import { Home } from "./screens/home.js";
 import { Game } from "./screens/game.js";
 import { POPUPS, setPopupNav } from "./screens/popups.js";
@@ -21,14 +20,13 @@ const overlay = document.getElementById("overlay");
 startStage(app, stage);
 
 const routes = [
-  { pattern: "/", screen: Title },
-  { pattern: "/map", screen: Home },
-  { pattern: "/map/play/:n", screen: Game },
+  { pattern: "/", screen: Home },
+  { pattern: "/play/:n", screen: Game },
 ];
 const frame = new URLSearchParams(location.search).get("frame");
 if (frame) history.replaceState(null, "", "#/");
-// Keep older level links working, with the journey map as their parent.
-const levelPath = (path) => /^\/play\/\d+$/.test(path) ? "/map" + path : path;
+// Keep older links working: the journey map was /map, a level /map/play/n.
+const levelPath = (path) => path.replace(/^\/map(?=\/|$)/, "") || "/";
 const nav = createNav(layers, routes, levelPath);
 setPopupNav(nav);
 

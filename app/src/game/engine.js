@@ -10,8 +10,8 @@
      game.addShots(k, how)    +10 bubbles or Continue: k bubbles that never count as shots left for eggs
      game.launcher            where shots start, in board points: the game screen sets it from its layout
 
-   Eggs (design document, "Dragon eggs and the eyrie"): egg i is in reach while the level's own shots left are at least
-   eggThresholds[i] of its start; it flies to the eyrie when eggRescue[i] of the board is cleared. On a win the eggs are the thresholds
+   Eggs (design document, "Dragon eggs"): egg i is in reach while the level's own shots left are at least
+   eggThresholds[i] of its start; it lights up in the egg bar (rescued) when eggRescue[i] of the board is cleared. On a win the eggs are the thresholds
    still met. The shot moves in a requestAnimationFrame loop drawn straight from game.onFrame (no Preact render a frame). */
 import { createStore } from "../core/store.js";
 import { seeded, pick } from "../core/rng.js";
@@ -41,8 +41,10 @@ export const game = {
   armed: null,                      // rainbow | fire | mega, for the next shot
   picker: false,                    // Swap colour's picker is open
   fx: [],                           // [{ id, kind, x, y, color, delay }]: pops, drops, cracks, the fire beam, the blast
-  rescued: 0,                       // eggs that have flown to the eyrie
+  rescued: 0,                       // eggs rescued so far (lit in the egg bar)
   eggsWon: 0, coinsWon: 0, continues: 0, plus10Used: 0,
+  streakReward: null,               // the powerup this win's streak earned (save.won), or null
+  lostStreak: 0,                    // the streak this level's give-up ended (failLevel)
   launcher: { x: B.BOARD_W / 2, y: 560 },
   shake: 0,
 
@@ -61,7 +63,7 @@ export const game = {
     Object.assign(game, {
       level: lv, board: B.createBoard(lv), own: lv.shots, extra: 0, phase: "ready",
       angle: null, guide: null, shot: null, armed: null, picker: false, fx: [], rescued: 0,
-      eggsWon: 0, coinsWon: 0, continues: 0, plus10Used: 0, shake: 0,
+      eggsWon: 0, coinsWon: 0, continues: 0, plus10Used: 0, shake: 0, streakReward: null, lostStreak: 0,
     });
     game.board.maxRow = game.maxRow || 11;
     game.total = B.count(game.board);
@@ -70,7 +72,8 @@ export const game = {
     track("game_start", { level: n, attempt: attempt[n], bubbles: lv.shots, colours: lv.colors.length, obstacles: /[A-Zx]/.test(lv.rows.join("")), coins: save.coins });
     store.emit();
   },
-  restart() { game.start(game.level.n); },
+  /** play this level again; giving up a level not won ends the win streak */
+  restart() { if (game.phase !== "won") save.breakStreak(); game.start(game.level.n); },
 
   /** the game screen's layout: the playfield is h points tall; the launcher sits near its foot and the board may grow down to above it */
   fit(h) {
@@ -265,7 +268,7 @@ function after() {
   store.emit();
 }
 
-// eggs fly to the eyrie as the board clears
+// eggs are rescued as the board clears
 function rescue(quiet) {
   const at = config.get().eggRescue, before = game.rescued;
   game.rescued = at.filter((x) => game.cleared >= x - 1e-9).length;
@@ -291,10 +294,11 @@ function check(now) {
     game.rescued = 3;
     game.eggsWon = game.eggsInReach;
     game.coinsWon = config.get().coinsPerWin;
-    save.won(game.level.n, game.eggsWon);
+    game.streakReward = save.won(game.level.n, game.eggsWon);
     save.addCoins(game.coinsWon);
     track("game_end", { level: game.level.n, result: "win", shots_left: game.own, eggs: game.eggsWon, continues: game.continues });
     track("resource_source", { resource: "coins", amount: game.coinsWon, source: "win" });
+    if (game.streakReward) track("resource_source", { resource: game.streakReward, amount: config.get().streak.count, source: "streak" });
     setTimeout(() => { sound.win(); if (game.phase === "won") popups.open("complete"); }, wait);
   } else if (game.shots <= 0) {
     game.phase = "lost";
@@ -307,8 +311,10 @@ function check(now) {
   store.emit();
 }
 
-/** the level is given up: Level failed (from Continue?'s X, or Leave level?) */
+/** the level is given up (Continue's Home or Restart, or Exit?): the win streak ends */
 export function failLevel(how) {
+  game.lostStreak = save.streak;
+  save.breakStreak();
   track("game_end", { level: game.level.n, result: how, shots_left: game.own, cleared: Math.round(game.cleared * 100), continues: game.continues });
   game.phase = "lost";
   store.emit();

@@ -3,38 +3,44 @@
    the levels are seeded, and the sample is set here. tools/build.py checks that every frame in frames.json has its line here. */
 import { save } from "./save.js";
 import { popups } from "./popups.js";
-import { game } from "../game/engine.js";
+import { game, failLevel } from "../game/engine.js";
 
 const later = (f, ms = 120) => new Promise((r) => setTimeout(() => { f(); r(); }, ms));
-function play(nav, n) { game.start(n); game.prepared = n; nav.replace("/map/play/" + n); return later(() => {}); }
-const home = (nav, sample) => { save.sample(sample); nav.replace("/map"); };
+function play(nav, n) { game.start(n); game.prepared = n; nav.replace("/play/" + n); return later(() => {}); }
+const home = (nav, sample) => { save.sample(sample); nav.replace("/"); };
+const MID = { level: 12, coins: 650, chestEggs: 17, streak: 5 };   // a player some way in: the journey map's frames and most popups'
+const level = (n, more) => ({ ...MID, level: n, ...more });
 
 export const SETUPS = {
   "loading": () => { document.getElementById("app").classList.add("hold-splash"); },
-  "title": () => {},
   "home-first": (nav) => home(nav, { level: 1, coins: 200, chestEggs: 0, fresh: true }),
-  "home": (nav) => home(nav, { level: 12, coins: 1240, chestEggs: 17 }),
-  "map-moon": (nav) => home(nav, { level: 22, coins: 1240, chestEggs: 17 }),
-  "settings": (nav) => { home(nav, { level: 12, coins: 1240, chestEggs: 17 }); popups.open("settings"); },
+  "home": (nav) => home(nav, MID),
+  "home-end": (nav) => home(nav, level(30, { coins: 2480, chestEggs: 22, streak: 18 })),
+  "settings": (nav) => { home(nav, MID); popups.open("settings"); },
+  "streak": (nav) => { home(nav, MID); popups.open("streak"); },
   "game-tutorial": async (nav) => { save.sample({ level: 1, coins: 200, chestEggs: 0, fresh: true }); await play(nav, 1); },
-  "game-start": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); },
-  "game-aim": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.aim(-0.62); },
-  "game-eggs": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0.74, 20); },
-  "game-low": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0.5, 4); },
-  "game-picker": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.arm("swap"); },
-  "game-fire": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.arm("fire"); game.aim(0.18); },
-  "game-obstacles": async (nav) => { save.sample({ level: 27, coins: 1240 }); await play(nav, 27); },
-  "game-hint": async (nav) => { save.sample({ level: 6, coins: 480, chestEggs: 4 }); await play(nav, 6); },
-  "complete": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0, 26); game.end("win"); await later(() => popups.open("complete"), 50); },
-  "continue": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0.6, 0); game.rescued = 1; game.end("lose"); await later(() => popups.open("continue"), 50); },
-  "failed": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0.4, 0); game.end("lose"); await later(() => popups.open("failed"), 50); },
-  "leave": async (nav) => { save.sample({ level: 12, coins: 1240 }); await play(nav, 12); game.thin(0.4, 22); popups.open("leave"); },
-  "buy": async (nav) => { save.sample({ level: 12, coins: 1240, owned: { mega: 0 } }); await play(nav, 12); popups.open("buy", { powerup: "mega" }); },
+  "game-start": async (nav) => { save.sample(MID); await play(nav, 12); },
+  "game-aim": async (nav) => { save.sample(MID); await play(nav, 12); game.aim(-0.62); },
+  "game-eggs": async (nav) => { save.sample(MID); await play(nav, 12); game.thin(0.74, 20); },
+  "game-low": async (nav) => { save.sample(MID); await play(nav, 12); game.thin(0.5, 4); },
+  "game-picker": async (nav) => { save.sample(MID); await play(nav, 12); game.arm("swap"); },
+  "game-fire": async (nav) => { save.sample(MID); await play(nav, 12); game.arm("fire"); game.aim(0.18); },
+  "game-obstacles": async (nav) => { save.sample(level(27)); await play(nav, 27); },
+  "game-hint": async (nav) => { save.sample(level(6, { coins: 480, chestEggs: 4 })); await play(nav, 6); },
+  "complete": async (nav) => { save.sample(level(12, { streak: 4 })); await play(nav, 12); game.thin(0, 26); game.end("win"); await later(() => popups.open("complete"), 50); },
+  "continue": async (nav) => { save.sample(MID); await play(nav, 12); game.thin(0.6, 0); game.rescued = 1; game.end("lose"); await later(() => popups.open("continue"), 50); },
+  "failed": async (nav) => { save.sample(MID); await play(nav, 12); game.thin(0.4, 0); game.end("lose"); await later(() => { failLevel("lose"); popups.open("failed"); }, 50); },
+  "leave": async (nav) => { save.sample(MID); await play(nav, 12); game.thin(0.4, 22); popups.open("leave"); },
+  "exit": async (nav) => { save.sample(MID); await play(nav, 12); game.thin(0.4, 22); popups.open("exit"); },
+  "restart": async (nav) => { save.sample(MID); await play(nav, 12); game.thin(0.4, 22); popups.open("restart"); },
+  "buy": async (nav) => { save.sample(level(12, { owned: { mega: 0 } })); await play(nav, 12); popups.open("buy", { powerup: "mega" }); },
   "chest-locked": (nav) => { home(nav, { level: 1, coins: 200, chestEggs: 0, fresh: true }); popups.open("chest-info"); },
-  "chest-info": (nav) => { home(nav, { level: 12, coins: 1240, chestEggs: 17 }); popups.open("chest-info"); },
-  "chest-open": (nav) => { home(nav, { level: 12, coins: 1240, chestEggs: 17 }); save.setChest(25); popups.open("chest-open"); },
-  "rate": (nav) => { home(nav, { level: 9, coins: 860, chestEggs: 9 }); popups.open("rate", { level: 8 }); },
-  "debug": (nav) => { home(nav, { level: 12, coins: 1240, chestEggs: 17 }); popups.open("debug"); },
+  "chest-info": (nav) => { home(nav, MID); popups.open("chest-info"); },
+  "chest-opening": (nav) => { home(nav, MID); save.setChest(25); popups.open("chest-open", { stage: "closed" }); },
+  "chest-open": (nav) => { home(nav, MID); save.setChest(25); popups.open("chest-open", { stage: "open" }); },
+  "chest-doubled": (nav) => { home(nav, MID); save.setChest(25); popups.open("chest-open", { stage: "doubled" }); },
+  "rate": (nav) => { home(nav, level(9, { coins: 860, chestEggs: 9 })); popups.open("rate", { level: 8 }); },
+  "debug": (nav) => { home(nav, MID); popups.open("debug"); },
 };
 
 export async function showFrame(id, nav) {

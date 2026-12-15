@@ -12,9 +12,9 @@ colour, text style and component in the app is one the Figma file will have, und
   `<group>/<shade>`), including the alpha ones (`alpha/white-30`). No hex in CSS or JS and no colour keywords (a mask's `black` is not a colour). A palette
   colour at an opacity is fine (`color-mix(in srgb, var(--p-x) 40%, transparent)`: in Figma, the variable with an opacity); a mix
   of two palette colours is not. A new colour goes into the palette only when a new state needs one it does not have.
-- **Type styles only.** Nunito in Bold (700), ExtraBold (800) and Black (900) at the sizes in tokens.json, as the classes
-  `t-<weight>-<size>` (`t-black-48`, `t-extrabold-20`, `t-bold-14`). No other size or weight; a text takes the nearest style.
-  Figma names them `Nunito/Black/48` and so on.
+- **Type styles only.** Baloo 2 in Bold (700) and ExtraBold (800) at the sizes in tokens.json, as the classes
+  `t-<weight>-<size>` (`t-extrabold-36`, `t-extrabold-20`, `t-bold-14`). No other size or weight; a text takes the nearest style.
+  Figma names them `Baloo 2/ExtraBold/36` and so on.
 - The stage is 393 points wide and scaled to the window: 1 CSS px = 1 Figma pt. Sizes in CSS are the Figma sizes.
 
 ## Components
@@ -42,7 +42,7 @@ colour, text style and component in the app is one the Figma file will have, und
 
 ## Art
 
-- Illustrations (the dragon, eggs, coin, chest, islands, nest, powerup icons, the sky) are pictures once painted: Figma image
+- Illustrations (the dragon, eggs, coin, chest, level bubbles, the flame, powerup icons, the sky) are pictures once painted: Figma image
   fills, no tokens. `design-system/art.json` holds each one's prompt and size; `app/src/ui/art.js` draws the SVG stand-in until
   `app/art/<id>.png` exists.
 

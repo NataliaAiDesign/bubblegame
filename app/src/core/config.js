@@ -7,13 +7,15 @@ export const DEFAULTS = {
   aimBounces: 1,                      // the aim line bounces once off each wall
   freeSwap: true,                     // tap the dragon: loaded and next swap
   eggThresholds: [0.2, 0.5, 0.8],     // shots left at the win (of the level's own) for egg 1, 2 and 3
-  eggRescue: [0.35, 0.7, 1],          // share of the board cleared when each egg flies to the eyrie
+  eggRescue: [0.35, 0.7, 1],          // share of the board cleared when each egg is rescued (lights up in the egg bar)
   coinsPerWin: 20, doubleCoins: true, startCoins: 200,
   continueBubbles: 5, continuePrice: [100, 200], maxContinues: 2,
   plus10At: 5, plus10MaxUses: 1,
   megaRings: 2, fireBounce: false,
   chestEggs: 25, chestDays: 3, chestUnlock: 5, chestRewards: { coins: 100, fire: 1, rainbow: 1 },
   rateUsLevels: [8, 25],
+  streak: { every: 10, powerup: "fire", count: 1 },   // wins in a row that earn the streak reward, and the reward
+  legal: { terms: "", privacy: "" },  // Settings' Terms and conditions and Privacy policy pages (empty: not yet written)
   interstitials: { afterWin: true, afterFail: true, afterLeave: true },
   powerups: {
     swap:    { unlock: 3,  free: 2, price: 60 },

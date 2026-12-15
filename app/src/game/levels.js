@@ -53,11 +53,3 @@ export const LEVELS = [
 ].map((l, i) => ({ ...l, n: i + 1, seed: 7919 * (i + 1) }));
 
 export const level = (n) => LEVELS[Math.min(Math.max(1, n | 0), LEVELS.length) - 1];
-
-/** the journey's islands: a themed island every 10 levels on the map (the document says every [20]: tbd) */
-export const ISLANDS = [
-  { from: 1, name: "Sunny Shores", sky: "dawn" },
-  { from: 11, name: "Emberpeak", sky: "ember" },
-  { from: 21, name: "Moonlit Isles", sky: "moon" },
-];
-export const islandOf = (n) => [...ISLANDS].reverse().find((i) => n >= i.from);

@@ -1,21 +1,35 @@
 /* Bubble Burst design system: generated from design-system/tokens.json by tools/build.py. Do not edit. */
 :root {
-  --p-leaf-300: #daf787;
-  --p-leaf-500: #8bdb44;
-  --p-leaf-800: #397726;
+  --p-royal-300: #66bffd;
+  --p-royal-500: #4647dd;
+  --p-royal-700: #22369a;
+  --p-royal-900: #101a6d;
+  --p-cobalt-300: #5e8dfa;
+  --p-cobalt-500: #1653e3;
+  --p-jewel-400: #6f70fd;
+  --p-jewel-500: #564cec;
+  --p-jewel-700: #653abd;
+  --p-azure-400: #00b2fe;
+  --p-azure-500: #01aaf4;
+  --p-azure-700: #006ea5;
+  --p-azure-900: #044565;
+  --p-amber-100: #f8ff97;
+  --p-amber-200: #fffe30;
+  --p-amber-400: #ffd015;
+  --p-amber-600: #f38e00;
+  --p-amber-900: #721f00;
+  --p-lime-300: #a1ff00;
+  --p-lime-400: #c3e401;
+  --p-lime-600: #6ea000;
+  --p-lime-700: #4f9000;
   --p-glass-950: #111d37;
   --p-glass-800: #21395d;
-  --p-glass-600: #416d96;
   --p-ice-50: #f3f9ff;
   --p-ice-200: #cbeaff;
   --p-ice-400: #86d9eb;
   --p-gold-100: #ffe9ae;
-  --p-gold-400: #f4bb57;
   --p-night-950: #0f0833;
-  --p-night-900: #1a0f52;
-  --p-night-800: #2b1880;
-  --p-night-600: #4a32c4;
-  --p-dawn-400: #ff8fd0;
+  --p-night-700: #3b2c8d;
   --p-red-300: #ff9aa8;
   --p-red-500: #ff3b57;
   --p-red-700: #b80d2e;
@@ -28,31 +42,25 @@
   --p-green-300: #b8ff8a;
   --p-green-500: #3fd94a;
   --p-green-700: #138a2a;
-  --p-green-900: #17431d;
-  --p-berry-500: #e743aa;
-  --p-berry-800: #892166;
   --p-blue-300: #a6dcff;
   --p-blue-500: #2e95ff;
   --p-blue-700: #0b4fc2;
   --p-purple-300: #e2b3ff;
   --p-purple-500: #a04dff;
   --p-purple-700: #5d18b8;
+  --p-purple-900: #3f1996;
   --p-teal-400: #3fe0d0;
   --p-stone-300: #d3cde3;
   --p-stone-500: #8a83a0;
   --p-stone-700: #4e4766;
-  --p-earth-500: #b5734a;
-  --p-earth-700: #6e3b22;
-  --p-cream-50: #fff8ec;
-  --p-cream-200: #ffe7c2;
-  --p-ink-900: #2a1458;
+  --p-earth-900: #4d2703;
   --p-ink-600: #6b5a92;
   --p-white: #ffffff;
   --p-alpha-white-15: #ffffff26;
   --p-alpha-white-30: #ffffff4d;
   --p-alpha-white-70: #ffffffb3;
   --p-alpha-black-25: #00000040;
-  --p-alpha-night-950-60: #0f083399;
+  --p-alpha-black-50: #00000080;
   --p-alpha-night-950-80: #0f0833cc;
   --bubble-r-light: var(--p-red-300);
   --bubble-r-base: var(--p-red-500);
@@ -72,7 +80,7 @@
   --bubble-p-light: var(--p-purple-300);
   --bubble-p-base: var(--p-purple-500);
   --bubble-p-dark: var(--p-purple-700);
-  --font-display: "Nunito", ui-rounded, system-ui, sans-serif;
+  --font-display: "Baloo 2", ui-rounded, system-ui, sans-serif;
   --space-4: 4px;
   --space-8: 8px;
   --space-12: 12px;
@@ -95,10 +103,15 @@
   --ease-out: cubic-bezier(.2, .8, .2, 1);
   --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
 }
-.t-black-48 { font-family: var(--font-display); font-weight: 900; font-size: 48px; line-height: 50px; }
-.t-black-32 { font-family: var(--font-display); font-weight: 900; font-size: 32px; line-height: 36px; }
-.t-black-24 { font-family: var(--font-display); font-weight: 900; font-size: 24px; line-height: 28px; }
+.t-extrabold-52 { font-family: var(--font-display); font-weight: 800; font-size: 52px; line-height: 56px; }
+.t-extrabold-36 { font-family: var(--font-display); font-weight: 800; font-size: 36px; line-height: 40px; }
+.t-extrabold-32 { font-family: var(--font-display); font-weight: 800; font-size: 32px; line-height: 36px; }
+.t-extrabold-24 { font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 28px; }
 .t-extrabold-20 { font-family: var(--font-display); font-weight: 800; font-size: 20px; line-height: 24px; }
 .t-extrabold-16 { font-family: var(--font-display); font-weight: 800; font-size: 16px; line-height: 20px; }
+.t-bold-40 { font-family: var(--font-display); font-weight: 700; font-size: 40px; line-height: 44px; }
+.t-bold-28 { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 32px; }
+.t-bold-24 { font-family: var(--font-display); font-weight: 700; font-size: 24px; line-height: 28px; }
+.t-bold-20 { font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 24px; }
 .t-bold-14 { font-family: var(--font-display); font-weight: 700; font-size: 14px; line-height: 18px; }
 .t-bold-11 { font-family: var(--font-display); font-weight: 700; font-size: 11px; line-height: 14px; }

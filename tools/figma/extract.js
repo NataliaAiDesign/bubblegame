@@ -32,19 +32,18 @@
     "webkitTextStrokeColor", "webkitTextStrokeWidth", "webkitTextFillColor", "paintOrder", "direction", "color"
   ];
   const semantic = [
-    [".btn", "Button"], [".ibtn", "Icon button"], [".close-x", "Close"],
-    [".capsule", "Capsule"], [".bubble", "Bubble"], [".toggle", "Toggle"],
-    [".egg-row", "Egg row"], [".banner-ad", "Banner ad"], ["svg.icon", "Icon"], [".art.dragon,.sp-dragon", "Dragon"],
-    [".art.egg", "Egg"], [".art.coin", "Coin"], [".art.chest", "Chest"], [".art.island", "Island"],
-    [".art.nest", "Nest"], [".art.pu-icon", "Powerup icon"], [".chains", "Chains"], [".game-name", "Logo"],
-    [".title-hero", "Title/Hero"], [".node", "Map/Node"], [".map-path", "Map/Path"],
-    [".map-jump", "Map/Current level shortcut"], [".island-head", "Map/Island header"],
-    [".chest-bar", "Home/Chest bar"], [".map-top", "Home/Top bar"], [".game-top", "Game/Top bar"],
-    [".egg-hud", "Game/Egg bar"], [".shooter", "Game/Shooter"], [".eyrie", "Game/Eyrie"],
-    [".guide", "Game/Aim line"], [".pu-bar button", "Game/Powerup"],
+    [".btn", "Button"], [".ad-tag", "Ad tag"], [".close-x", "Close"], [".ibtn", "Icon button"],
+    [".coins", "Coin capsule"], [".bubble", "Bubble"], [".toggle", "Toggle"], [".divider", "Divider"], [".badge", "Badge"],
+    [".streak", "Streak"], [".banner-ad", "Banner ad"], ["svg.icon", "Icon"], [".dragon", "Dragon"],
+    [".art.egg", "Egg"], [".art.coin", "Coin"], [".art.star", "Star"], [".art.flame", "Flame"], [".art.chest", "Chest"],
+    [".art.pu-icon", "Powerup icon"], [".level-bubble", "Level bubble"], [".trail-light", "Trail light"], [".ripple", "Ripple"],
+    [".confetti", "Confetti"], [".ribbon-art", "Ribbon"], [".hatchling", "Hatchling"], [".chains", "Chains"],
+    [".game-name,.sp-logo", "Logo"], [".studio-logo", "Studio logo"],
+    [".node", "Map/Level"], [".chest-bar", "Map/Chest bar"], [".streak-btn", "Map/Streak"],
+    [".game-top", "Game/Top bar"], [".egg-hud", "Game/Egg bar"], [".shooter", "Game/Shooter"],
+    [".guide", "Game/Aim line"], [".pu-bar button", "Game/Powerup slot"],
     [".picker", "Game/Colour picker"], [".hint-card", "Game/Hint"], [".tutorial", "Game/Tutorial"],
-    [".popup", "Popup"], [".popup-art", "Popup/Art stage"], [".rewards > li", "Popup/Reward tile"],
-    [".coin-amount", "Popup/Coin amount"]
+    [".popup", "Popup"], [".reward", "Popup/Reward"]
   ];
   const colorNames = {r:"Red",o:"Orange",y:"Yellow",g:"Green",b:"Blue",p:"Purple",w:"Rainbow",m:"Mega",x:"Rock"};
   const round = value => Number(value.toFixed(3));

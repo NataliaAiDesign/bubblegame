@@ -8,16 +8,16 @@ const BUBBLE_PHONE_TALL = [1080, 2400];
 const BUBBLE_TABLET = [1440, 1920];
 const BUBBLE_TEMPLATE_PAGE = "Page  template";
 
-/* The template's UI screens, in its order, each with the Bubble Burst frame that plays its part (Home: the journey map; You
-   failed: Level failed, and with a price, Continue?; Drill: Buy powerup; Star Chest: the Egg Chest). Frames the template has no
-   screen for are listed separately, under Bubble Burst only. */
+/* The template's UI screens, in its order, each with the Bubble Burst frame that plays its part (Home: the journey map; Pause:
+   leave; You won: complete; You failed: Continue? and Level failed; Drill: Buy powerup; Star Chest: the Egg Chest, and its opening).
+   Frames the template has no screen for are listed separately, under Bubble Burst only. */
 const BUBBLE_TEMPLATE_ROWS = [
-  ["loading", "home", "settings", "game-start", "leave", "complete", "failed", "continue", "buy"],
-  ["chest-locked", "chest-info", "chest-open", "rate"],
+  ["loading", "home", "settings", "game-start", "leave", "complete", "continue", "failed", "streak", "buy"],
+  ["chest-info", "chest-opening", "chest-open", "chest-doubled", "rate", "exit"],
 ];
 const BUBBLE_ONLY_ROWS = [
   ["game-tutorial", "game-aim", "game-eggs", "game-low", "game-picker", "game-fire", "game-obstacles", "game-hint"],
-  ["title", "home-first", "map-moon", "debug"],
+  ["home-first", "home-end", "chest-locked", "restart", "debug"],
 ];
 
 /* A size of the capture's text, in the key the text styles are found by. */
@@ -112,12 +112,12 @@ async function prepareBubbleTokens(figma, tokens, created, scale = 1) {
   const availableFonts = await figma.listAvailableFontsAsync();
   const fonts = new Map();
   for (const { fontName } of availableFonts) {
-    if (!["Nunito", "Nunito Variable"].includes(fontName.family)) continue;
+    if (fontName.family !== "Baloo 2") continue;
     const weight = weightAliases[fontName.style.toLowerCase().replace(/[\s-]/g, "")];
-    if (!weight || (fonts.has(weight) && fonts.get(weight).family === "Nunito")) continue;
+    if (!weight || fonts.has(weight)) continue;
     fonts.set(weight, fontName);
   }
-  if (!fonts.size) throw new Error("Nunito is required for editable Bubble Burst text. Enable the font and run the plugin again.");
+  if (!fonts.size) throw new Error("Baloo 2 is required for editable Bubble Burst text. Enable the font and run the plugin again.");
 
   const fontLoads = new Map();
   async function fontFor(weight) {
@@ -201,16 +201,17 @@ async function prepareBubbleTokens(figma, tokens, created, scale = 1) {
 
 /* The painted artwork's Figma names (design-system/components.md): a set and its variant, or a single component. */
 const BUBBLE_ASSET_NAMES = {
-  "dragon-idle": ["Dragon", "Mood=Idle"], "dragon-happy": ["Dragon", "Mood=Happy"], "dragon-sad": ["Dragon", "Mood=Sad"],
-  "egg-red": ["Egg", "Tint=Red"], "egg-yellow": ["Egg", "Tint=Yellow"], "egg-blue": ["Egg", "Tint=Blue"],
+  "dragon-idle": ["Dragon", "Mood=Idle, Pose=Standing"], "dragon-happy": ["Dragon", "Mood=Happy, Pose=Standing"],
+  "dragon-sad": ["Dragon", "Mood=Sad, Pose=Standing"], "dragon-wondering": ["Dragon", "Mood=Wondering, Pose=Standing"],
+  "dragon-flying": ["Dragon", "Mood=Happy, Pose=Flying"], "dragon-shooter": ["Dragon", "Mood=Idle, Pose=Shooter"],
+  "egg-red": ["Egg", "Tint=Red"], "egg-yellow": ["Egg", "Tint=Yellow"], "egg-teal": ["Egg", "Tint=Blue"],
   "chest-closed": ["Chest", "Open=False"], "chest-open": ["Chest", "Open=True"],
-  "island-dawn": ["Island", "Kind=Dawn"], "island-ember": ["Island", "Kind=Ember"], "island-moon": ["Island", "Kind=Moon"],
-  "landmark-dawn": ["Landmark", "Kind=Dawn"], "landmark-ember": ["Landmark", "Kind=Ember"], "landmark-moon": ["Landmark", "Kind=Moon"],
   "pu-swap": ["Powerup icon", "Kind=Swap"], "pu-rainbow": ["Powerup icon", "Kind=Rainbow"], "pu-fire": ["Powerup icon", "Kind=Fire"],
   "pu-mega": ["Powerup icon", "Kind=Mega"], "pu-plus10": ["Powerup icon", "Kind=Plus10"],
-  "ribbon-gold": ["Ribbon", "Tone=Gold"], "ribbon-coral": ["Ribbon", "Tone=Coral"], "ribbon-violet": ["Ribbon", "Tone=Violet"],
-  "ribbon-sky": ["Ribbon", "Tone=Sky"],
-  nest: ["Nest"], sky: ["Sky"], "title-terrace": ["Title/Terrace"], "title-wordmark": ["Logo"],
+  "level-glass": ["Level bubble", "State=Open"], "level-gold": ["Level bubble", "State=Current"], "level-dim": ["Level bubble", "State=Locked"],
+  coin: ["Coin"], star: ["Star"], "streak-fire": ["Flame"], "trail-light": ["Trail light"], ripple: ["Ripple"],
+  "ribbon-pink": ["Ribbon"], confetti: ["Confetti"], "hatchling-bubble": ["Hatchling"], "studio-logo": ["Studio logo"],
+  sky: ["Sky"], "title-wordmark": ["Logo"],
 };
 
 function inspectBubblePage(page) {
@@ -274,7 +275,7 @@ async function renderBubbleCapture(figma, capture, options = {}) {
     page.setSharedPluginData("bubbleburst", "bubbleBurstStatus", "building");
     await figma.setCurrentPageAsync(page);
 
-    /* The template page's chrome: its canvas colour, its zone titles (Nunito ExtraBold 200, white) and the dashed panel round its
+    /* The template page's chrome: its canvas colour, its zone titles (Baloo 2 ExtraBold 200, white) and the dashed panel round its
        Visualization. With the template in the file they are copied from it, so the two pages match. */
     const template = figma.root.children.find((entry) => entry.name === BUBBLE_TEMPLATE_PAGE) || null;
     if (template) await template.loadAsync();

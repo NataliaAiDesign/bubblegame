@@ -217,7 +217,8 @@ def serve(port=4177):
 
 
 def build_all(with_site=False):
-    tokens_css(); frames_js(); art_made_js(); check_frames_run(); check_vars(); website()
+    # the website's blocks are written before the check, so it reads the palette they now show
+    tokens_css(); frames_js(); art_made_js(); website(); check_frames_run(); check_vars()
     if with_site: site()
 
 

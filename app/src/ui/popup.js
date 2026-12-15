@@ -1,5 +1,7 @@
-/* Popup: a gilded card over a scrim, with an illustrated ribbon and a jewel close control.
-   Tone is a variant of the heading colour.
+/* Popup: Kind=Panel (the blue panel: Settings, Pause, Streak, a powerup, the Egg Chest, Rate us, Exit) | Plain (no panel, over the
+   dimmed game: You won!, You failed!, the chest opening). Properties: Title, Ribbon (the title on the pink ribbon, with a second line),
+   Small (a long title, smaller), Top (art standing on the panel: the dragon, the flame), Close. A popup with no title (the chest
+   opening) names itself for screen readers with Label.
    PopupLayer draws the open one (core/popups.js) from the table in screens/popups.js: { name: { view, dismiss } }, where dismiss
    (optional) is what a tap on the scrim or Escape does. */
 import { html, useLayoutEffect, useRef } from "../../vendor/htm-preact.js";
@@ -7,17 +9,22 @@ import { ads } from "../core/ads.js";
 import { popups } from "../core/popups.js";
 import { useStore } from "../core/store.js";
 import { Close } from "./kit.js";
+import { Ribbon } from "./art.js";
 
-export const Popup = ({ title, tone = "", onClose, children, rays, compactTitle }) => html`
-  <div class=${"popup " + tone} role="dialog" aria-modal="true" aria-label=${title} tabIndex=${-1}>
-    ${rays && html`<i class="rays" aria-hidden="true"></i>`}
-    <div class="ribbon"><h2 class=${compactTitle ? "t-extrabold-20" : "t-black-24"}>${title}</h2></div>
-    ${onClose && html`<${Close} onClick=${onClose} />`}
-    <div class="popup-body">${children}</div>
+export const Popup = ({ title, label, onClose, children, top, plain, ribbon, sub, small, cls = "" }) => html`
+  <div class=${"popup " + (plain ? "plain " : "panel ") + cls} role="dialog" aria-modal="true" aria-label=${label || title} tabIndex=${-1}>
+    ${top && html`<div class="popup-top" aria-hidden="true">${top}</div>`}
+    <div class="popup-card">
+      ${ribbon
+        ? html`<div class="popup-ribbon"><${Ribbon} /><h2 class="t-extrabold-36 outlined">${title}</h2>${sub && html`<p class="t-extrabold-20 outlined">${sub}</p>`}</div>`
+        : title && html`<h2 class=${"popup-title outlined " + (small ? "t-extrabold-24" : plain ? "t-extrabold-32" : "t-extrabold-36")}>${title}</h2>`}
+      ${onClose && html`<${Close} onClick=${onClose} />`}
+      <div class="popup-body">${children}</div>
+    </div>
   </div>`;
 
-/** A small stage for the existing dragons, eggs and rewards. */
-export const PopupArt = ({ kind = "", children }) => html`<div class=${"popup-art " + kind}>${children}</div>`;
+/** Popup/Reward: what a win or the chest gives: its picture and the amount */
+export const Reward = ({ icon, amount, cls = "" }) => html`<div class=${"reward " + cls}><span class="reward-icon">${icon}</span><b class="t-bold-28 outlined">${amount}</b></div>`;
 
 export function PopupLayer({ popup }) {
   if (!popup) return null;
