@@ -12,7 +12,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Ad tag` | — | `AdTag` (the play mark on a rewarded button's corner) |
 | `Icon button` | Icon (instance swap) | `IconButton` (Pause, Settings: the round jewel) |
 | `Close` | — | `Close` (the jewel close control on popups) |
-| `Coin capsule` | Pill (boolean: on the map; bare in a level); Coins (text) | `CoinCapsule` |
+| `Coin capsule` | Pill (boolean: on the map; bare in a level); Coins (text). In motion, on the map: the coins count up as the map comes into view (from none at a launch, by the coins won after a level), the coin popping as they go | `CoinCapsule` |
 | `Toggle` | On (boolean); Icon (instance swap) | `Toggle` |
 | `Divider` | — | `Divider` (the rule under a popup's toggles) |
 | `Badge` | Kind = Tag (the white count on a powerup slot), Round (the blue count on a reward in the chest); Count (text) | `Badge` |
@@ -25,7 +25,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Dragon` | Mood = Idle, Happy, Sad, Wondering; Pose = Standing, Flying (the map's guide), Shooter (gameplay) | `Dragon` |
+| `Dragon` | Mood = Idle, Happy, Sad, Wondering; Pose = Standing, Flying (the map's guide), Shooter (gameplay); Eyes = Open, Closed (its blink; Pose=Shooter's happy hop after each shot too; Happy's eyes are closed already, so it has Open only). In motion, everywhere: it breathes and sways a little, and blinks now and then, each mood at its own pace; Happy waves its raised paw (two motion-only pictures cut from its own, `dragon-happy-body` and `dragon-happy-paw`: not in Figma, which keeps the whole one) | `Dragon` |
 | `Egg` | State = Lit, Grey, Empty; Tint = Red, Yellow, Blue | `Egg` |
 | `Coin` | — | `Coin` |
 | `Star` | — | `Star` (Rate us) |
@@ -47,9 +47,9 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Map/Level` | State = Done (glass, played again on a tap), Current (gold), Next (glass, the three after the current), Locked (dim); Level (text); Hard (boolean) | `MapNode` |
-| `Map/Chest bar` | Locked (boolean: before the chest unlocks; its text says when); Eggs (text, "17/25"); Time (text) | `ChestBar` (on the map and in the Egg Chest popup) |
-| `Map/Streak` | Count (text) | the streak button in `Home` (a `Streak`) |
+| `Map/Level` | State = Done (glass, played again on a tap), Current (gold), Next (glass, the three after the current), Locked (dim); Level (text); Hard (boolean: on the levels ahead); Egg 1–3 = Lit, Grey (Done: the eggs won, the game's stars, along the bubble's foot; an `Egg` each). In motion: after a win the map opens on the level just won, its new eggs pop in one by one, then the map climbs to the next level, which turns gold with a pop; as the game opens, the eggs pop in, the nearest level first | `MapNode` |
+| `Map/Chest bar` | Locked (boolean: before the chest unlocks; its text says when); Eggs (text, "17/25"); Time (text). In motion, on the map: it fills up as the map comes into view (from empty at a launch, by the eggs won after a level), the count ticking up with a pop | `ChestBar` (on the map and in the Egg Chest popup) |
+| `Map/Streak` | Count (text). In motion: the count goes up as the map comes into view (from none at a launch, by one after a win), the flame flaring with each step | the streak button in `Home` (a `Streak`) |
 
 ## Gameplay (`app/src/screens/game.js`)
 
@@ -57,7 +57,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 |---|---|---|
 | `Game/Top bar` | Level (text); Hard (boolean); Coins (text) | `TopBar` |
 | `Game/Egg bar` | Progress (percentage and fill width); Egg 1–3 = Lit, Grey, Rescued | `EggBar` |
-| `Game/Shooter` | Loaded (Bubble instance); Next (Bubble instance); Swap enabled (boolean); Shots left (text); Low (boolean) | `Shooter` |
+| `Game/Shooter` | Loaded (Bubble instance); Next (Bubble instance); Swap enabled (boolean); Shots left (text); Low (boolean). In motion: the dragon blinks now and then and hops after each shot, eyes shut (Dragon Eyes=Closed) | `Shooter` |
 | `Game/Aim line` | Kind = Dots, Fire | `Guide` |
 | `Game/Powerup slot` | Kind (as `Powerup icon`); State = Owned, Locked, Armed, Dim; Count (a `Badge`); Glow (boolean) | in `PowerupBar` |
 | `Game/Colour picker` | Colours (Bubble instances) | `ColorPicker` |

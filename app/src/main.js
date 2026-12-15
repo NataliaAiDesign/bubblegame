@@ -9,6 +9,7 @@ import { popups } from "./core/popups.js";
 import { save } from "./core/save.js";
 import { useStore } from "./core/store.js";
 import { showFrame } from "./core/frames-run.js";
+import { playLoading, launchDone } from "./core/loading.js";
 import { Home } from "./screens/home.js";
 import { Game } from "./screens/game.js";
 import { POPUPS, setPopupNav } from "./screens/popups.js";
@@ -37,10 +38,11 @@ function Overlay() {
   const popup = POPUPS[popups.name];
   useModalFocus({ ready, layers, overlay, dismiss: popup?.dismiss });
   useEffect(() => {
-    // The loading screen plays its bar, then fades into the first screen.
-    const delay = frame ? 0 : reducedMotion() ? 500 : 1500;
-    const timer = setTimeout(() => {
-      if (app.classList.contains("hold-splash")) return;
+    // The loading screen fills its bar as the game loads (core/loading.js), then fades into the first screen. A frame opens at
+    // once; the Loading frame holds the bar still.
+    let live = true;
+    const launch = () => {
+      if (!live || app.classList.contains("hold-splash")) return;
       app.classList.add("launched");
       const splash = document.getElementById("splash");
       if (splash) {
@@ -49,8 +51,11 @@ function Overlay() {
         setTimeout(() => splash.remove(), 450);
       }
       setReady(true);
-    }, delay);
-    return () => clearTimeout(timer);
+      launchDone();
+    };
+    if (frame) { const timer = setTimeout(launch, 0); return () => { live = false; clearTimeout(timer); }; }
+    playLoading(document.querySelector("#splash .sp-bar i"), reducedMotion()).then(launch);
+    return () => { live = false; };
   }, []);
   stage.classList.toggle("shapes", !!save.settings.shapes);
   return html`<${PopupLayer} popup=${popup} /><${AdLayer} />`;

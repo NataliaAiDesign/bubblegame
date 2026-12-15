@@ -1,9 +1,9 @@
 /* The game's art: the painted pictures of design-system/art.json (app/art/<id>.png, image fills in Figma), each with a simple SVG
-   stand-in in the palette's colours that draws until its picture exists. Each export is one Figma component: Dragon (Mood, Pose),
+   stand-in in the palette's colours that draws until its picture exists. Each export is one Figma component: Dragon (Mood, Pose, Eyes),
    Egg (State, Tint), Coin, Star, Flame, Chest (Open), PowerupIcon (Kind), LevelBubble (State), TrailLight, Ripple, Confetti, Ribbon,
    Hatchling, Logo, StudioLogo, Chains, Sparkles. */
 import { html } from "../../vendor/htm-preact.js";
-import { made } from "../art-made.js";
+import { made, sizes } from "../art-made.js";
 
 const v = (name) => `var(--p-${name})`;
 let uid = 0;
@@ -11,11 +11,21 @@ let uid = 0;
 const painted = (id, cls) => made.has(id) ? html`<img class=${"art painted " + cls} src=${"art/" + id + ".png"} alt="" draggable="false" />` : null;
 const grad = (id, a, b) => html`<linearGradient id=${id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" style=${`stop-color:${v(a)}`} /><stop offset="1" style=${`stop-color:${v(b)}`} /></linearGradient>`;
 
-/** Dragon: Mood=Idle | Happy | Sad | Wondering; Pose=Standing | Flying (the map's guide) | Shooter (gameplay). The orange baby dragon */
+/** Dragon: Mood=Idle | Happy | Sad | Wondering; Pose=Standing | Flying (the map's guide) | Shooter (gameplay); Eyes=Open | Closed.
+    The orange baby dragon, alive: it breathes and sways a little, and now and then it blinks (its Eyes=Closed picture, the "-blink"
+    one, shows over the open-eyed one for a moment; Happy's eyes are closed already). Happy waves its raised paw: two pictures cut
+    from its whole one, "-body" without the paw and "-paw" alone, draw in its place and the paw swings (frames keep the whole one,
+    as Figma has it). The box keeps the picture's shape, so a place sizes it by one side as it would the picture. */
 export function Dragon({ mood = "idle", pose = "standing", cls = "" }) {
   const id = pose === "standing" ? "dragon-" + mood : "dragon-" + pose;
-  const pic = painted(id, `dragon pose-${pose} ${mood} ${cls}`); if (pic) return pic;
+  if (made.has(id)) {
+    const [w, h] = sizes[id], waves = made.has(id + "-body") && made.has(id + "-paw");
+    return html`<span class=${`dragon alive ${waves ? "waves " : ""}pose-${pose} ${mood} ${cls}`} style=${`aspect-ratio:${w}/${h}`} aria-hidden="true">${
+      painted(id, waves ? "whole" : "eyes-open")}${waves && painted(id + "-body", "part body")}${waves && painted(id + "-paw", "part paw")}${
+      made.has(id + "-blink") && painted(id + "-blink", "eyes-shut")}</span>`;
+  }
   const g = "dg" + ++uid, closed = mood === "happy";
+  const shut = html`<path d="M38 50q8 9 16 0M66 50q8 9 16 0" fill="none" stroke=${v("glass-950")} stroke-width="4" stroke-linecap="round" />`;
   return html`<svg class=${`art dragon pose-${pose} ${mood} ${cls}`} viewBox="0 0 120 140" aria-hidden="true">
     <defs>${grad(g, "orange-300", "orange-500")}</defs>
     <path d="M30 70q-28-6-26-34q12 12 26 10zM90 70q28-6 26-34q-12 12-26 10z" fill=${v("purple-300")} />
@@ -29,6 +39,7 @@ export function Dragon({ mood = "idle", pose = "standing", cls = "" }) {
       : html`<ellipse cx="46" cy="50" rx="10" ry="12" fill=${v("green-500")} /><ellipse cx="74" cy="50" rx="10" ry="12" fill=${v("green-500")} />
         <circle cx="46" cy="52" r="5" fill=${v("glass-950")} /><circle cx="74" cy="52" r="5" fill=${v("glass-950")} />
         <circle cx="49" cy="47" r="2.6" fill=${v("white")} /><circle cx="77" cy="47" r="2.6" fill=${v("white")} />`}
+    ${!closed && html`<g class="eyes-shut"><ellipse cx="46" cy="50" rx="12" ry="14" fill=${v("orange-300")} /><ellipse cx="74" cy="50" rx="12" ry="14" fill=${v("orange-300")} />${shut}</g>`}
     <path d=${mood === "sad" ? "M52 70q8-6 16 0" : mood === "wondering" ? "M56 68a4 4 0 1 0 8 0a4 4 0 1 0-8 0" : "M50 66q10 10 20 0"} fill="none" stroke=${v("glass-950")} stroke-width="3" stroke-linecap="round" />
   </svg>`;
 }

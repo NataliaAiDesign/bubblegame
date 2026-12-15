@@ -7,6 +7,8 @@ export const isAndroid = /Android/.test(ua);
 export const installed = matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 // framed: by the website's phone (its Screens section), or anything else
 export const framed = window.parent !== window;
+// still: a design frame (?frame=<id>), a fixed picture, so nothing plays out on it
+export const still = new URLSearchParams(location.search).has("frame");
 
 // a light tick, where the phone can (Android; iOS has no web vibration). The game's Settings can turn it off (core/save.js passes it in).
 export function tick(ms = 8, on = true) { if (!on) return; try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
