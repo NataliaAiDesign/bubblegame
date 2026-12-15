@@ -53,6 +53,13 @@ Visualization. Each layer carries constraints (`tools/figma/adapt.py`): the vert
 so a 1080 x 2400 instance lays out like the app on a 20:9 phone. Labels use editable Baloo 2 text; when the file has the template
 page, the screens use its buttons (Btn_green, Btn_ad, Btn_close...) and its page colour, titles and Visualization frame. The plugin runs offline. Use `--output` to choose where the ZIP is saved or `--chromium` to use a local Chromium binary.
 
+Claude can also write the screens straight into a Figma file through the Figma MCP, drawn the way the studio's own screens are:
+each frame a plain 1080 x 2400 frame (the app at 393 x 873 points, a 20:9 phone) of absolutely placed layers, no auto layout,
+the art as image fills, the text on the `Baloo 2/...` text styles and the colours bound to the palette's variables. A popup frame
+keeps the screen under it, then the scrim and the popup. `node tools/figma/screens_capture.js` captures the frames from the
+running site, `python3 tools/figma/screens_pack.py` packs them with the renderer (`tools/figma/screens.js`) into files Claude
+uploads and runs in the Figma file, one batch of screens at a time (see the top of `screens_pack.py`).
+
 ## Artwork
 
 Until the painted art exists, the dragon, eggs, coin, chest, level bubbles and powerup icons are drawn as SVG in the palette's
