@@ -18,6 +18,8 @@ import { Popup, Reward } from "../ui/popup.js";
 import { Button, Toggle, Icon, Divider, Badge, Streak } from "../ui/kit.js";
 import { Dragon, Coin, Chest, PowerupIcon, Egg, Star, Flame, Confetti } from "../ui/art.js";
 import { POWERUPS } from "./game.js";
+import { flyCoins, flyEggs } from "../ui/fly.js";
+import { tick, still, reducedMotion } from "../core/platform.js";
 import { ChestBar } from "./home.js";
 
 let nav = null;   // main.js gives the popups the navigation
@@ -31,11 +33,28 @@ const returnToMap = () => {
 const puName = (id) => POWERUPS.find((p) => p.id === id).name;
 
 // ---- You won!: the dragon cheers over the ribbon; the streak, the eggs and the coins won; x2 coins (ad), then Continue: back to the map,
-//      where the win plays out and the next level opens (PLAY starts it) ----
+//      where the win plays out and the next level opens (PLAY starts it). As it opens the level's eggs fly off the Egg rescue bar into
+//      the egg, and after the x2 coins ad the second lot of coins flies from the button into the coin, each amount counting up as they
+//      land ----
+const EGGS_AT = 520;   // ms after You won! opens, once it has popped in, that its eggs fly in
 function LevelComplete() {
   useStore(game); useStore(save);
   const [doubled, setDoubled] = useState(false);
+  const [coins, setCoins] = useState(game.coinsWon), [landed, setLanded] = useState(0);
+  const won = game.eggsWon, [eggs, setEggs] = useState(still || reducedMotion() ? won : 0), [eggLanded, setEggLanded] = useState(0);
   const n = game.level.n, reward = game.streakReward;
+  // as it opens, the eggs the level gave lift off the Egg rescue bar behind it and fly into its egg, which counts up as they land
+  useEffect(() => {
+    if (!won || eggs >= won) return;
+    let stop = () => {};
+    const timer = setTimeout(() => {
+      const slots = [0, 1, 2].filter((i) => game.inReach(i)).map((i) => document.querySelectorAll(".egg-bar .bar-egg")[i]);
+      stop = flyEggs({ from: (i) => slots[i] || document.querySelector(".egg-bar"), to: document.querySelector(".popup.won .eggs-won .reward-icon"), n: won, stagger: 140, end: 1.6, onLand: (i) => {
+        setEggs(i + 1); setEggLanded((l) => l + 1); sound.pop(2 + i * 2); tick(8, save.settings.vibrate);
+      } });
+    }, EGGS_AT);
+    return () => { clearTimeout(timer); stop(); };
+  }, []);
   // after the popup: the interstitial (not after an ad), then Rate us at its levels, then the map
   const leave = async () => {
     popups.close();
@@ -43,18 +62,23 @@ function LevelComplete() {
     if (save.shouldAskRate(n)) { popups.open("rate", { level: n }); return; }
     returnToMap();
   };
-  const double = async () => {
+  const double = async (e) => {
+    const from = e.currentTarget.getBoundingClientRect(), won = game.coinsWon;
     if (await ads.rewarded("double_coins")) {
-      save.addCoins(game.coinsWon); setDoubled(true); sound.win();
-      track("resource_source", { resource: "coins", amount: game.coinsWon, source: "double" });
+      save.addCoins(won); setDoubled(true); sound.win();
+      track("resource_source", { resource: "coins", amount: won, source: "double" });
+      const k = Math.max(4, Math.min(10, Math.round(won / 4)));
+      flyCoins({ from, to: document.querySelector(".popup.won .coins-won .reward-icon"), n: k, onLand: (i) => {
+        setCoins(won + Math.round((won * (i + 1)) / k)); setLanded((l) => l + 1); sound.coin(i); tick(8, save.settings.vibrate);
+      } });
     }
   };
   return html`<${Popup} title="You won!" sub=${"Level " + n} ribbon plain cls="won" onClose=${leave}
       top=${html`<${Confetti} /><${Dragon} mood="happy" />`}>
     <div class="rewards">
       <${Reward} icon=${html`<${Streak} n=${save.streak} />`} amount="+1" />
-      <${Reward} icon=${html`<${Egg} tint="r" />`} amount=${"+" + game.eggsWon} />
-      <${Reward} icon=${html`<${Coin} />`} amount=${"+" + game.coinsWon * (doubled ? 2 : 1)} cls=${doubled ? "bump" : ""} />
+      <${Reward} icon=${html`<${Egg} tint="r" />`} amount=${"+" + eggs} cls=${"eggs-won" + (eggLanded ? " land-" + (eggLanded % 2) : "")} />
+      <${Reward} icon=${html`<${Coin} />`} amount=${"+" + coins} cls=${"coins-won" + (landed ? " land-" + (landed % 2) : "")} />
       ${reward && html`<${Reward} icon=${html`<${PowerupIcon} kind=${reward} />`} amount=${"+" + config.get().streak.count} cls="earned" />`}
     </div>
     <div class="popup-actions">
@@ -202,12 +226,12 @@ function StreakInfo() {
   </${Popup}>`;
 }
 
-// ---- Egg Chest: the bar and how it fills (tap the bar on the map); locked until chestUnlock ----
+// ---- Egg Chest: the bar and how it fills (tap the bar on the map); locked until chestUnlock, with the lock a locked powerup has ----
 function ChestInfo() {
   useStore(save);
   const { chestUnlock } = config.get();
   return html`<${Popup} title="Egg Chest" onClose=${close}>
-    <${Chest} cls="chest-hero" />
+    <span class="chest-hero-wrap"><${Chest} cls="chest-hero" />${!save.chestOpen && html`<${Badge} cls="chest-lock"><${Icon} name="lock" /></${Badge}>`}</span>
     ${save.chestOpen
       ? html`<div class="cb-wrap"><${ChestBar} /></div><p class="popup-text t-bold-20">Collect eggs by winning levels to open this chest!</p>`
       : html`<p class="popup-text t-bold-20">Unlocks after level ${chestUnlock}. Then every egg you rescue goes into it!</p>`}

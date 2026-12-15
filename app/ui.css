@@ -216,6 +216,19 @@ img.art.painted { display: block; object-fit: contain; -webkit-user-drag: none; 
   9%, 29% { transform: translate(22.9%, -44.8%) rotate(-10deg) translate(-22.9%, 44.8%); }
   19%, 39% { transform: translate(22.9%, -44.8%) rotate(7deg) translate(-22.9%, 44.8%); }
 }
+/* Flying waves only when it is asked to (the map: after it taps a level open, home.js adds .waving): its forearm swings from halfway
+   up the arm (83.3% 45.7% of the picture), twice. Its blink waits meanwhile: the eyes-closed picture is the whole one, paw and all. */
+.dragon.waves.pose-flying > .paw { animation: dragon-breathe var(--breath-t) ease-in-out infinite, dragon-sway var(--sway-t) ease-in-out infinite alternate; }
+.waving .dragon.waves.pose-flying > .paw {
+  animation: dragon-breathe var(--breath-t) ease-in-out infinite, dragon-sway var(--sway-t) ease-in-out infinite alternate,
+    dragon-wave-fly 1.2s ease-in-out;
+}
+.waving .dragon.waves > .eyes-shut { visibility: hidden; }
+@keyframes dragon-wave-fly {
+  0%, 100% { transform: translate(33.3%, -4.3%) rotate(0deg) translate(-33.3%, 4.3%); }
+  18%, 58% { transform: translate(33.3%, -4.3%) rotate(-18deg) translate(-33.3%, 4.3%); }
+  38%, 78% { transform: translate(33.3%, -4.3%) rotate(8deg) translate(-33.3%, 4.3%); }
+}
 @keyframes dragon-breathe { 50% { scale: var(--breath-x) var(--breath-y); } }
 @keyframes dragon-sway { from { rotate: calc(var(--sway) * -1); } to { rotate: var(--sway); } }
 @keyframes blink { 0% { opacity: 0; } 44% { opacity: 1; } 46% { opacity: 0; } 89% { opacity: 1; } 91% { opacity: 0; } 93.5% { opacity: 1; } 95.5% { opacity: 0; } }

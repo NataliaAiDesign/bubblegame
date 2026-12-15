@@ -48,15 +48,47 @@
 .map-light { position: absolute; z-index: -1; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; }
 .trail-light.dot { border-radius: 50%; background: radial-gradient(circle, var(--p-white) 0 18%, var(--p-amber-400) 32%, transparent 70%); }
 
+/* the lake's light: its bright reflections shimmer, glints of light drifting across them, and sparkle. On the water of the background
+   (from the shore, 59% down: the sky picture covers the stage by its height), under the map, so they stay put when it scrolls. The
+   glints are the picture again, its darks pressed out and its lights brightened, seen through drifting dashes and laid on with screen,
+   so only the bright parts light up. Motion only: not in Figma, and frames leave it out. */
+.lake-glints {
+  position: absolute; left: 0; right: 0; top: 59%; bottom: 0; mix-blend-mode: screen; will-change: transform;
+  --g1: radial-gradient(18px 1.9px at 30% 35%, black 30%, transparent);
+  --g2: radial-gradient(12px 1.5px at 70% 70%, black 30%, transparent);
+  --g3: radial-gradient(26px 2.2px at 50% 50%, black 30%, transparent);
+  -webkit-mask-image: var(--g1), var(--g2), var(--g3); mask-image: var(--g1), var(--g2), var(--g3);
+  -webkit-mask-size: 84px 19px, 57px 27px, 125px 35px; mask-size: 84px 19px, 57px 27px, 125px 35px;
+  animation: lake-drift 9s linear infinite, lake-flicker 2.3s ease-in-out infinite alternate;
+}
+.lake-glints > i {
+  position: absolute; inset: 0; background: url("art/sky.png") center bottom / auto 243.9% no-repeat;
+  filter: brightness(1.5) contrast(2.4) saturate(1.4);
+}
+@keyframes lake-drift {   /* each set of dashes drifts by its own tile, some the other way, so they cross and the light flickers */
+  from { -webkit-mask-position: 0 0, 0 0, 0 0; mask-position: 0 0, 0 0, 0 0; }
+  to { -webkit-mask-position: 84px 0, -114px 0, 125px 0; mask-position: 84px 0, -114px 0, 125px 0; }
+}
+@keyframes lake-flicker { from { opacity: .6; } to { opacity: 1; } }
+.lake-sparkles .sp { width: 9px; height: 9px; animation-duration: 3.1s; }
+.lake-sparkles .sp.s0 { left: 8%; top: 63.5%; } .lake-sparkles .sp.s1 { left: 18%; top: 66%; width: 7px; height: 7px; }
+.lake-sparkles .sp.s2 { left: 13%; top: 76%; } .lake-sparkles .sp.s3 { left: 51.5%; top: 61%; width: 12px; height: 12px; }
+.lake-sparkles .sp.s4 { left: 75.5%; top: 62%; width: 7px; height: 7px; } .lake-sparkles .sp.s5 { left: 85%; top: 68%; }
+.lake-sparkles .sp.s6 { left: 87.5%; top: 75%; width: 8px; height: 8px; } .lake-sparkles .sp.s7 { left: 93%; top: 63.5%; width: 7px; height: 7px; }
+.frame .lake-glints, .frame .lake-sparkles { display: none; }
+
 /* the rings on the water under the next level, and its reflection: on the background, so they stay put when the map scrolls
    (home.js puts them under the next level as the map opens) */
 .map-water { position: absolute; inset: 0; pointer-events: none; }
 .map-ripple { position: absolute; top: calc(67.5% + 53px); left: 50%; width: 167px; margin-left: -83.5px; }
 .map-ripple .ripple { width: 100%; height: auto; }
 
-/* the dragon, flying ahead on the left */
-.map-guide { position: absolute; z-index: 1; left: 3px; width: 135px; pointer-events: none; }
+/* the dragon, flying ahead on the left: over the map, not on it, so it stays put when the map scrolls (home.js puts it ahead of the
+   level the map is on) */
+.map-guide { position: absolute; z-index: 2; left: 3px; top: calc(67.5% - 289px); width: 135px; pointer-events: none; }
 .map-guide .dragon { width: 135px; height: auto; filter: drop-shadow(0 8px 10px var(--p-alpha-black-25)); animation: bob 3s ease-in-out infinite; }
+/* after a win it swoops down to the next level and taps it open (home.js), over the bubbles */
+.map-guide.swoop { z-index: 3; }
 
 /* ---------- over the map: Settings and coins, the Egg Chest, the streak, PLAY ---------- */
 .map-hud {
@@ -102,6 +134,9 @@ button.chest-bar:active { transform: translateY(2px); }
 .cb-chest { position: absolute; left: 289px; top: 0; width: 65px; height: 54px; filter: drop-shadow(0 1.5px 1.5px var(--p-alpha-black-25)); }
 .cb-chest.bounce { animation: bob 1.2s ease-in-out infinite; }
 .chest-bar.locked .cb-chest { filter: grayscale(.6) brightness(.85) drop-shadow(0 1.5px 1.5px var(--p-alpha-black-25)); }
+/* locked, it has the lock the game's locked powerups have (a Badge with the lock icon), at the chest's lower right */
+.cb-lock { position: absolute; left: 334px; top: 31px; }
+.cb-lock .icon { width: 12px; height: 12px; stroke-width: 3; }
 
 /* Map/Streak: the win streak's flame at the right */
 .streak-btn { position: absolute; z-index: 5; top: calc(var(--safe-t) + 152px); right: 12px; padding: 0; border: 0; background: none; transition: transform var(--dur-fast) var(--ease-out); }
@@ -116,3 +151,21 @@ button.chest-bar:active { transform: translateY(2px); }
 .lvl-lead { display: flex; flex-direction: column; align-items: center; color: var(--p-white); text-shadow: 0 1px 1px var(--p-alpha-black-50); }
 .lvl-lead > b:first-child { line-height: 16px; }
 .lvl-lead > b:last-child { line-height: 24px; }
+/* once the next level has opened after a win (home.js), PLAY bounces: it crouches, jumps, lands with a squash and hops once more
+   (hop-0 and hop-1 take turns, so the next win's bounce starts again) */
+.home-foot .btn.hop-0 { animation: play-hop-0 .95s .25s var(--ease-out) both; transform-origin: 50% 100%; }
+.home-foot .btn.hop-1 { animation: play-hop-1 .95s .25s var(--ease-out) both; transform-origin: 50% 100%; }
+@keyframes play-hop-0 {
+  14% { transform: scale(1.05, .92); }
+  36% { transform: translateY(-18px) scale(.97, 1.04); }
+  56% { transform: scale(1.06, .93); }
+  72% { transform: translateY(-7px); }
+  86% { transform: scale(1.02, .98); }
+}
+@keyframes play-hop-1 {
+  14% { transform: scale(1.05, .92); }
+  36% { transform: translateY(-18px) scale(.97, 1.04); }
+  56% { transform: scale(1.06, .93); }
+  72% { transform: translateY(-7px); }
+  86% { transform: scale(1.02, .98); }
+}

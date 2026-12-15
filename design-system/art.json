@@ -49,6 +49,14 @@
       "prompt": "Exactly the dragon-flying picture with both eyes closed for a blink: each eye a gently curved lid line with small lashes at the outer corner, the skin smooth where the eyes were. Same pose, colours, light and shadow, so it can swap in for a moment."
     },
     {
+      "id": "dragon-flying-body", "replaces": "Dragon pose=flying, in motion: the picture without its raised forearm (the paw waves over it)", "size": [108, 134], "gen": "1024x1024",
+      "prompt": "Exactly the dragon-flying picture without its raised forearm on the viewer's right, from halfway up the arm to the fist: the empty background carries on where it was and the arm ends halfway up. Same canvas, pose, colours, light and shadow, so the paw can lie over it."
+    },
+    {
+      "id": "dragon-flying-paw", "replaces": "Dragon pose=flying, in motion: its raised forearm and fist alone (it waves from halfway up the arm)", "size": [108, 134], "gen": "1024x1024",
+      "prompt": "Only the raised forearm and fist of the dragon-flying picture, on the viewer's right: from halfway up the arm to the closed fist, exactly as painted there, on a transparent canvas the size of the whole picture and in the same place."
+    },
+    {
       "id": "dragon-shooter", "replaces": "Dragon pose=shooter (gameplay)", "size": [100, 125], "gen": "1024x1024",
       "prompt": "The same orange baby dragon seen from the front, sitting, holding both paws up in front of its chest as if cradling a ball, a soft shadow under its feet. Full body."
     },

@@ -12,7 +12,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Ad tag` | — | `AdTag` (the play mark on a rewarded button's corner) |
 | `Icon button` | Icon (instance swap) | `IconButton` (Pause, Settings: the round jewel) |
 | `Close` | — | `Close` (the jewel close control on popups) |
-| `Coin capsule` | Pill (boolean: on the map; bare in a level); Coins (text). In motion, on the map: the coins count up as the map comes into view (from none at a launch, by the coins won after a level), the coin popping as they go | `CoinCapsule` |
+| `Coin capsule` | Pill (boolean: on the map; bare in a level); Coins (text). In motion, on the map: the coins count up as the map comes into view from none at a launch; coins won later (a level, the Egg Chest) fly up into it, out of the level just won or the middle of the screen, and it counts up by each coin's share as it lands, the coin popping (`flyCoins`, ui/fly.js: motion only, no Figma component) | `CoinCapsule` |
 | `Toggle` | On (boolean); Icon (instance swap) | `Toggle` |
 | `Divider` | — | `Divider` (the rule under a popup's toggles) |
 | `Badge` | Kind = Tag (the white count on a powerup slot), Round (the blue count on a reward in the chest); Count (text) | `Badge` |
@@ -25,7 +25,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Dragon` | Mood = Idle, Happy, Sad, Wondering; Pose = Standing, Flying (the map's guide), Shooter (gameplay); Eyes = Open, Closed (its blink; Pose=Shooter's happy hop after each shot too; Happy's eyes are closed already, so it has Open only). In motion, everywhere: it breathes and sways a little, and blinks now and then, each mood at its own pace; Happy waves its raised paw (two motion-only pictures cut from its own, `dragon-happy-body` and `dragon-happy-paw`: not in Figma, which keeps the whole one) | `Dragon` |
+| `Dragon` | Mood = Idle, Happy, Sad, Wondering; Pose = Standing, Flying (the map's guide), Shooter (gameplay); Eyes = Open, Closed (its blink; Pose=Shooter's happy hop after each shot too; Happy's eyes are closed already, so it has Open only). In motion, everywhere: it breathes and sways a little, and blinks now and then, each mood at its own pace; Happy waves its raised paw (two motion-only pictures cut from its own, `dragon-happy-body` and `dragon-happy-paw`: not in Figma, which keeps the whole one). On the map after a win, Pose=Flying swoops down to the next level, taps it open with its raised paw, waves (its forearm swings from halfway up the arm: `dragon-flying-body` and `dragon-flying-paw`, motion only), then turns and flies back to where it hovers | `Dragon` |
 | `Egg` | State = Lit, Grey, Empty; Tint = Red, Yellow, Blue | `Egg` |
 | `Coin` | — | `Coin` |
 | `Star` | — | `Star` (Rate us) |
@@ -47,9 +47,9 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Map/Level` | State = Done (glass, played again on a tap), Current (gold), Next (glass, the three after the current), Locked (dim); Level (text); Hard (boolean: on the levels ahead); Egg 1–3 = Lit, Grey (Done: the eggs won, the game's stars, along the bubble's foot; an `Egg` each). In motion: after a win the map opens on the level just won, its new eggs pop in one by one, then the map climbs to the next level, which turns gold with a pop; as the game opens, the eggs pop in, the nearest level first | `MapNode` |
-| `Map/Chest bar` | Locked (boolean: before the chest unlocks; its text says when); Eggs (text, "17/25"); Time (text). In motion, on the map: it fills up as the map comes into view (from empty at a launch, by the eggs won after a level), the count ticking up with a pop | `ChestBar` (on the map and in the Egg Chest popup) |
-| `Map/Streak` | Count (text). In motion: the count goes up as the map comes into view (from none at a launch, by one after a win), the flame flaring with each step | the streak button in `Home` (a `Streak`) |
+| `Map/Level` | State = Done (glass, played again on a tap), Current (gold), Next (glass, the three after the current), Locked (dim); Level (text); Hard (boolean: on the levels ahead); Egg 1–3 = Lit, Grey (Done: the eggs won, the game's stars, along the bubble's foot; an `Egg` each). In motion: after a win the map opens on the level just won, its new eggs pop in one by one, then the map climbs to the next level, still glass; once the things won have flown into their counters the map's dragon swoops down and taps it with its raised paw, and it turns gold with a pop and PLAY bounces, the dragon waving, then flying back up; as the game opens, the eggs pop in, the nearest level first | `MapNode` |
+| `Map/Chest bar` | Locked (boolean: before the chest unlocks; its text says when, and the chest has a lock `Badge`, as a locked powerup slot has); Eggs (text, "17/25"); Time (text). In motion, on the map: it fills up as the map comes into view (from empty at a launch), the count ticking up with a pop; after a level the eggs won lift off the level's egg row and fly into the bar's egg one by one, each landing filling its share, before the coins fly | `ChestBar` (on the map and in the Egg Chest popup) |
+| `Map/Streak` | Count (text). In motion: the count goes up as the map comes into view (from none at a launch), the flame flaring with each step; after a win a flame rises out of the level won and flies into it, growing into its flame, and the count goes up by one as it lands, after the eggs and the coins | the streak button in `Home` (a `Streak`) |
 
 ## Gameplay (`app/src/screens/game.js`)
 
@@ -69,7 +69,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | Figma name | Properties | App |
 |---|---|---|
 | `Popup` | Kind = Panel (the blue panel), Plain (straight over the dimmed screen); Title (text); Small (boolean: a long title, smaller); Ribbon (boolean: the title on the pink `Ribbon`, with a second line); Top (boolean + instance swap: the dragon or the flame standing on the panel); Close (boolean) | `Popup` |
-| `Popup/Reward` | Icon (instance swap); Amount (text); Big (boolean: the amount at the picture's lower right) | `Reward` |
+| `Popup/Reward` | Icon (instance swap); Amount (text); Big (boolean: the amount at the picture's lower right). In motion, on You won!: as it opens, the eggs the level gave lift off the Egg rescue bar behind it and fly into the egg, the amount counting up from +0 as each lands, the egg popping; after the x2 coins ad the second lot of coins flies from the button into the coin, the amount counting up by each coin's share as it lands, the coin popping | `Reward` |
 
 Each popup frame (You won!, You failed! with and without a continue, Pause, Exit?, Restart?, a powerup, Streak, the Egg Chest locked
 and filling, the chest opening, Rate us, Settings, Debug) is a `Popup` instance with its content, over the screen it opens on.
