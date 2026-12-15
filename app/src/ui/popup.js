@@ -1,6 +1,6 @@
-/* Popup: Kind=Panel (the blue panel: Settings, Pause, Streak, a powerup, the Egg Chest, Rate us, Exit) | Plain (no panel, over the
+/* Popup: Kind=Panel (the blue panel: Settings, Pause, a powerup, the Egg Chest, Rate us, Exit) | Plain (no panel, over the
    dimmed game: You won!, You failed!, the chest opening). Properties: Title, Ribbon (the title on the pink ribbon, with a second line),
-   Small (a long title, smaller), Top (art standing on the panel: the dragon, the flame), Close. A popup with no title (the chest
+   Small (a long title, smaller), Top (art standing on the panel: the dragon), Close. A popup with no title (the chest
    opening) names itself for screen readers with Label.
    PopupLayer draws the open one (core/popups.js) from the table in screens/popups.js: { name: { view, dismiss } }, where dismiss
    (optional) is what a tap on the scrim or Escape does. */

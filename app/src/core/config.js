@@ -14,7 +14,6 @@ export const DEFAULTS = {
   megaRings: 2, fireBounce: false,
   chestEggs: 25, chestDays: 3, chestUnlock: 5, chestRewards: { coins: 100, fire: 1, rainbow: 1 },
   rateUsLevels: [8, 25],
-  streak: { every: 10, powerup: "fire", count: 1 },   // wins in a row that earn the streak reward, and the reward
   legal: { terms: "", privacy: "" },  // Settings' Terms and conditions and Privacy policy pages (empty: not yet written)
   interstitials: { afterWin: true, afterFail: true, afterLeave: true },
   powerups: {

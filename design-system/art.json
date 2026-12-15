@@ -85,10 +85,6 @@
       "prompt": "A plump, glossy, rounded five-point star in warm yellow with an orange rim, soft and toy-like."
     },
     {
-      "id": "streak-fire", "replaces": "Streak flame", "size": [73, 80], "gen": "1024x1024",
-      "prompt": "A chunky cartoon flame, red-orange outside and a yellow core, glossy, with room in the middle for a white number."
-    },
-    {
       "id": "chest-closed", "replaces": "Chest open=false", "size": [190, 173], "gen": "1024x1024",
       "prompt": "A closed porcelain chest, white with indigo leaf patterns, gold rims and an aqua diamond latch, in rounded three-quarter view."
     },

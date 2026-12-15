@@ -18,13 +18,10 @@
 }
 .popup.panel .popup-title { margin-bottom: 18px; }
 .popup.panel .popup-body { overflow-y: auto; scrollbar-width: none; }
-/* art standing on the panel: the dragon behind its top edge, the flame in front of it */
+/* art standing on the panel: the dragon behind its top edge */
 .popup.has-top .popup-top { margin-bottom: -30px; }
 .popup.has-top .popup-top .dragon { width: auto; height: 196px; filter: drop-shadow(0 6px 8px var(--p-alpha-black-25)); }
 .popup.has-top .popup-card { padding-top: 16px; }
-.popup.streak-pop .popup-top { z-index: 2; margin-bottom: -8px; }
-.popup.streak-pop .popup-top .streak { width: 104px; }
-.popup.streak-pop .popup-top .streak > b { top: 43%; }
 
 .popup-text { max-width: 280px; color: var(--p-white); text-shadow: 0 1px 1px var(--p-alpha-black-25); }
 .popup-actions { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; padding-top: 6px; }
@@ -48,10 +45,8 @@
 
 /* Popup/Reward: a picture with its amount over its foot; Big: the amount at its lower right */
 .reward { position: relative; display: flex; flex-direction: column; align-items: center; }
-.reward-icon > .art, .reward-icon > .streak { width: 58px; height: 58px; filter: drop-shadow(0 3px 3px var(--p-alpha-black-25)); }
+.reward-icon > .art { width: 58px; height: 58px; filter: drop-shadow(0 3px 3px var(--p-alpha-black-25)); }
 .reward-icon > .egg { width: 47px; }
-.reward-icon > .streak { height: auto; }
-.reward-icon > .streak > b { top: 40%; }
 .reward > b { position: relative; z-index: 1; margin-top: -16px; font-variant-numeric: tabular-nums; }
 .reward.big .reward-icon > .art { width: 88px; height: 88px; }
 .reward.big > b { position: absolute; right: -18px; bottom: -6px; margin: 0; }
@@ -61,7 +56,6 @@
 .reward.land-1 .reward-icon, .reward.land-1 > b { animation: coin-land-1 .26s var(--ease-out); }
 @keyframes coin-land-0 { 40% { transform: scale(1.18); } }
 @keyframes coin-land-1 { 40% { transform: scale(1.18); } }
-.reward.earned { animation: pop-in .6s .4s var(--ease-spring) both; }
 
 /* ---------- Kind=Plain: You won!, You failed!, the chest opening ---------- */
 .popup.plain .popup-body { gap: 20px; }
@@ -91,10 +85,9 @@
 .popup.won .close-x { top: 39px; right: -28px; }
 .rewards { display: flex; justify-content: center; gap: 26px; }
 
-/* You failed!: the sad dragon and the slashed streak */
+/* You failed!: the sad dragon */
 .lost-art { position: relative; width: 100%; height: 204px; }
-.lost-art .dragon { position: absolute; left: 0; top: 0; width: auto; height: 204px; filter: drop-shadow(0 6px 8px var(--p-alpha-black-25)); }
-.lost-art .streak { position: absolute; left: 182px; top: 95px; width: 66px; }
+.lost-art .dragon { position: absolute; left: 50%; translate: -50% 0; top: 0; width: auto; height: 204px; filter: drop-shadow(0 6px 8px var(--p-alpha-black-25)); }
 .popup.lost .btn.wide { width: 290px; }
 .more-lead { position: relative; display: grid; place-items: center; }
 .more-lead .pu-icon { width: 44px; height: 44px; filter: drop-shadow(0 2px 2px var(--p-alpha-black-25)); }

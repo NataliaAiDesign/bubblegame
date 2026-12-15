@@ -1,9 +1,9 @@
 /* The small components every screen uses. Each is one Figma component (design-system/components.md), its props the component's
    properties: Button (Kind, Size, Lead, Ad), AdTag, IconButton (Icon), Close, CoinCapsule (Pill), Toggle (On, Icon), Divider, Badge (Kind),
-   Streak (Slashed), Bubble (Color, Chained, Rock), Icon, BannerAd. */
+   Bubble (Color, Chained, Rock), Icon, BannerAd. */
 import { html } from "../../vendor/htm-preact.js";
 import { R } from "../game/board.js";
-import { Coin, Chains, Flame } from "./art.js";
+import { Coin, Chains } from "./art.js";
 
 const PATHS = {
   pause: "M8.5 5.5v13M15.5 5.5v13",
@@ -69,11 +69,6 @@ export const Divider = () => html`<hr class="divider" />`;
 
 /** Badge: Kind=Tag (the white count on a powerup slot) | Round (the blue count on a reward in the chest) */
 export const Badge = ({ children, round, cls = "" }) => html`<span class=${(round ? "badge round t-extrabold-20 outlined " : "badge t-bold-14 ") + cls}>${children}</span>`;
-
-/** Streak: the win streak's flame and number; Slashed (lost) */
-export const Streak = ({ n, slashed, cls = "" }) => html`<span class=${"streak" + (slashed ? " slashed" : "") + " " + cls}>
-  <${Flame} /><b class="t-extrabold-24 outlined">${n}</b>${slashed && html`<i class="slash" aria-hidden="true"></i>`}
-</span>`;
 
 /** Bubble: Color (r o y g b p, w rainbow, m mega, x rock), Chained, Cracked; placed by its centre */
 export const Bubble = ({ v, x, y, cls = "", style = "" }) => {

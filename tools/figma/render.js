@@ -12,12 +12,12 @@ const BUBBLE_TEMPLATE_PAGE = "Page  template";
    leave; You won: complete; You failed: Continue? and Level failed; Drill: Buy powerup; Star Chest: the Egg Chest, and its opening).
    Frames the template has no screen for are listed separately, under Bubble Burst only. */
 const BUBBLE_TEMPLATE_ROWS = [
-  ["loading", "home", "settings", "game-start", "leave", "complete", "continue", "failed", "streak", "buy"],
+  ["loading", "home", "settings", "game-start", "leave", "complete", "continue", "failed", "buy"],
   ["chest-info", "chest-opening", "chest-open", "chest-doubled", "rate", "exit"],
 ];
 const BUBBLE_ONLY_ROWS = [
   ["game-tutorial", "game-aim", "game-eggs", "game-low", "game-picker", "game-fire", "game-obstacles", "game-hint"],
-  ["home-first", "home-end", "chest-locked", "restart", "debug"],
+  ["home-first", "home-end", "chest-locked", "debug"],
 ];
 
 /* A size of the capture's text, in the key the text styles are found by. */
@@ -212,7 +212,7 @@ const BUBBLE_ASSET_NAMES = {
   "pu-swap": ["Powerup icon", "Kind=Swap"], "pu-rainbow": ["Powerup icon", "Kind=Rainbow"], "pu-fire": ["Powerup icon", "Kind=Fire"],
   "pu-mega": ["Powerup icon", "Kind=Mega"], "pu-plus10": ["Powerup icon", "Kind=Plus10"],
   "level-glass": ["Level bubble", "State=Open"], "level-gold": ["Level bubble", "State=Current"], "level-dim": ["Level bubble", "State=Locked"],
-  coin: ["Coin"], star: ["Star"], "streak-fire": ["Flame"], "trail-light": ["Trail light"], ripple: ["Ripple"],
+  coin: ["Coin"], star: ["Star"], "trail-light": ["Trail light"], ripple: ["Ripple"],
   "ribbon-pink": ["Ribbon"], confetti: ["Confetti"], "hatchling-bubble": ["Hatchling"], "studio-logo": ["Studio logo"],
   sky: ["Sky"], "title-wordmark": ["Logo"],
 };

@@ -26,7 +26,8 @@
 .node.locked .node-float > b { color: color-mix(in srgb, var(--p-white) 74%, transparent); }
 .node:disabled { cursor: default; }
 .node:not(:disabled):active { transform: translate(-50%, -50%) scale(.94); }
-.node .hard { position: absolute; left: 50%; bottom: -8px; padding: 1px 6px; transform: translateX(-50%); border-radius: 6px; background: var(--p-red-500); color: var(--p-white); }
+.node .hard { position: absolute; left: 50%; bottom: -15px; padding: 0 9px; transform: translateX(-50%); border: 2px solid var(--p-white);
+  border-radius: 12px; background: var(--p-red-500); color: var(--p-white); box-shadow: 0 2px 4px var(--p-alpha-black-25); }
 
 /* a level won: its eggs (its stars) along the bubble's foot, the middle one lowest; the ones missed are grey */
 .lvl-eggs { position: absolute; left: 50%; top: 100%; pointer-events: none; }
@@ -112,7 +113,7 @@
 .map-guide:not(.swoop) { visibility: hidden; }
 .map-guide.swoop { z-index: 3; }   /* over the bubbles */
 
-/* ---------- over the map: Settings and coins, the Egg Chest, the streak, PLAY ---------- */
+/* ---------- over the map: Settings and coins, the Egg Chest, PLAY ---------- */
 .map-hud {
   position: absolute; z-index: 5; top: calc(var(--safe-t) + 25px); left: 26px; right: 25px;
   display: flex; align-items: center; justify-content: space-between;
@@ -159,14 +160,6 @@ button.chest-bar:active { transform: translateY(2px); }
 /* locked, it has the lock the game's locked powerups have (a Badge with the lock icon), at the chest's lower right */
 .cb-lock { position: absolute; left: 334px; top: 31px; }
 .cb-lock .icon { width: 12px; height: 12px; stroke-width: 3; }
-
-/* Map/Streak: the win streak's flame at the right */
-.streak-btn { position: absolute; z-index: 5; top: calc(var(--safe-t) + 152px); right: 12px; padding: 0; border: 0; background: none; transition: transform var(--dur-fast) var(--ease-out); }
-.streak-btn:active { transform: scale(.94); }
-/* counting up on the map (home.js): the flame flares and the number pops as it goes */
-.streak-btn .streak.tick-0 .flame, .streak-btn .streak.tick-0 > b { animation: count-tick-0 .24s var(--ease-out); }
-.streak-btn .streak.tick-1 .flame, .streak-btn .streak.tick-1 > b { animation: count-tick-1 .24s var(--ease-out); }
-.streak-btn .streak .flame { transform-origin: 50% 90%; }
 
 /* PLAY, with the level on its left */
 .home-foot { position: absolute; z-index: 5; left: 51px; right: 51px; bottom: calc(var(--safe-b) + 66px); }

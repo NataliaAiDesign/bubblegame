@@ -4,7 +4,7 @@ A dragon-themed bubble shooter for phones, by Bluetile Games. This repository ho
 presents it, and the design system both are built from, ready to be turned into Figma frames.
 
 - **The game** (`app/`): match 3 or more bubbles of a colour to pop them; bubbles left hanging drop. Win with shots to spare to
-  rescue up to 3 dragon eggs. A journey map of 30 levels up a moonlit lake, a win streak that pays a powerup, five powerups,
+  rescue up to 3 dragon eggs. A journey map of 30 levels up a moonlit lake, five powerups,
   chains and rocks, the Egg Chest, coins, rewarded and interstitial ads (simulated), Settings and a debug panel. The rules come from the game design document
   (draft v0.1).
 - **The website** (`website/index.html`): what the game is, a playable phone, every screen as it will be in Figma, and the palette
@@ -73,7 +73,7 @@ app/                 the game (index.html, styles: styles.css, ui.css, home.css,
   src/core/          stage scaling, navigation, save, config (remote config defaults), analytics, ads, sound, frames
   src/game/          levels.js (the 30 levels), board.js (the hex grid), engine.js (the game's state and rules)
   src/screens/       home.js (the journey map), game.js (gameplay), popups.js (popups, Settings and Debug)
-  src/ui/            kit.js (buttons, capsules, bubbles, toggles, the streak), art.js (the illustrations), popup.js, ad-layer.js
+  src/ui/            kit.js (buttons, capsules, bubbles, toggles), art.js (the illustrations), popup.js, ad-layer.js
 design-system/       tokens.json, frames.json, components.md, art.json; tokens.css is generated
 website/index.html   the website
 tools/               build.py, art.py, make_icons.js (the app icons)

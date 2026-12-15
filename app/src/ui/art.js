@@ -1,6 +1,6 @@
 /* The game's art: the painted pictures of design-system/art.json (app/art/<id>.png, image fills in Figma), each with a simple SVG
    stand-in in the palette's colours that draws until its picture exists. Each export is one Figma component: Dragon (Mood, Pose, Eyes),
-   Egg (State, Tint), Coin, Star, Flame, Chest (Open), PowerupIcon (Kind), LevelBubble (State), TrailLight, Ripple, Confetti, Ribbon,
+   Egg (State, Tint), Coin, Star, Chest (Open), PowerupIcon (Kind), LevelBubble (State), TrailLight, Ripple, Confetti, Ribbon,
    Hatchling, Logo, StudioLogo, Chains, Sparkles. */
 import { html } from "../../vendor/htm-preact.js";
 import { made, sizes } from "../art-made.js";
@@ -65,12 +65,6 @@ export const Coin = ({ cls = "" }) => painted("coin", "coin " + cls) || html`<sv
 /** Star: the rating star */
 export const Star = ({ cls = "" }) => painted("star", "star " + cls) || html`<svg class=${"art star " + cls} viewBox="0 0 24 24" aria-hidden="true">
   <path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z" fill=${v("yellow-500")} stroke=${v("orange-500")} stroke-width="1.5" stroke-linejoin="round" />
-</svg>`;
-
-/** Flame: the win streak's flame (Streak in kit.js puts the number on it) */
-export const Flame = ({ cls = "" }) => painted("streak-fire", "flame " + cls) || html`<svg class=${"art flame " + cls} viewBox="0 0 48 52" aria-hidden="true">
-  <path d="M24 2q20 16 18 32a18 18 0 0 1-36 0q0-12 8-18q0 8 6 10q-6-14 4-24z" fill=${v("red-500")} />
-  <path d="M24 22q12 10 10 18a10 10 0 0 1-20 0q0-8 10-18z" fill=${v("yellow-500")} />
 </svg>`;
 
 /** Chest: Open. The Egg Chest */

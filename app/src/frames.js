@@ -26,11 +26,6 @@ export const FRAMES = [
     "group": "Main screens"
   },
   {
-    "id": "streak",
-    "name": "Popup - Streak",
-    "group": "Main screens"
-  },
-  {
     "id": "game-tutorial",
     "name": "Gameplay - Level 1 tutorial",
     "group": "Gameplay"
@@ -98,11 +93,6 @@ export const FRAMES = [
   {
     "id": "exit",
     "name": "Popup - Exit?",
-    "group": "Popups"
-  },
-  {
-    "id": "restart",
-    "name": "Popup - Restart?",
     "group": "Popups"
   },
   {
