@@ -1,6 +1,6 @@
 /* The game's art: the painted pictures of design-system/art.json (app/art/<id>.png, image fills in Figma), each with a simple SVG
    stand-in in the palette's colours that draws until its picture exists. Each export is one Figma component: Dragon (Mood, Pose, Eyes),
-   Egg (State, Tint), Coin, Star, Chest (Open), PowerupIcon (Kind), LevelBubble (State), TrailLight, Ripple, Confetti, Ribbon,
+   Egg (State, Tint), Coin, CoinPack (Size), Star, Chest (Open), PowerupIcon (Kind), LevelBubble (State), TrailLight, Ripple, Confetti, Ribbon,
    Chains, Sparkles. The loading screen's Hatchling, Logo and Studio logo are plain HTML in app/index.html: it shows before any script. */
 import { html } from "../../vendor/htm-preact.js";
 import { made, sizes } from "../art-made.js";
@@ -61,6 +61,17 @@ export const Coin = ({ cls = "" }) => painted("coin", "coin " + cls) || html`<sv
   <circle cx="16" cy="16" r="15" fill=${v("yellow-700")} /><circle cx="16" cy="15" r="13" fill=${v("yellow-500")} />
   <path d="M16 8v14M19.5 11.5q-1-1.8-3.5-1.8t-3.5 1.8 1.5 3 4 1.6 1.6 3.2-3.6 1.9-3.8-1.8" fill="none" stroke=${v("yellow-700")} stroke-width="2" stroke-linecap="round" />
 </svg>`;
+
+/** CoinPack: Size=1..6. The shop's coin packs, a bigger heap of coins each (painted "coins-<size>"; until then the coin, piled up) */
+const PILES = [[2, 1], [3, 2], [3, 2, 1], [4, 3, 2], [4, 3, 2, 1], [5, 4, 3, 2, 1]];   // coins in each row, from the bottom
+export function CoinPack({ size = 1, cls = "" }) {
+  const pic = painted("coins-" + size, "coin-pack s" + size + " " + cls); if (pic) return pic;
+  const rows = PILES[size - 1], d = 100 / (0.62 * (rows[0] - 1) + 1);   // a coin's width, in percent of the pile's
+  return html`<span class=${"art coin-pack s" + size + " " + cls} aria-hidden="true">${rows.flatMap((k, r) => Array.from({ length: k }, (_, i) => {
+    const x = 50 + (i - (k - 1) / 2) * 0.62 * d - d / 2, y = 4 + r * 0.46 * d, turn = ((i + r) % 3 - 1) * 12;
+    return html`<i style=${`left:${x.toFixed(1)}%;bottom:${y.toFixed(1)}%;width:${d.toFixed(1)}%;transform:rotate(${turn}deg)`}><${Coin} /></i>`;
+  }))}</span>`;
+}
 
 /** Star: the rating star */
 export const Star = ({ cls = "" }) => painted("star", "star " + cls) || html`<svg class=${"art star " + cls} viewBox="0 0 24 24" aria-hidden="true">

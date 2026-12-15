@@ -12,6 +12,7 @@ export const DEFAULTS = {
   continueBubbles: 5, continuePrice: [100, 200], maxContinues: 2,
   plus10At: 5, plus10MaxUses: 1, plus10Bubbles: 10,   // +10 bubbles: usable at this many shots left or fewer, so often a level, adds this many
   megaRings: 2, fireBounce: false,
+  powerupAdsPerLevel: 2,              // a booster for a video when short of coins (Buy powerup): so many a level, again on the next level
   chestEggs: 25, chestDays: 3, chestUnlock: 5, chestRewards: { coins: 100, fire: 1, rainbow: 1 },
   rateUsLevels: [8, 25],
   legal: { terms: "", privacy: "" },  // Settings' Terms and conditions and Privacy policy pages (empty: not yet written)
@@ -24,6 +25,27 @@ export const DEFAULTS = {
     plus10:  { unlock: 8,  free: 2, price: 150 },
     fire:    { unlock: 10, free: 2, price: 120 },
     mega:    { unlock: 14, free: 2, price: 120 },
+  },
+  // The shop (screens/shop.js). Prices in money are the store's own (localised by the App Store or Google Play); these stand in for
+  // them, in US dollars. A pack's bonus and the Best value tag are worked out from the amounts, so the labels always tell the truth.
+  shop: {
+    layout: "feed",                   // while three are proposed: feed (one list) | tabs (Offers, Coins, Boosters) | showcase (one screen)
+    freeCoins: 20, freePerDay: 5,     // Watch a video: coins for a rewarded ad, so many times a day
+    coinPacks: [                      // coins for money; the first is the bonus's yardstick
+      { id: "coins-1", coins: 250, price: 0.99 },
+      { id: "coins-2", coins: 560, price: 1.99 },
+      { id: "coins-3", coins: 1550, price: 4.99, popular: true },
+      { id: "coins-4", coins: 3300, price: 9.99 },
+      { id: "coins-5", coins: 7100, price: 19.99 },
+      { id: "coins-6", coins: 20500, price: 49.99 },
+    ],
+    bundles: [                        // coins and boosters for money; once: bought one time only, first in the list until then
+      { id: "starter", name: "Starter pack", price: 1.99, coins: 800, items: { swap: 2, rainbow: 2, fire: 1 }, once: true },
+      { id: "hatchling", name: "Hatchling pack", price: 4.99, coins: 1500, items: { swap: 2, rainbow: 2, fire: 2, mega: 1 } },
+      { id: "dragon", name: "Dragon pack", price: 9.99, coins: 3500, items: { swap: 3, rainbow: 3, fire: 3, mega: 3, plus10: 2 }, popular: true },
+      { id: "hoard", name: "Dragon’s hoard", price: 19.99, coins: 8000, items: { swap: 5, rainbow: 5, fire: 5, mega: 5, plus10: 5 } },
+    ],
+    boosterPack: { n: 3, off: 15 },   // boosters for coins: so many at once, so many percent under three single buys
   },
 };
 

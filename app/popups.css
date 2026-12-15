@@ -24,6 +24,7 @@
 .popup.has-top .popup-card { padding-top: 16px; }
 
 .popup-text { max-width: 280px; color: var(--p-white); text-shadow: 0 1px 1px var(--p-alpha-black-25); }
+.popup-note { max-width: 260px; margin: -4px 0 0; color: var(--p-ice-200); text-align: center; }
 .popup-actions { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; padding-top: 6px; }
 .popup-actions.roomy { gap: 24px; padding-top: 12px; }
 .popup-actions .btn-primary, .popup-actions .btn-large { width: 236px; }

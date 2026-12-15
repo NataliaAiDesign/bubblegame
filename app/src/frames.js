@@ -131,6 +131,11 @@ export const FRAMES = [
     "group": "Popups"
   },
   {
+    "id": "buy-no-videos",
+    "name": "Popup - Buy powerup - No videos left",
+    "group": "Popups"
+  },
+  {
     "id": "chest-locked",
     "name": "Popup - Egg Chest locked",
     "group": "Popups"
@@ -164,5 +169,30 @@ export const FRAMES = [
     "id": "debug",
     "name": "Debug panel",
     "group": "Popups"
+  },
+  {
+    "id": "shop-feed",
+    "name": "Shop - A Feed",
+    "group": "Shop (three proposals)"
+  },
+  {
+    "id": "shop-feed-coins",
+    "name": "Shop - A Feed - Coins",
+    "group": "Shop (three proposals)"
+  },
+  {
+    "id": "shop-tabs",
+    "name": "Shop - B Tabs - Coins",
+    "group": "Shop (three proposals)"
+  },
+  {
+    "id": "shop-tabs-boosters",
+    "name": "Shop - B Tabs - Boosters",
+    "group": "Shop (three proposals)"
+  },
+  {
+    "id": "shop-showcase",
+    "name": "Shop - C Showcase",
+    "group": "Shop (three proposals)"
   }
 ];

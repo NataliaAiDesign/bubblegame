@@ -398,7 +398,7 @@ export function Home({ nav }) {
     ${!save.finished && html`<div class="map-guide" ref=${guide}><${Dragon} pose="flying" /></div>`}
     <header class="map-hud">
       <${IconButton} icon="gear" label="Settings" onClick=${() => { sound.tap(); popups.open("settings"); }} />
-      <${CoinCapsule} coins=${Math.floor(coins.v)} cls=${popCls(coins)} />
+      <${CoinCapsule} coins=${Math.floor(coins.v)} cls=${popCls(coins)} onAdd=${() => { sound.tap(); nav.go("/shop"); }} />
     </header>
     <${ChestBar} shown=${eggs.v} tick=${eggs.tick} onClick=${() => { sound.tap(); popups.open(chestReady ? "chest-open" : "chest-info"); }} />
     <footer class="home-foot">

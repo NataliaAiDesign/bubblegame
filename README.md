@@ -75,11 +75,11 @@ Then run `python3 tools/build.py`: the app uses each picture that exists and the
 ## Layout
 
 ```
-app/                 the game (index.html, styles: styles.css, ui.css, home.css, game.css, popups.css)
-  src/main.js        the stage, the routes (/ the journey map and /play/<n> a level), the popups and the ad layer
-  src/core/          stage scaling, navigation, save, config (remote config defaults), analytics, ads, sound, music, frames
+app/                 the game (index.html, styles: styles.css, ui.css, home.css, game.css, popups.css, shop.css)
+  src/main.js        the stage, the routes (/ the journey map, /play/<n> a level, /shop the shop), the popups and the ad layer
+  src/core/          stage scaling, navigation, save, config (remote config defaults), analytics, ads, the shop's catalogue and purchases, sound, music, frames
   src/game/          levels.js (the 30 levels), board.js (the hex grid), engine.js (the game's state and rules)
-  src/screens/       home.js (the journey map), game.js (gameplay), popups.js (popups, Settings and Debug)
+  src/screens/       home.js (the journey map), game.js (gameplay), shop.js (the shop, in three layouts), popups.js (popups, Settings and Debug)
   src/ui/            kit.js (buttons, capsules, bubbles, toggles), art.js (the illustrations), popup.js, ad-layer.js
 design-system/       tokens.json, frames.json, components.md, art.json; tokens.css is generated
 website/index.html   the website

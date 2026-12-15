@@ -12,6 +12,7 @@ import { showFrame } from "./core/frames-run.js";
 import { playLoading, launchDone } from "./core/loading.js";
 import { Home } from "./screens/home.js";
 import { Game } from "./screens/game.js";
+import { Shop } from "./screens/shop.js";
 import { POPUPS, setPopupNav } from "./screens/popups.js";
 import { PopupLayer, useModalFocus } from "./ui/popup.js";
 import { AdLayer } from "./ui/ad-layer.js";
@@ -24,6 +25,7 @@ startStage(app, stage);
 const routes = [
   { pattern: "/", screen: Home },
   { pattern: "/play/:n", screen: Game },
+  { pattern: "/shop", screen: Shop },
 ];
 const frame = frameId;
 if (frame) history.replaceState(null, "", "#/");

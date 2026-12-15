@@ -26,13 +26,19 @@
     {"id": "leave", "name": "Popup - Pause", "group": "Popups", "about": "Sound, music and vibration; Restart or Home; X keeps playing."},
     {"id": "exit", "name": "Popup - Exit?", "group": "Popups", "about": "Home from Pause asks first: leaving counts as a fail. Cancel or Leave game."},
     {"id": "buy", "name": "Popup - Buy powerup", "group": "Popups", "about": "A powerup with none left: buy one for coins."},
-    {"id": "buy-short", "name": "Popup - Buy powerup - Short of coins", "group": "Popups", "about": "Too few coins to buy it: the price is greyed, and Get 1 free gives one for an ad."},
+    {"id": "buy-short", "name": "Popup - Buy powerup - Short of coins", "group": "Popups", "about": "Too few coins to buy it: the price is greyed, and Get 1 free gives one for a video, two a level (how many are left shows under it)."},
+    {"id": "buy-no-videos", "name": "Popup - Buy powerup - No videos left", "group": "Popups", "about": "Short of coins with both of the level's free videos used: only the greyed price, and a note. The next level gives two again."},
     {"id": "chest-locked", "name": "Popup - Egg Chest locked", "group": "Popups", "about": "Shows when the chest unlocks, before the player can collect eggs for it."},
     {"id": "chest-info", "name": "Popup - Egg Chest", "group": "Popups", "about": "Tap the chest bar: the chest, its eggs so far and its timer."},
     {"id": "chest-opening", "name": "Popup - Egg Chest opening", "group": "Popups", "about": "25 eggs: the chest arrives in confetti. Tap to open."},
     {"id": "chest-open", "name": "Popup - Egg Chest open", "group": "Popups", "about": "The rewards fan out of the open chest: Double (ad) or Continue."},
     {"id": "chest-doubled", "name": "Popup - Egg Chest doubled", "group": "Popups", "about": "After the ad: every reward twice."},
     {"id": "rate", "name": "Popup - Rate us", "group": "Popups", "about": "After a win at set levels: Rate us or No thanks."},
-    {"id": "debug", "name": "Debug panel", "group": "Popups", "about": "QA only: set level, win, lose, coins, powerups, eggs, the chest, config presets, the event log."}
+    {"id": "debug", "name": "Debug panel", "group": "Popups", "about": "QA only: set level, win, lose, coins, powerups, eggs, the chest, config presets, the shop's layout, the event log."},
+    {"id": "shop-feed", "name": "Shop - A Feed", "group": "Shop (three proposals)", "about": "Proposal A, one list as Royal Match: the one-time Starter pack, the free video, the bundles, the coin packs as rows, the boosters. Opened from the plus on the map's coins."},
+    {"id": "shop-feed-coins", "name": "Shop - A Feed - Coins", "group": "Shop (three proposals)", "about": "Proposal A further down: the six coin packs as rows, each with its bonus over the first, then the boosters for coins."},
+    {"id": "shop-tabs", "name": "Shop - B Tabs - Coins", "group": "Shop (three proposals)", "about": "Proposal B, three tabs as Candy Crush: Coins, a grid of six packs under the free video, each with its bonus; Most popular and Best value tagged."},
+    {"id": "shop-tabs-boosters", "name": "Shop - B Tabs - Boosters", "group": "Shop (three proposals)", "about": "Proposal B's Boosters tab: each booster three at a time for coins, then the bundles with boosters."},
+    {"id": "shop-showcase", "name": "Shop - C Showcase", "group": "Shop (three proposals)", "about": "Proposal C, one screen: the bundles large, one at a time (the arrows or a swipe), then a shelf of coin packs and a shelf of boosters scrolling sideways."}
   ]
 }
