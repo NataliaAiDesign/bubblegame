@@ -74,12 +74,13 @@ export function MapNode({ n, state, onClick, eggs = 0, fresh = 3, intro = 0, unl
 /* After a win the map plays it out, as a real game's does: it opens on the level just won, whose eggs pop in one by one (a chime and a
    glint each), then it climbs to the next level, still glass, the dragon flying along. The eggs, coins and streak won fly into their
    counters (useCountUp), and once the streak's flame has landed the dragon swoops down from where it hovers, taps the next level with
-   its raised paw, and the level turns gold with a pop (PLAY bounces); the dragon turns and flies back up. A better try at a level won
+   its raised paw, and the level turns gold with a pop (PLAY bounces); the dragon waves, then turns and flies back up. A better try at a level won
    before plays the same way, without the dragon, and the map glides back to the level you are on. It plays what is new since the map
    last showed (kept here), so a few levels won at once (the debug panel) play out as one: the last one's eggs, one climb. Frames and
    reduced motion show it done. After a win the player always comes back here (You won!: Continue), and PLAY starts the next level. */
 const EGG_AT = 480, EGG_GAP = 300, CLIMB_AFTER = 250, UNLOCK_MS = 700;
-const SWOOP = { down: 720, tap: 260, back: 880 };   // the dragon's dive to the next level, its tap (the level opens 40% in), its flight back
+const SWOOP = { down: 720, tap: 260, wave: 1300, back: 880 };   // the dragon's dive to the next level, its tap (the level opens 40% in),
+                                                                // its wave there, its flight back
 const PAW = { x: 0.92, y: 0.38 };                   // its raised paw, in the flying dragon's picture
 // a point along a curve from p0 to p1 bending toward c
 const bez = (p0, c, p1, t) => ({ x: (1 - t) ** 2 * p0.x + 2 * (1 - t) * t * c.x + t * t * p1.x, y: (1 - t) ** 2 * p0.y + 2 * (1 - t) * t * c.y + t * t * p1.y });
@@ -216,10 +217,10 @@ export function Home({ nav }) {
       ended = true; stop.current = null; remember(); setShown(null);
       if (unlock) { setUnlocked(n); setHops((h) => h + 1); sound.unlock(); tick(20, save.settings.vibrate); setTimeout(() => setUnlocked((u) => (u === n ? 0 : u)), UNLOCK_MS); }
     };
-    const land = () => { flight.forEach((a) => a.cancel()); flight = []; guide.current?.classList.remove("swoop"); };
+    const land = () => { flight.forEach((a) => a.cancel()); flight = []; guide.current?.classList.remove("swoop", "waving"); };
     // a touch on the map while it plays ends it at once, the map staying where the finger has it; the level opens all the same
     stop.current = () => { gone = true; timers.forEach(clearTimeout); cancelAnimationFrame(raf); land(); touched.current = true; end(); };
-    // the dragon dives from where it hovers to the next level, taps it with its raised paw (it opens), turns and flies back up
+    // the dragon dives from where it hovers to the next level, taps it with its raised paw (it opens), waves, turns and flies back up
     const swoop = () => {
       const g = guide.current, node = scroller.current?.querySelector(`.node[data-level="${n}"]`);
       if (!climbed) return later(100, swoop);
@@ -230,7 +231,8 @@ export function Home({ nav }) {
       const down = [{ transform: pose(o), offset: 0 }, { transform: pose(up, -6), offset: 0.16 }];
       for (let k = 1; k <= 10; k++) { const t = k / 10; down.push({ transform: pose(bez(up, { x: -34, y: spot.y * 0.8 }, spot, glide(t)), 10 * Math.sin(Math.PI * t) - 6 * (1 - t)), offset: 0.16 + 0.84 * t }); }
       const tap = [{ transform: pose(spot) }, { transform: pose({ x: spot.x + 7, y: spot.y + 5 }), offset: 0.4 }, { transform: pose({ x: spot.x - 2, y: spot.y - 1 }), offset: 0.75 }, { transform: pose(spot) }];
-      const lift = { x: spot.x - 6, y: spot.y - 14 }, back = [{ transform: pose(spot), offset: 0 }, { transform: pose(lift, 6, -1), offset: 0.18 }];
+      const hover = { x: spot.x - 10, y: spot.y - 12 };   // a little back from the bubble, where it waves
+      const lift = { x: hover.x - 6, y: hover.y - 14 }, back = [{ transform: pose(hover), offset: 0 }, { transform: pose(lift, 6, -1), offset: 0.18 }];
       for (let k = 1; k <= 10; k++) { const t = k / 10; back.push({ transform: pose(bez(lift, { x: -64, y: spot.y * 0.4 }, o, glide(t)), 8 * Math.sin(Math.PI * t), t < 0.8 ? -1 : -1 + 2 * ((t - 0.8) / 0.2)), offset: 0.18 + 0.82 * t }); }
       g.classList.add("swoop"); sound.whoosh();
       const a = g.animate(down, { duration: SWOOP.down, fill: "forwards" });
@@ -240,13 +242,18 @@ export function Home({ nav }) {
         const b = g.animate(tap, { duration: SWOOP.tap, easing: "ease-out", fill: "forwards" });
         flight.push(b);
         later(SWOOP.tap * 0.4, end);
-        // the flight back is the dragon's own: the map's win is over once the level has opened
+        // the wave and the flight back are the dragon's own: the map's win is over once the level has opened
         b.finished.then(() => {
           if (!ended) return;
-          sound.whoosh();
-          const c = g.animate(back, { duration: SWOOP.back, fill: "forwards" });
-          flight.push(c);
-          c.finished.then(land, () => {});
+          const h = g.animate([{ transform: pose(spot) }, { transform: pose(hover) }], { duration: 260, easing: "ease-out", fill: "forwards" });
+          flight.push(h);
+          g.classList.add("waving");
+          setTimeout(() => {
+            g.classList.remove("waving"); sound.whoosh();
+            const c = g.animate(back, { duration: SWOOP.back, fill: "forwards" });
+            flight.push(c);
+            c.finished.then(land, () => {});
+          }, SWOOP.wave);
         }, () => {});
       }, () => {});
     };

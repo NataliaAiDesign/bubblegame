@@ -15,7 +15,7 @@ const grad = (id, a, b) => html`<linearGradient id=${id} x1="0" y1="0" x2="0" y2
     The orange baby dragon, alive: it breathes and sways a little, and now and then it blinks (its Eyes=Closed picture, the "-blink"
     one, shows over the open-eyed one for a moment; Happy's eyes are closed already). Happy waves its raised paw: two pictures cut
     from its whole one, "-body" without the paw and "-paw" alone, draw in its place and the paw swings (frames keep the whole one,
-    as Figma has it). The box keeps the picture's shape, so a place sizes it by one side as it would the picture. */
+    as Figma has it). Flying has them too, and waves when its place asks (the map, after it taps a level open: ui.css). The box keeps the picture's shape, so a place sizes it by one side as it would the picture. */
 export function Dragon({ mood = "idle", pose = "standing", cls = "" }) {
   const id = pose === "standing" ? "dragon-" + mood : "dragon-" + pose;
   if (made.has(id)) {
