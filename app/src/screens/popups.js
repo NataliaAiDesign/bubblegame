@@ -30,17 +30,18 @@ const returnToMap = () => {
 };
 const puName = (id) => POWERUPS.find((p) => p.id === id).name;
 
-// ---- You won!: the dragon cheers over the ribbon; the streak, the eggs and the coins won; x2 coins (ad) or Next level ----
+// ---- You won!: the dragon cheers over the ribbon; the streak, the eggs and the coins won; x2 coins (ad), then Continue: back to the map,
+//      where the win plays out and the next level opens (PLAY starts it) ----
 function LevelComplete() {
   useStore(game); useStore(save);
   const [doubled, setDoubled] = useState(false);
   const n = game.level.n, reward = game.streakReward;
-  // after the popup: the interstitial (not after an ad), then Rate us at its levels, else the next level or the map
-  const leave = async (to) => {
+  // after the popup: the interstitial (not after an ad), then Rate us at its levels, then the map
+  const leave = async () => {
     popups.close();
     if (!doubled) await ads.interstitial("afterWin");
-    if (save.shouldAskRate(n)) { popups.open("rate", { level: n, then: to }); return; }
-    if (to === "next" && game.hasNext) nav.replace("/play/" + (n + 1)); else returnToMap();
+    if (save.shouldAskRate(n)) { popups.open("rate", { level: n }); return; }
+    returnToMap();
   };
   const double = async () => {
     if (await ads.rewarded("double_coins")) {
@@ -48,7 +49,7 @@ function LevelComplete() {
       track("resource_source", { resource: "coins", amount: game.coinsWon, source: "double" });
     }
   };
-  return html`<${Popup} title="You won!" sub=${"Level " + n} ribbon plain cls="won" onClose=${() => leave("map")}
+  return html`<${Popup} title="You won!" sub=${"Level " + n} ribbon plain cls="won" onClose=${leave}
       top=${html`<${Confetti} /><${Dragon} mood="happy" />`}>
     <div class="rewards">
       <${Reward} icon=${html`<${Streak} n=${save.streak} />`} amount="+1" />
@@ -58,7 +59,7 @@ function LevelComplete() {
     </div>
     <div class="popup-actions">
       ${config.get().doubleCoins && !doubled && html`<${Button} kind="primary" ad onClick=${double}>x2 coins</${Button}>`}
-      <${Button} kind=${doubled ? "primary" : "secondary"} size=${doubled ? "large" : "small"} onClick=${() => leave("next")}>${game.hasNext ? "Next level" : "Journey map"}</${Button}>
+      <${Button} kind=${doubled ? "primary" : "secondary"} size=${doubled ? "large" : "small"} onClick=${leave}>Continue</${Button}>
     </div>
   </${Popup}>`;
 }
@@ -244,10 +245,10 @@ function ChestOpen() {
 
 // ---- Rate us: after a win at set levels ----
 function RateUs() {
-  const n = popups.data.level, then = popups.data.then;
+  const n = popups.data.level;
   const answer = (rated) => {
     save.askedRate(n, rated); track("rate_us", { level: n, choice: rated ? "rate" : "no" }); popups.close();
-    if (then === "next" && game.level && game.hasNext && inLevel()) nav.replace("/play/" + (n + 1)); else returnToMap();
+    returnToMap();
   };
   return html`<${Popup} title="Are you enjoying the game?" small onClose=${() => answer(false)} top=${html`<${Dragon} mood="happy" />`} cls="has-top">
     <div class="stars" aria-hidden="true">${[0, 1, 2, 3, 4].map((i) => html`<${Star} key=${i} />`)}</div>
