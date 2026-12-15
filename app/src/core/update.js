@@ -14,6 +14,7 @@ export function startUpdates() {
   addEventListener("load", async () => {
     let reg;
     try { reg = await navigator.serviceWorker.register("sw.js"); } catch (e) { return; }
+    if (!reg) return;   // a browser that blocks workers can answer with nothing
     document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
     reg.update().catch(() => {});
   });

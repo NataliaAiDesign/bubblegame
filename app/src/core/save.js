@@ -8,19 +8,23 @@
      save.owned(p) / save.give(p, k) / save.use(p)   powerups: swap, rainbow, fire, mega, plus10
      save.chest             { eggs, endsAt }: the Egg Chest's bar and its timer
      save.settings          { sound, music, vibrate, shapes }
-     save.sample(state)     show made-up progress (a frame, the debug panel) without writing anything until reload */
+     save.sample(state)     show made-up progress (a frame, the debug panel) without writing anything until reload
+   A frame (?frame=<id>) never writes the phone's save, not even the debug panel's Start over. */
 import { createStore } from "./store.js";
 import { config } from "./config.js";
+import { still } from "./platform.js";
 import { LEVELS } from "../game/levels.js";
 
 const KEY = "bubble-burst/v1";
-// A save older than this starts over: the level, eggs, coins, powerups and chest go back to a new game's, the settings stay.
+// A save older than this starts over: the level, eggs, coins, powerups and chest go back to a new game's; the settings stay, and so does
+// a "rate us" already answered.
 // Raise it to give every player a fresh start (2: the redesign, everything from level 1 again).
 const EPOCH = 2;
 const DAY = 864e5;
+const newChest = (eggs = 0) => ({ eggs, endsAt: Date.now() + config.get().chestDays * DAY });
 const fresh = () => ({
   level: 1, eggs: {}, coins: config.get().startCoins, owned: {}, gifted: {},
-  chest: { eggs: 0, endsAt: Date.now() + config.get().chestDays * DAY },
+  chest: newChest(),
   settings: { sound: true, music: true, vibrate: true, shapes: false },
   seen: {}, rateAsked: [], rated: false, epoch: EPOCH,
 });
@@ -28,14 +32,23 @@ const fresh = () => ({
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY));
-    if (d && typeof d === "object") { const f = fresh(); return { ...f, ...((d.epoch || 1) >= EPOCH ? d : {}), settings: { ...f.settings, ...d.settings } }; }
+    if (d && typeof d === "object") {
+      const f = fresh(), kept = { settings: { ...f.settings, ...d.settings }, rated: !!d.rated, rateAsked: Array.isArray(d.rateAsked) ? d.rateAsked : [] };
+      return { ...f, ...((d.epoch || 1) >= EPOCH ? d : {}), ...kept };
+    }
   } catch (e) {}
   return fresh();
 }
 
 let data = load(), sampled = false;
 const store = createStore();
-const keep = () => { if (!sampled) try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} store.emit(); };
+const write = () => { if (!sampled && !still) try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
+const keep = () => { write(); store.emit(); };
+// the Egg Chest now: once its time is up a new, empty one starts (and is kept, so a reload does not start yet another)
+function chest() {
+  if (Date.now() > data.chest.endsAt) { data.chest = newChest(); write(); }
+  return data.chest;
+}
 
 export const save = {
   subscribe: store.subscribe,
@@ -46,7 +59,7 @@ export const save = {
   won(n, eggs) {
     if (eggs > (data.eggs[n] || 0)) data.eggs = { ...data.eggs, [n]: eggs };
     if (n >= data.level) data.level = n + 1;
-    if (n >= config.get().chestUnlock) data.chest = { ...data.chest, eggs: data.chest.eggs + eggs };
+    if (n >= config.get().chestUnlock) data.chest = { ...chest(), eggs: chest().eggs + eggs };
     keep();
   },
   get coins() { return data.coins; },
@@ -55,7 +68,6 @@ export const save = {
 
   /** powerups: the free uses come once, on the level that unlocks each */
   owned(p) { return data.owned[p] || 0; },
-  unlocked(p, n = data.level) { return n >= config.get().powerups[p].unlock; },
   giftIfDue(p, n) {
     const pu = config.get().powerups[p];
     if (n >= pu.unlock && !data.gifted[p]) { data.gifted = { ...data.gifted, [p]: true }; data.owned = { ...data.owned, [p]: (data.owned[p] || 0) + pu.free }; keep(); return true; }
@@ -64,17 +76,14 @@ export const save = {
   give(p, k = 1) { data.owned = { ...data.owned, [p]: (data.owned[p] || 0) + k }; keep(); },
   use(p) { if (!data.owned[p]) return false; data.owned = { ...data.owned, [p]: data.owned[p] - 1 }; keep(); return true; },
 
-  get chest() {
-    if (Date.now() > data.chest.endsAt) data.chest = { eggs: 0, endsAt: Date.now() + config.get().chestDays * DAY };   // a new chest
-    return data.chest;
-  },
+  get chest() { return chest(); },
   get chestOpen() { return data.level > config.get().chestUnlock; },
   /** the chest is full: its rewards are taken, and a new one starts with what was over */
   claimChest(times = 1) {
     const r = config.get().chestRewards;
     data.coins += r.coins * times;
     data.owned = { ...data.owned, fire: (data.owned.fire || 0) + r.fire * times, rainbow: (data.owned.rainbow || 0) + r.rainbow * times };
-    data.chest = { eggs: Math.max(0, data.chest.eggs - config.get().chestEggs), endsAt: Date.now() + config.get().chestDays * DAY };
+    data.chest = newChest(Math.max(0, chest().eggs - config.get().chestEggs));
     keep();
   },
   setChest(eggs, endsInMs) { data.chest = { eggs, endsAt: Date.now() + (endsInMs ?? data.chest.endsAt - Date.now()) }; keep(); },
@@ -87,7 +96,6 @@ export const save = {
   shouldAskRate(n) { return !data.rated && config.get().rateUsLevels.includes(n) && !data.rateAsked.includes(n); },
   askedRate(n, rated) { data.rateAsked = [...data.rateAsked, n]; if (rated) data.rated = true; keep(); },
 
-  get isSample() { return sampled; },
   /** made-up progress for a frame: { level, coins, chestEggs, owned } */
   sample({ level = 1, coins = 640, chestEggs = 12, owned = {}, eggs, fresh: isNew = false } = {}) {
     sampled = true;
