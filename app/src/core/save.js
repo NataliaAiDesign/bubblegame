@@ -16,16 +16,22 @@ import { config } from "./config.js";
 import { LEVELS } from "../game/levels.js";
 
 const KEY = "bubble-burst/v1";
+// A save older than this starts over: the level, eggs, coins, powerups, chest and streak go back to a new game's, the settings stay.
+// Raise it to give every player a fresh start (2: the redesign, everything from level 1 again).
+const EPOCH = 2;
 const DAY = 864e5;
 const fresh = () => ({
   level: 1, eggs: {}, coins: config.get().startCoins, owned: {}, gifted: {},
   chest: { eggs: 0, endsAt: Date.now() + config.get().chestDays * DAY },
   settings: { sound: true, music: true, vibrate: true, shapes: false },
-  seen: {}, rateAsked: [], rated: false, streak: 0,
+  seen: {}, rateAsked: [], rated: false, streak: 0, epoch: EPOCH,
 });
 
 function load() {
-  try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d === "object") { const f = fresh(); return { ...f, ...d, settings: { ...f.settings, ...d.settings } }; } } catch (e) {}
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d && typeof d === "object") { const f = fresh(); return { ...f, ...((d.epoch || 1) >= EPOCH ? d : {}), settings: { ...f.settings, ...d.settings } }; }
+  } catch (e) {}
   return fresh();
 }
 
