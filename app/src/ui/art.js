@@ -13,14 +13,16 @@ const grad = (id, a, b) => html`<linearGradient id=${id} x1="0" y1="0" x2="0" y2
 
 /** Dragon: Mood=Idle | Happy | Sad | Wondering; Pose=Standing | Flying (the map's guide) | Shooter (gameplay); Eyes=Open | Closed.
     The orange baby dragon, alive: it breathes and sways a little, and now and then it blinks (its Eyes=Closed picture, the "-blink"
-    one, shows over the open-eyed one for a moment; Happy's eyes are closed already). The box keeps the picture's shape, so a place
-    sizes it by one side as it would the picture. */
+    one, shows over the open-eyed one for a moment; Happy's eyes are closed already). Happy waves its raised paw: two pictures cut
+    from its whole one, "-body" without the paw and "-paw" alone, draw in its place and the paw swings (frames keep the whole one,
+    as Figma has it). The box keeps the picture's shape, so a place sizes it by one side as it would the picture. */
 export function Dragon({ mood = "idle", pose = "standing", cls = "" }) {
   const id = pose === "standing" ? "dragon-" + mood : "dragon-" + pose;
   if (made.has(id)) {
-    const [w, h] = sizes[id];
-    return html`<span class=${`dragon alive pose-${pose} ${mood} ${cls}`} style=${`aspect-ratio:${w}/${h}`} aria-hidden="true">${
-      painted(id, "eyes-open")}${made.has(id + "-blink") && painted(id + "-blink", "eyes-shut")}</span>`;
+    const [w, h] = sizes[id], waves = made.has(id + "-body") && made.has(id + "-paw");
+    return html`<span class=${`dragon alive ${waves ? "waves " : ""}pose-${pose} ${mood} ${cls}`} style=${`aspect-ratio:${w}/${h}`} aria-hidden="true">${
+      painted(id, waves ? "whole" : "eyes-open")}${waves && painted(id + "-body", "part body")}${waves && painted(id + "-paw", "part paw")}${
+      made.has(id + "-blink") && painted(id + "-blink", "eyes-shut")}</span>`;
   }
   const g = "dg" + ++uid, closed = mood === "happy";
   const shut = html`<path d="M38 50q8 9 16 0M66 50q8 9 16 0" fill="none" stroke=${v("glass-950")} stroke-width="4" stroke-linecap="round" />`;

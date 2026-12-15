@@ -25,7 +25,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Dragon` | Mood = Idle, Happy, Sad, Wondering; Pose = Standing, Flying (the map's guide), Shooter (gameplay); Eyes = Open, Closed (its blink; Pose=Shooter's happy hop after each shot too; Happy's eyes are closed already, so it has Open only). In motion, everywhere: it breathes and sways a little, and blinks now and then, each mood at its own pace | `Dragon` |
+| `Dragon` | Mood = Idle, Happy, Sad, Wondering; Pose = Standing, Flying (the map's guide), Shooter (gameplay); Eyes = Open, Closed (its blink; Pose=Shooter's happy hop after each shot too; Happy's eyes are closed already, so it has Open only). In motion, everywhere: it breathes and sways a little, and blinks now and then, each mood at its own pace; Happy waves its raised paw (two motion-only pictures cut from its own, `dragon-happy-body` and `dragon-happy-paw`: not in Figma, which keeps the whole one) | `Dragon` |
 | `Egg` | State = Lit, Grey, Empty; Tint = Red, Yellow, Blue | `Egg` |
 | `Coin` | — | `Coin` |
 | `Star` | — | `Star` (Rate us) |

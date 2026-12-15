@@ -17,6 +17,14 @@
       "prompt": "The same orange baby dragon (cream belly, pink crest, violet wings, green eyes), cheering: eyes closed in happy arcs, mouth wide open, both paws raised, hopping. Full body."
     },
     {
+      "id": "dragon-happy-body", "replaces": "Dragon mood=happy, in motion: the picture without its raised paw (the paw waves over it)", "size": [150, 185], "gen": "1024x1024",
+      "prompt": "Exactly the dragon-happy picture without its raised paw on the viewer's right, from just past the belly up to the fist: the wing and the empty background behind it carry on where the paw was, and the arm's root stays at the shoulder. Same canvas, pose, colours, light and shadow, so the paw can lie over it."
+    },
+    {
+      "id": "dragon-happy-paw", "replaces": "Dragon mood=happy, in motion: its raised paw alone (it waves from the elbow)", "size": [150, 185], "gen": "1024x1024",
+      "prompt": "Only the raised paw of the dragon-happy picture, on the viewer's right: the arm from just past the belly up to the closed fist, exactly as painted there, on a transparent canvas the size of the whole picture and in the same place."
+    },
+    {
       "id": "dragon-sad", "replaces": "Dragon mood=sad", "size": [150, 185], "gen": "1024x1024",
       "prompt": "The same orange baby dragon (cream belly, pink crest, violet wings, green eyes), sad: paws clasped at the chest, a tear on one cheek, a small frown, looking up at the viewer. Full body."
     },

@@ -202,6 +202,20 @@ img.art.painted { display: block; object-fit: contain; -webkit-user-drag: none; 
 .dragon.alive.wondering { --sway-t: 2.6s; --sway: 2deg; --blink-t: 5s; }
 .dragon.alive.pose-flying { --breath-t: 2.4s; --sway-t: 2.2s; --sway: 3deg; --blink-t: 5.2s; --pivot: 50% 50%; }
 .dragon.alive.pose-shooter { --breath-t: 3.2s; --blink-t: 6.4s; }
+/* Happy waves its raised paw: the paw swings from its elbow, three times, then rests. The elbow is at 72.9% 50.2% of the picture;
+   the paw turns about it (the translate pair) inside the breath and sway it shares with the body. Frames show the whole picture. */
+.dragon.waves > .whole { visibility: hidden; }
+.dragon.waves > .paw {
+  animation: dragon-breathe var(--breath-t) ease-in-out infinite, dragon-sway var(--sway-t) ease-in-out infinite alternate,
+    dragon-wave 2.8s ease-in-out infinite;
+}
+.frame .dragon.waves > .whole { visibility: visible; }
+.frame .dragon.waves > .part { display: none; }
+@keyframes dragon-wave {
+  0%, 50%, 100% { transform: translate(22.9%, -44.8%) rotate(0deg) translate(-22.9%, 44.8%); }
+  9%, 29% { transform: translate(22.9%, -44.8%) rotate(-10deg) translate(-22.9%, 44.8%); }
+  19%, 39% { transform: translate(22.9%, -44.8%) rotate(7deg) translate(-22.9%, 44.8%); }
+}
 @keyframes dragon-breathe { 50% { scale: var(--breath-x) var(--breath-y); } }
 @keyframes dragon-sway { from { rotate: calc(var(--sway) * -1); } to { rotate: var(--sway); } }
 @keyframes blink { 0% { opacity: 0; } 44% { opacity: 1; } 46% { opacity: 0; } 89% { opacity: 1; } 91% { opacity: 0; } 93.5% { opacity: 1; } 95.5% { opacity: 0; } }
