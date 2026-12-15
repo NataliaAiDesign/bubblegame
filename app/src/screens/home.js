@@ -76,12 +76,14 @@ export function Home({ nav }) {
   const n = save.level;
   const onMap = nav.path === "/";
 
-  // the next level sits two thirds of the way down, above PLAY; the ripples lie on the water under it and stay there as the map scrolls
+  // the next level sits two thirds of the way down, above PLAY, and the ripples lie on the water under it; they stay there as the map
+  // scrolls. Near the top of the map (levels 27-30) it cannot scroll that far and the level sits higher, but the ripples stay on the lake.
   useLayoutEffect(() => {
     const el = scroller.current, ripple = water.current;
     if (!el) return;
-    el.scrollTop = nodeY(n) - el.clientHeight * 0.675;
-    if (ripple) Object.assign(ripple.style, { top: `${nodeY(n) - el.scrollTop + 53}px`, left: `${nodeX(n)}px` });
+    const lake = el.clientHeight * 0.675;
+    el.scrollTop = nodeY(n) - lake;
+    if (ripple) Object.assign(ripple.style, { top: `${Math.max(nodeY(n) - el.scrollTop, lake) + 53}px`, left: `${nodeX(n)}px` });
   }, [n]);
 
   const chestReady = save.chestOpen && save.chest.eggs >= config.get().chestEggs;
