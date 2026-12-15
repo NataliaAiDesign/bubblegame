@@ -10,7 +10,7 @@ export function AdLayer() {
   const done = a.left <= 0;
   return html`<div class="ad-layer" role="dialog" aria-modal="true" aria-label="Advertisement" tabIndex=${-1}>
     <p class="t-bold-11">${a.kind === "rewarded" ? "REWARDED VIDEO" : "INTERSTITIAL"} · ${a.placement}</p>
-    <p class="t-black-32">Ad</p>
+    <p class="t-extrabold-32">Ad</p>
     <p class="t-extrabold-16">${done ? (a.kind === "rewarded" ? "Reward ready" : "You can close the ad") : `${a.left} s`}</p>
     ${(done || a.kind === "rewarded") && html`<${Close} label=${done ? "Close the ad" : "Close the ad without the reward"} onClick=${() => ads.close()} />`}
   </div>`;

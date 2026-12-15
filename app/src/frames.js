@@ -6,11 +6,6 @@ export const FRAMES = [
     "group": "Main screens"
   },
   {
-    "id": "title",
-    "name": "Title",
-    "group": "Main screens"
-  },
-  {
     "id": "home-first",
     "name": "Journey map - First time",
     "group": "Main screens"
@@ -21,13 +16,18 @@ export const FRAMES = [
     "group": "Main screens"
   },
   {
-    "id": "map-moon",
-    "name": "Journey map - Moonlit Isles",
+    "id": "home-end",
+    "name": "Journey map - Last level",
     "group": "Main screens"
   },
   {
     "id": "settings",
     "name": "Popup - Settings",
+    "group": "Main screens"
+  },
+  {
+    "id": "streak",
+    "name": "Popup - Streak",
     "group": "Main screens"
   },
   {
@@ -77,22 +77,32 @@ export const FRAMES = [
   },
   {
     "id": "complete",
-    "name": "Popup - Level complete",
+    "name": "Popup - You won!",
     "group": "Popups"
   },
   {
     "id": "continue",
-    "name": "Popup - Continue?",
+    "name": "Popup - You failed! - Continue",
     "group": "Popups"
   },
   {
     "id": "failed",
-    "name": "Popup - Level failed",
+    "name": "Popup - You failed!",
     "group": "Popups"
   },
   {
     "id": "leave",
-    "name": "Popup - Paused",
+    "name": "Popup - Pause",
+    "group": "Popups"
+  },
+  {
+    "id": "exit",
+    "name": "Popup - Exit?",
+    "group": "Popups"
+  },
+  {
+    "id": "restart",
+    "name": "Popup - Restart?",
     "group": "Popups"
   },
   {
@@ -111,8 +121,18 @@ export const FRAMES = [
     "group": "Popups"
   },
   {
+    "id": "chest-opening",
+    "name": "Popup - Egg Chest opening",
+    "group": "Popups"
+  },
+  {
     "id": "chest-open",
     "name": "Popup - Egg Chest open",
+    "group": "Popups"
+  },
+  {
+    "id": "chest-doubled",
+    "name": "Popup - Egg Chest doubled",
     "group": "Popups"
   },
   {

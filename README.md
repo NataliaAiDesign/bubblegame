@@ -4,8 +4,8 @@ A dragon-themed bubble shooter for phones, by Bluetile Games. This repository ho
 presents it, and the design system both are built from, ready to be turned into Figma frames.
 
 - **The game** (`app/`): match 3 or more bubbles of a colour to pop them; bubbles left hanging drop. Win with shots to spare to
-  rescue up to 3 dragon eggs. A journey map of 30 levels over three islands, five powerups, chains and rocks, the Egg Chest,
-  coins, rewarded and interstitial ads (simulated), Settings and a debug panel. The rules come from the game design document
+  rescue up to 3 dragon eggs. A journey map of 30 levels up a moonlit lake, a win streak that pays a powerup, five powerups,
+  chains and rocks, the Egg Chest, coins, rewarded and interstitial ads (simulated), Settings and a debug panel. The rules come from the game design document
   (draft v0.1).
 - **The website** (`website/index.html`): what the game is, a playable phone, every screen as it will be in Figma, and the palette
   and type.
@@ -35,7 +35,7 @@ wide (iPhone 15/16) and scaled to the window, so 1 CSS pixel is 1 Figma point; a
 The website's Screens section shows them all. The debug panel lists them too (Settings, tap the version 5 times).
 
 To export the screens, component variants, and design tokens as editable Figma layers, install Pillow and Playwright,
-then run the exporter. Chromium needs access to the Nunito web font during capture.
+then run the exporter. Chromium needs access to the Baloo 2 web font during capture.
 
 ```bash
 python3 -m pip install Pillow playwright
@@ -50,12 +50,12 @@ to export (the painted artwork as image components), Components, UI screens (the
 the app on a 16:9 phone, 393 x 699 points, scaled by 1080 / 393) and Visualization (the same screens as instances at 1080 x 2400
 and at the tablet's 1440 x 1920). The screens the template has no counterpart for follow under Bubble Burst only, with their own
 Visualization. Each layer carries constraints (`tools/figma/adapt.py`): the vertical ones read from a second capture at 393 x 873,
-so a 1080 x 2400 instance lays out like the app on a 20:9 phone. Labels use editable Nunito text; when the file has the template
+so a 1080 x 2400 instance lays out like the app on a 20:9 phone. Labels use editable Baloo 2 text; when the file has the template
 page, the screens use its buttons (Btn_green, Btn_ad, Btn_close...) and its page colour, titles and Visualization frame. The plugin runs offline. Use `--output` to choose where the ZIP is saved or `--chromium` to use a local Chromium binary.
 
 ## Artwork
 
-Until the painted art exists, the dragon, eggs, coin, chest, islands, nest and powerup icons are drawn as SVG in the palette's
+Until the painted art exists, the dragon, eggs, coin, chest, level bubbles and powerup icons are drawn as SVG in the palette's
 colours (`app/src/ui/art.js`), so every screen works. `design-system/art.json` lists each painted piece with its prompt and the
 size the app draws it at. To make them:
 
@@ -69,11 +69,11 @@ Then run `python3 tools/build.py`: the app uses each picture that exists and the
 
 ```
 app/                 the game (index.html, styles: styles.css, ui.css, home.css, game.css, popups.css)
-  src/main.js        the stage, the routes (/, /map and /map/play/<n>), the popups and the ad layer
+  src/main.js        the stage, the routes (/ the journey map and /play/<n> a level), the popups and the ad layer
   src/core/          stage scaling, navigation, save, config (remote config defaults), analytics, ads, sound, frames
   src/game/          levels.js (the 30 levels), board.js (the hex grid), engine.js (the game's state and rules)
-  src/screens/       title.js (the title), home.js (the journey map), game.js (gameplay), popups.js (popups, Settings and Debug)
-  src/ui/            kit.js (buttons, capsules, bubbles, toggles), art.js (the illustrations), popup.js, ad-layer.js
+  src/screens/       home.js (the journey map), game.js (gameplay), popups.js (popups, Settings and Debug)
+  src/ui/            kit.js (buttons, capsules, bubbles, toggles, the streak), art.js (the illustrations), popup.js, ad-layer.js
 design-system/       tokens.json, frames.json, components.md, art.json; tokens.css is generated
 website/index.html   the website
 tools/               build.py, art.py, make_icons.js (the app icons)

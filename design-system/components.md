@@ -8,52 +8,58 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Button` | Kind = Primary, Secondary, Ad, Gold, Danger; Size = Large, Small; Label (text); Icon (boolean + instance swap); Ad tag (boolean); Disabled (boolean) | `Button` |
-| `Icon button` | Icon (instance swap) | `IconButton` (pause, settings) |
+| `Button` | Kind = Primary (yellow), Secondary (blue); Size = Hero (PLAY), Large, Small, Long (the legal links); Label (text); Lead (boolean + instance swap: an icon, a coin and price, a powerup, the level); Ad (boolean: the AD tag); Disabled (boolean). With no label, a square icon button (Home beside Restart) | `Button` |
+| `Ad tag` | — | `AdTag` (the play mark on a rewarded button's corner) |
+| `Icon button` | Icon (instance swap) | `IconButton` (Pause, Settings: the round jewel) |
 | `Close` | — | `Close` (the jewel close control on popups) |
-| `Capsule` | Icon (instance swap); Value (text); Plus (boolean) | `Capsule`, `CoinCapsule` |
+| `Coin capsule` | Pill (boolean: on the map; bare in a level); Coins (text) | `CoinCapsule` |
+| `Toggle` | On (boolean); Icon (instance swap) | `Toggle` |
+| `Divider` | — | `Divider` (the rule under a popup's toggles) |
+| `Badge` | Kind = Tag (the white count on a powerup slot), Round (the blue count on a reward in the chest); Count (text) | `Badge` |
+| `Streak` | Count (text); Slashed (boolean: the streak is lost) | `Streak` |
 | `Bubble` | Colour = Red, Orange, Yellow, Green, Blue, Purple, Rainbow, Mega, Rock; Chained (boolean); Cracked (boolean); Shape (boolean: the colour-blind shapes setting) | `Bubble` |
-| `Toggle` | On (boolean) | `Toggle` |
-| `Egg row` | Eggs (0–3, as three `Egg` instances); Size = L, M | `EggRow` |
 | `Banner ad` | — | `BannerAd` |
-| `Icon` | Name = pause, back, gear, home, restart, play, locate, lock, plus, close, check, sound, music, vibrate, shield, doc, shapes, star | `Icon` |
+| `Icon` | Name = pause, back, gear, home, restart, play, locate, lock, plus, close, check, sound, music, vibrate, shapes, clock, swap | `Icon` |
 
-## Art (`app/src/ui/art.js`; painted pictures replace them, see `art.json`)
+## Art (`app/src/ui/art.js`; painted pictures, see `art.json`)
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Dragon` | Mood = Idle, Happy, Sad | `Dragon` |
-| `Egg` | State = Lit, Grey, Empty; Tint = Red, Yellow, Blue; Wings (boolean) | `Egg` |
+| `Dragon` | Mood = Idle, Happy, Sad, Wondering; Pose = Standing, Flying (the map's guide), Shooter (gameplay) | `Dragon` |
+| `Egg` | State = Lit, Grey, Empty; Tint = Red, Yellow, Blue | `Egg` |
 | `Coin` | — | `Coin` |
+| `Star` | — | `Star` (Rate us) |
+| `Flame` | — | `Flame` (the streak's picture; `Streak` puts the number on it) |
 | `Chest` | Open (boolean) | `Chest` |
-| `Island` | Kind = Dawn, Ember, Moon; Landmark (boolean) | `Island` |
-| `Nest` | — | `Nest` |
 | `Powerup icon` | Kind = Swap, Rainbow, Fire, Mega, Plus10 | `PowerupIcon` |
+| `Level bubble` | State = Open (glass), Current (gold), Locked (dim) | `LevelBubble` |
+| `Trail light` | — | `TrailLight` |
+| `Ripple` | — | `Ripple` (the rings under the current level, and under the loading screen's hatchling) |
+| `Confetti` | — | `Confetti` |
+| `Ribbon` | — | `Ribbon` (the pink ribbon behind the "You won!" title) |
+| `Hatchling` | — | `Hatchling` (the loading screen's dragon in its egg) |
+| `Logo` | — | `Logo` and the loading screen (the Bubble Burst wordmark) |
+| `Studio logo` | — | `StudioLogo` |
 | `Chains` | Cracked (boolean) | `Chains` |
-| `Logo` | Bubble Burst wordmark (image); Dragon Rescue subtitle (text) | `Logo` and the loading screen |
+| `Sky` | — | the `.sky` background (`art/sky.png`) of the loading screen and the map |
 
-## Title and journey map (`app/src/screens/title.js`, `app/src/screens/home.js`)
+## Journey map (`app/src/screens/home.js`)
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Title/Hero` | Title and subtitle (text); Terrace artwork (image) | `Title` |
-| `Map/Node` | State = Done, Current, Locked; Level (text); Hard (boolean) | `MapNode` |
-| `Map/Path` | Kind = Trail, Done; Direction = Right, Left. One step of the trail between two levels, only the part that shows between their islands; the map places one per step, Done up to the current level | `MapPath` |
-| `Map/Current level shortcut` | Level number (text); Visible when current level is outside the viewport (boolean) | in `Home` |
-| `Map/Island header` | Name (text); Landmark (instance) | `MapIsland` |
-| `Home/Chest bar` | State = Locked, Filling; Eggs (text, "17/25"); Time (text) | `ChestBar` |
-| `Home/Top bar` | Coins (text) | in `Home` |
+| `Map/Level` | State = Done (glass, played again on a tap), Current (gold), Next (glass, the three after the current), Locked (dim); Level (text); Hard (boolean) | `MapNode` |
+| `Map/Chest bar` | Locked (boolean: before the chest unlocks; its text says when); Eggs (text, "17/25"); Time (text) | `ChestBar` (on the map and in the Egg Chest popup) |
+| `Map/Streak` | Count (text) | the streak button in `Home` (a `Streak`) |
 
 ## Gameplay (`app/src/screens/game.js`)
 
 | Figma name | Properties | App |
 |---|---|---|
 | `Game/Top bar` | Level (text); Hard (boolean); Coins (text) | `TopBar` |
-| `Game/Egg bar` | Progress (percentage and fill width); Egg 1–3 = Lit, Grey | `EggBar` |
+| `Game/Egg bar` | Progress (percentage and fill width); Egg 1–3 = Lit, Grey, Rescued | `EggBar` |
 | `Game/Shooter` | Loaded (Bubble instance); Next (Bubble instance); Swap enabled (boolean); Shots left (text); Low (boolean) | `Shooter` |
-| `Game/Eyrie` | Eggs (0–3) | `Eyrie` |
 | `Game/Aim line` | Kind = Dots, Fire | `Guide` |
-| `Game/Powerup` | Kind (as `Powerup icon`); State = Locked, Owned, Buy, Armed, Dim; Count (text); Glow (boolean) | in `PowerupBar` |
+| `Game/Powerup slot` | Kind (as `Powerup icon`); State = Owned, Locked, Armed, Dim; Count (a `Badge`); Glow (boolean) | in `PowerupBar` |
 | `Game/Colour picker` | Colours (Bubble instances) | `ColorPicker` |
 | `Game/Hint` | Title (text); Text (text); Icon (instance swap) | `Hint` |
 | `Game/Tutorial` | Text (text) | `Tutorial` |
@@ -62,10 +68,8 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Popup` | Tone = Win (gold), Warn (coral), Lose (violet), Info (blue), Debug (violet); Title (text); Compact title (boolean); Rays (boolean); Close (boolean) | `Popup` |
-| `Popup/Art stage` | Kind = Standard, Large, Powerup; Artwork (instance swap) | `PopupArt` |
-| `Popup/Reward tile` | Icon (instance swap); Amount (text) | in `ChestInfo`, `ChestOpen` |
-| `Popup/Coin amount` | Amount (text) | `CoinAmount` |
+| `Popup` | Kind = Panel (the blue panel), Plain (straight over the dimmed screen); Title (text); Small (boolean: a long title, smaller); Ribbon (boolean: the title on the pink `Ribbon`, with a second line); Top (boolean + instance swap: the dragon or the flame standing on the panel); Close (boolean) | `Popup` |
+| `Popup/Reward` | Icon (instance swap); Amount (text); Big (boolean: the amount at the picture's lower right) | `Reward` |
 
-Each popup frame (Level complete, Continue?, Level failed, Paused, Buy powerup, Egg Chest locked, Egg Chest, Egg Chest open, Rate
-us, Settings, Debug) is a `Popup` instance with its content, over the screen it opens on dimmed by the glass scrim.
+Each popup frame (You won!, You failed! with and without a continue, Pause, Exit?, Restart?, a powerup, Streak, the Egg Chest locked
+and filling, the chest opening, Rate us, Settings, Debug) is a `Popup` instance with its content, over the screen it opens on.

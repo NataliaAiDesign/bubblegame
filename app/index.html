@@ -5,7 +5,7 @@
 <!-- Edge to edge, no zoom: this is a game, not a page. The stage (src/core/stage.js) keeps clear of the notch and the home bar. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Bubble Burst: Dragon Rescue</title>
-<meta name="theme-color" content="#111d37">
+<meta name="theme-color" content="#0f0833">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="ui.css">
@@ -33,13 +33,14 @@
     <div id="splash" aria-label="Loading">
       <div class="sp-sky"></div>
       <h1 class="sp-logo game-name">
-        <img class="game-wordmark" src="art/title-wordmark.png" alt="Bubble Burst" width="838" height="348" draggable="false" />
-        <span class="game-subtitle t-black-24">Dragon Rescue</span>
+        <img class="game-wordmark" src="art/title-wordmark.png" alt="Bubble Burst: Dragon Rescue" width="760" height="430" draggable="false" />
       </h1>
-      <div class="sp-bubbles" aria-hidden="true"><i class="b-r"></i><i class="b-y"></i><i class="b-b"></i><i class="b-g"></i><i class="b-p"></i></div>
-      <img class="sp-dragon" src="art/dragon-idle.png" alt="" width="162" height="162" />
-      <div class="sp-bar"><i></i></div>
-      <p class="sp-note t-bold-14">Warming up the eggs…</p>
+      <img class="sp-ripple" src="art/ripple.png" alt="" width="480" height="305" draggable="false" />
+      <div class="sp-hero"><img class="hatchling" src="art/hatchling-bubble.png" alt="" width="600" height="593" draggable="false" /></div>
+      <div class="sp-foot">
+        <img class="studio-logo" src="art/studio-logo.png" alt="bluetile" width="320" height="71" draggable="false" />
+        <div class="sp-bar" role="progressbar" aria-label="Loading"><i></i></div>
+      </div>
     </div>
     <!-- portrait only: held sideways, a phone gets this instead (CSS only) -->
     <div id="rotate"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="4" width="20" height="40" rx="5"/><path d="M21 9h6"/></svg><p class="t-extrabold-20">Turn your phone upright</p></div>

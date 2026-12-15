@@ -67,7 +67,7 @@ async function bubbleTemplateButtons(figma, templatePageName = "Page  template")
     let component, apply = null;
     if (descriptor.role === "Close") component = pick.close;
     else if (descriptor.role === "Icon button") {
-      component = { Pause: pick.pause, Settings: pick.gear, "Back to title": pick.back }[variants.Icon] || pick.gear;
+      component = { Pause: pick.pause, Settings: pick.gear }[variants.Icon] || pick.gear;
     } else if (/^Play level (\d+)$/i.test(label)) {
       component = pick.play;
       const level = /(\d+)$/.exec(label)[1];

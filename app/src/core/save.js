@@ -3,7 +3,9 @@
 
      save.level             the level Play starts (the first not yet won; after the last, the last)
      save.eggs(n)           the eggs won on level n (its best try)
-     save.won(n, eggs)      level n won: the level moves on, the eggs go to the Egg Chest
+     save.won(n, eggs)      level n won: the level moves on, the eggs go to the Egg Chest, the win streak grows
+                            (-> the streak reward's powerup when the streak reaches a milestone, else null)
+     save.streak / save.breakStreak()   wins in a row; a fail, a give-up or a restart ends it (save.setStreak(k): the debug panel)
      save.coins / save.addCoins(k) / save.spend(k) -> false if there are not enough
      save.owned(p) / save.give(p, k) / save.use(p)   powerups: swap, rainbow, fire, mega, plus10
      save.chest             { eggs, endsAt }: the Egg Chest's bar and its timer
@@ -19,7 +21,7 @@ const fresh = () => ({
   level: 1, eggs: {}, coins: config.get().startCoins, owned: {}, gifted: {},
   chest: { eggs: 0, endsAt: Date.now() + config.get().chestDays * DAY },
   settings: { sound: true, music: true, vibrate: true, shapes: false },
-  seen: {}, rateAsked: [], rated: false,
+  seen: {}, rateAsked: [], rated: false, streak: 0,
 });
 
 function load() {
@@ -41,8 +43,15 @@ export const save = {
     if (eggs > (data.eggs[n] || 0)) data.eggs = { ...data.eggs, [n]: eggs };
     if (n >= data.level) data.level = n + 1;
     if (n >= config.get().chestUnlock) data.chest = { ...data.chest, eggs: data.chest.eggs + eggs };
+    data.streak = (data.streak || 0) + 1;
+    const st = config.get().streak, due = st.every > 0 && data.streak % st.every === 0;
+    if (due) data.owned = { ...data.owned, [st.powerup]: (data.owned[st.powerup] || 0) + st.count };
     keep();
+    return due ? st.powerup : null;
   },
+  get streak() { return data.streak || 0; },
+  breakStreak() { if (data.streak) { data.streak = 0; keep(); } },
+  setStreak(k) { data.streak = Math.max(0, k); keep(); },
   get coins() { return data.coins; },
   addCoins(k) { data.coins += k; keep(); },
   spend(k) { if (data.coins < k) return false; data.coins -= k; keep(); return true; },
@@ -82,15 +91,15 @@ export const save = {
   askedRate(n, rated) { data.rateAsked = [...data.rateAsked, n]; if (rated) data.rated = true; keep(); },
 
   get isSample() { return sampled; },
-  /** made-up progress for a frame: { level, coins, chestEggs, owned } */
-  sample({ level = 1, coins = 640, chestEggs = 12, owned = {}, eggs, fresh: isNew = false } = {}) {
+  /** made-up progress for a frame: { level, coins, chestEggs, owned, streak } */
+  sample({ level = 1, coins = 640, chestEggs = 12, owned = {}, eggs, streak = 0, fresh: isNew = false } = {}) {
     sampled = true;
     const e = eggs || Object.fromEntries(Array.from({ length: level - 1 }, (_, i) => [i + 1, [3, 2, 3, 1, 3, 2][i % 6]]));
     const pu = config.get().powerups;
     data = { ...fresh(), level, coins, eggs: e, chest: { eggs: chestEggs, endsAt: Date.now() + 2 * DAY + 14 * 36e5 },
       owned: isNew ? {} : { swap: 2, rainbow: 1, plus10: 1, fire: 3, mega: 0, ...owned },
       gifted: isNew ? {} : Object.fromEntries(Object.keys(pu).filter((p) => pu[p].unlock < level).map((p) => [p, true])),
-      seen: isNew ? {} : Object.fromEntries(["aim", "chains", "rocks"].map((k) => [k, true])), settings: data.settings };
+      seen: isNew ? {} : Object.fromEntries(["aim", "chains", "rocks"].map((k) => [k, true])), settings: data.settings, streak };
     store.emit();
   },
   reset() { data = fresh(); sampled = false; keep(); },

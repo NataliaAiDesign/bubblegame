@@ -21,7 +21,7 @@ REPO = HERE.parents[1]
 # TALL is the same screens on a 20:9 phone (1080 x 2400); comparing the two tells each layer how it resizes.
 SIZE = {"width": 393, "height": 699}
 TALL = {"width": 393, "height": 873}
-FONT_WEIGHTS = (700, 800, 900)
+FONT_WEIGHTS = (700, 800)
 POPUP_IDS = {"settings", "complete", "continue", "failed", "leave", "buy", "chest-locked",
              "chest-info", "chest-open", "rate", "debug"}
 
@@ -137,13 +137,13 @@ def capture(site, base, frames, extract, icon_names, executable_path):
         page.add_init_script("Date.now = () => 1765713600000")
         page_errors = []
         page.on("pageerror", lambda error: page_errors.append(str(error)))
-        page.goto(base + "?frame=title", wait_until="networkidle")
+        page.goto(base + "?frame=home", wait_until="networkidle")
         loaded_fonts = page.evaluate("""async (weights) => {
-            await Promise.all(weights.map(weight => document.fonts.load(weight + ' 16px Nunito', 'Dragon Rescue')));
-            return [...document.fonts].filter(face => face.family.includes('Nunito') && face.status === 'loaded').map(face => face.weight);
+            await Promise.all(weights.map(weight => document.fonts.load(weight + ' 16px "Baloo 2"', 'Dragon Rescue')));
+            return [...document.fonts].filter(face => face.family.includes('Baloo 2') && face.status === 'loaded').map(face => face.weight);
         }""", FONT_WEIGHTS)
         if not all(str(weight) in loaded_fonts for weight in FONT_WEIGHTS):
-            raise RuntimeError(f"Browser did not load all Nunito styles: {loaded_fonts}")
+            raise RuntimeError(f"Browser did not load all Baloo 2 styles: {loaded_fonts}")
         def snap(frame_id, size):
             page.goto(base + "?frame=" + frame_id, wait_until="networkidle")
             if frame_id == "loading":
