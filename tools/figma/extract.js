@@ -66,7 +66,7 @@
         variants = {Kind:label(all.find(k=>/^btn-(primary|secondary|ad|gold|danger)$/.test(k))?.slice(4) || "primary"), Size:c.contains("btn-small")?"Small":"Large"};
         break;
       case "Icon button": variants = {Icon:e.getAttribute("aria-label") || "Icon"}; break;
-      case "Icon": variants = {Name:label(iconNames[e.querySelector("path")?.getAttribute("d")] || "icon")}; break;
+      case "Icon": variants = {Name:label(e.dataset.icon || iconNames[e.querySelector("path")?.getAttribute("d")] || "icon")}; break;
       case "Bubble": variants = {Color:colorNames[all.find(k=>/^b-[roygbpwmx]$/.test(k))?.slice(2)] || "Red", Chained:!!e.querySelector(".chains"), Cracked:!!e.querySelector(".chains.cracked"), Shape:!!e.closest(".shapes")}; break;
       case "Toggle": variants = {On:c.contains("on")}; break;
       case "Dragon": variants = {Mood:label(authoredAsset(e).match(/dragon-(idle|happy|sad)/)?.[1] || "idle")}; break;
