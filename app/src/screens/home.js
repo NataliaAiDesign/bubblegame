@@ -1,8 +1,8 @@
-/* Journey map: the levels climb the moonlit lake as glass bubbles joined by golden lights; the next one is the gold bubble, with the
-   dragon flying ahead and ripples under it. Settings, coins, the Egg Chest's bar and the win streak stay at the top, PLAY at the bottom.
+/* Journey map: the levels climb the moonlit lake as glass bubbles joined by golden lights; the next one is the gold bubble, floating,
+   with the dragon flying ahead and ripples on the water under it (they stay on the water when the map scrolls). Settings, coins, the Egg Chest's bar and the win streak stay at the top, PLAY at the bottom.
    Figma: "Journey map" frames, built from IconButton, CoinCapsule, Map/Chest bar, Map/Streak, Map/Level (LevelBubble), TrailLight,
    Ripple, Dragon (Pose=Flying) and Button (Size=Hero). */
-import { html, useEffect, useRef } from "../../vendor/htm-preact.js";
+import { html, useEffect, useLayoutEffect, useRef } from "../../vendor/htm-preact.js";
 import { useStore } from "../core/store.js";
 import { save } from "../core/save.js";
 import { config } from "../core/config.js";
@@ -45,9 +45,11 @@ export function MapNode({ n, state, onClick }) {
   const label = `Level ${n}, ${locked ? "locked" : current ? "play" : "done"}`;
   return html`<button class=${"node " + state} style=${`left:${nodeX(n)}px;top:${nodeY(n)}px`}
       onClick=${onClick} disabled=${locked} data-level=${n} aria-label=${label} aria-current=${current ? "step" : undefined}>
-    <${LevelBubble} state=${current ? "current" : state === "locked" ? "locked" : "open"} />
-    <b class=${current ? "t-extrabold-52" : "t-bold-40"}>${n}</b>
-    ${LEVELS[n - 1].hard && !locked && html`<span class="hard t-bold-11">HARD</span>`}
+    <span class="node-float">
+      <${LevelBubble} state=${current ? "current" : state === "locked" ? "locked" : "open"} />
+      <b class=${current ? "t-extrabold-52" : "t-bold-40"}>${n}</b>
+      ${LEVELS[n - 1].hard && !locked && html`<span class="hard t-bold-11">HARD</span>`}
+    </span>
   </button>`;
 }
 
@@ -70,14 +72,16 @@ export function ChestBar({ onClick }) {
 export function Home({ nav }) {
   useStore(save);
   useStore(nav);
-  const scroller = useRef(null);
+  const scroller = useRef(null), water = useRef(null);
   const n = save.level;
   const onMap = nav.path === "/";
 
-  // the next level sits two thirds of the way down, above PLAY
-  useEffect(() => {
-    const el = scroller.current;
-    if (el) el.scrollTop = nodeY(n) - el.clientHeight * 0.675;
+  // the next level sits two thirds of the way down, above PLAY; the ripples lie on the water under it and stay there as the map scrolls
+  useLayoutEffect(() => {
+    const el = scroller.current, ripple = water.current;
+    if (!el) return;
+    el.scrollTop = nodeY(n) - el.clientHeight * 0.675;
+    if (ripple) Object.assign(ripple.style, { top: `${nodeY(n) - el.scrollTop + 53}px`, left: `${nodeX(n)}px` });
   }, [n]);
 
   const chestReady = save.chestOpen && save.chest.eggs >= config.get().chestEggs;
@@ -94,9 +98,9 @@ export function Home({ nav }) {
   const guideY = nodeY(Math.min(n + 2, LEVELS.length)) - 85;
   return html`<div class="screen home">
     <div class="sky shaded" aria-hidden="true"></div>
+    <div class="map-water" aria-hidden="true"><div class="map-ripple" ref=${water}><${Ripple} /></div></div>
     <div class="map-scroll" ref=${scroller} role="region" aria-label="Levels" tabIndex="0">
       <div class="map" style=${`height:${mapH()}px`}>
-        <div class="map-ripple" style=${`top:${nodeY(n) + 53}px;left:${nodeX(n)}px`}><${Ripple} /></div>
         ${LEVELS.slice(1).map(({ n: level }) => html`<${Trail} key=${"t" + level} n=${level - 1} state=${state} />`)}
         ${LEVELS.map(({ n: level }) => html`<${MapNode} key=${level} n=${level} state=${state(level)} onClick=${() => play(level)} />`)}
         ${!save.finished && html`<div class="map-guide" style=${`top:${guideY}px`}><${Dragon} pose="flying" /></div>`}
