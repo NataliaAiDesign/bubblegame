@@ -48,6 +48,35 @@
 .map-light { position: absolute; z-index: -1; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; }
 .trail-light.dot { border-radius: 50%; background: radial-gradient(circle, var(--p-white) 0 18%, var(--p-amber-400) 32%, transparent 70%); }
 
+/* the lake's light: its bright reflections shimmer, glints of light drifting across them, and sparkle. On the water of the background
+   (from the shore, 59% down: the sky picture covers the stage by its height), under the map, so they stay put when it scrolls. The
+   glints are the picture again, its darks pressed out and its lights brightened, seen through drifting dashes and laid on with screen,
+   so only the bright parts light up. Motion only: not in Figma, and frames leave it out. */
+.lake-glints {
+  position: absolute; left: 0; right: 0; top: 59%; bottom: 0; mix-blend-mode: screen; will-change: transform;
+  --g1: radial-gradient(18px 1.9px at 30% 35%, black 30%, transparent);
+  --g2: radial-gradient(12px 1.5px at 70% 70%, black 30%, transparent);
+  --g3: radial-gradient(26px 2.2px at 50% 50%, black 30%, transparent);
+  -webkit-mask-image: var(--g1), var(--g2), var(--g3); mask-image: var(--g1), var(--g2), var(--g3);
+  -webkit-mask-size: 84px 19px, 57px 27px, 125px 35px; mask-size: 84px 19px, 57px 27px, 125px 35px;
+  animation: lake-drift 9s linear infinite, lake-flicker 2.3s ease-in-out infinite alternate;
+}
+.lake-glints > i {
+  position: absolute; inset: 0; background: url("art/sky.png") center bottom / auto 243.9% no-repeat;
+  filter: brightness(1.5) contrast(2.4) saturate(1.4);
+}
+@keyframes lake-drift {   /* each set of dashes drifts by its own tile, some the other way, so they cross and the light flickers */
+  from { -webkit-mask-position: 0 0, 0 0, 0 0; mask-position: 0 0, 0 0, 0 0; }
+  to { -webkit-mask-position: 84px 0, -114px 0, 125px 0; mask-position: 84px 0, -114px 0, 125px 0; }
+}
+@keyframes lake-flicker { from { opacity: .6; } to { opacity: 1; } }
+.lake-sparkles .sp { width: 9px; height: 9px; animation-duration: 3.1s; }
+.lake-sparkles .sp.s0 { left: 8%; top: 63.5%; } .lake-sparkles .sp.s1 { left: 18%; top: 66%; width: 7px; height: 7px; }
+.lake-sparkles .sp.s2 { left: 13%; top: 76%; } .lake-sparkles .sp.s3 { left: 51.5%; top: 61%; width: 12px; height: 12px; }
+.lake-sparkles .sp.s4 { left: 75.5%; top: 62%; width: 7px; height: 7px; } .lake-sparkles .sp.s5 { left: 85%; top: 68%; }
+.lake-sparkles .sp.s6 { left: 87.5%; top: 75%; width: 8px; height: 8px; } .lake-sparkles .sp.s7 { left: 93%; top: 63.5%; width: 7px; height: 7px; }
+.frame .lake-glints, .frame .lake-sparkles { display: none; }
+
 /* the rings on the water under the next level, and its reflection: on the background, so they stay put when the map scrolls
    (home.js puts them under the next level as the map opens) */
 .map-water { position: absolute; inset: 0; pointer-events: none; }

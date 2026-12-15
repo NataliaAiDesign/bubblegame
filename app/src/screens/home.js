@@ -1,6 +1,6 @@
 /* Journey map: the levels climb the moonlit lake as glass bubbles joined by golden lights, each level won with its eggs under it; the
    next one is the gold bubble, floating, with the dragon flying ahead and ripples on the water under it (they stay on the water when the
-   map scrolls). Settings, coins, the Egg Chest's bar and the win streak stay at the top (they count up as the map comes into view), PLAY
+   map scrolls; the lake's highlights shimmer and sparkle). Settings, coins, the Egg Chest's bar and the win streak stay at the top (they count up as the map comes into view), PLAY
    at the bottom. After a win the map plays it out: the level's eggs pop in, the map climbs to the next level, the things won fly into
    their counters, then the dragon swoops down and taps the next level open (it turns gold), and PLAY bounces.
    Figma: "Journey map" frames, built from IconButton, CoinCapsule, Map/Chest bar, Map/Streak, Map/Level (LevelBubble), TrailLight,
@@ -16,7 +16,7 @@ import { launched } from "../core/loading.js";
 import { LEVELS } from "../game/levels.js";
 import { flyCoins, flyEggs, flyFlame, FLY_MS } from "../ui/fly.js";
 import { Button, IconButton, CoinCapsule, Streak, Icon, Badge } from "../ui/kit.js";
-import { Dragon, Egg, Chest, LevelBubble, TrailLight, Ripple } from "../ui/art.js";
+import { Dragon, Egg, Chest, LevelBubble, TrailLight, Ripple, Sparkles } from "../ui/art.js";
 
 // The map is a column the levels climb: level 1 at the foot. STEP is the climb from one level to the next; each level leans a little
 // left or right of the middle (SWAY, by its number), so the trail winds.
@@ -338,7 +338,10 @@ export function Home({ nav }) {
   const eggsOn = (k) => (news && k === news.r ? (shown?.eggs ?? news.from) : save.eggs(k));
   return html`<div class="screen home">
     <div class="sky shaded" aria-hidden="true"></div>
-    <div class="map-water" aria-hidden="true"><div class="map-ripple" ref=${water}><${Ripple} /></div></div>
+    <div class="map-water" aria-hidden="true">
+      <div class="lake-glints"><i></i></div><${Sparkles} cls="lake-sparkles" />
+      <div class="map-ripple" ref=${water}><${Ripple} /></div>
+    </div>
     <div class="map-scroll" ref=${scroller} role="region" aria-label="Levels" tabIndex="0"
         onPointerDown=${() => stop.current?.()} onWheel=${() => stop.current?.()}>
       <div class=${"map" + (intro ? " intro" : "")} style=${`height:${mapH()}px`}>
