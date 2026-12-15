@@ -24,6 +24,7 @@ export const sound = {
   shoot: () => blip(520, 0.09, "triangle", 0.06, 260),
   land: () => blip(220, 0.06, "sine", 0.06),
   pop: (i = 0) => blip(660 + i * 40, 0.07, "sine", 0.05, 200),
+  coin: (i = 0) => blip(990 + i * 35, 0.05, "triangle", 0.035),
   drop: () => blip(300, 0.25, "sine", 0.04, -180),
   egg: () => { blip(880, 0.12, "triangle", 0.06); setTimeout(() => blip(1320, 0.18, "triangle", 0.05), 90); },
   tap: () => blip(440, 0.04, "square", 0.025),

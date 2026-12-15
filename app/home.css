@@ -48,6 +48,9 @@
   display: flex; align-items: center; justify-content: space-between;
 }
 .map-hud .coins.pill { margin-top: 3px; }
+/* counting up on the map (home.js): the coin and the number pop as it goes */
+.map-hud .coins.counting.tick-0 .coin, .map-hud .coins.counting.tick-0 .cap-val { animation: count-tick-0 .24s var(--ease-out); }
+.map-hud .coins.counting.tick-1 .coin, .map-hud .coins.counting.tick-1 .cap-val { animation: count-tick-1 .24s var(--ease-out); }
 
 /* Map/Chest bar (Figma: "Star chest", with an egg for the star): a violet bar with the timer's tab, the green fill, the chest */
 .chest-bar {
@@ -67,16 +70,16 @@ button.chest-bar:active { transform: translateY(2px); }
 .cb-tab .icon { width: 12px; height: 12px; stroke-width: 3; }
 .cb-track { position: absolute; left: 18px; top: 21px; width: 309px; height: 16px; border-radius: 7px; background: var(--p-purple-900); overflow: hidden; }
 .cb-track > i { position: relative; display: block; height: 100%; border-radius: 7px 0 0 7px; overflow: hidden; background: linear-gradient(180deg, var(--p-lime-300), var(--p-lime-700)); }
-/* filling on the map (home.js): a shine runs along the fill, and the egg and the count pop with every egg (tick-0 and tick-1 take
-   turns, so each egg starts the pop again) */
+/* filling on the map (home.js): a shine runs along the fill, and the egg and the count pop as it goes (tick-0 and tick-1 take turns,
+   so each step starts the pop again) */
 .chest-bar.filling .cb-track > i::after {
   content: ""; position: absolute; inset: 0; transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, var(--p-alpha-white-70), transparent); animation: bar-shine .9s ease-in-out infinite;
 }
-.chest-bar.filling.tick-0 .cb-count, .chest-bar.filling.tick-0 .cb-egg { animation: egg-tick-0 .24s var(--ease-out); }
-.chest-bar.filling.tick-1 .cb-count, .chest-bar.filling.tick-1 .cb-egg { animation: egg-tick-1 .24s var(--ease-out); }
-@keyframes egg-tick-0 { 40% { transform: scale(1.14); } }
-@keyframes egg-tick-1 { 40% { transform: scale(1.14); } }
+.chest-bar.filling.tick-0 .cb-count, .chest-bar.filling.tick-0 .cb-egg { animation: count-tick-0 .24s var(--ease-out); }
+.chest-bar.filling.tick-1 .cb-count, .chest-bar.filling.tick-1 .cb-egg { animation: count-tick-1 .24s var(--ease-out); }
+@keyframes count-tick-0 { 40% { transform: scale(1.14); } }
+@keyframes count-tick-1 { 40% { transform: scale(1.14); } }
 .cb-egg { position: absolute; left: 6px; top: 12px; width: 25px; height: 31px; filter: drop-shadow(0 2px 2px var(--p-alpha-black-25)); }
 .cb-count { position: absolute; left: 18px; width: 290px; top: 17px; text-align: center; font-variant-numeric: tabular-nums; }
 .chest-bar.locked .cb-count { top: 19px; }

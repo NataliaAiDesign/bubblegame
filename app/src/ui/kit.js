@@ -54,7 +54,7 @@ export const IconButton = ({ icon, label, onClick, cls = "" }) => html`<button c
 export const Close = ({ onClick, label = "Close" }) => html`<button class="ibtn close-x" aria-label=${label} onClick=${onClick}><${Icon} name="close" /></button>`;
 
 /** CoinCapsule: the coin balance; Pill (on the map) or bare (in a level) */
-export const CoinCapsule = ({ coins, pill = true }) => html`<span class=${"coins" + (pill ? " pill" : "")} aria-label=${coins + " coins"}>
+export const CoinCapsule = ({ coins, pill = true, cls = "" }) => html`<span class=${"coins" + (pill ? " pill " : " ") + cls} aria-label=${coins + " coins"}>
   <${Coin} /><span class=${"cap-val " + (pill ? "t-extrabold-16" : "t-extrabold-20 outlined")}>${coins.toLocaleString("en")}</span>
 </span>`;
 

@@ -12,7 +12,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Ad tag` | — | `AdTag` (the play mark on a rewarded button's corner) |
 | `Icon button` | Icon (instance swap) | `IconButton` (Pause, Settings: the round jewel) |
 | `Close` | — | `Close` (the jewel close control on popups) |
-| `Coin capsule` | Pill (boolean: on the map; bare in a level); Coins (text) | `CoinCapsule` |
+| `Coin capsule` | Pill (boolean: on the map; bare in a level); Coins (text). In motion, on the map: the coins count up as the map comes into view (from none at a launch, by the coins won after a level), the coin popping as they go | `CoinCapsule` |
 | `Toggle` | On (boolean); Icon (instance swap) | `Toggle` |
 | `Divider` | — | `Divider` (the rule under a popup's toggles) |
 | `Badge` | Kind = Tag (the white count on a powerup slot), Round (the blue count on a reward in the chest); Count (text) | `Badge` |

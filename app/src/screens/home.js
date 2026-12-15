@@ -1,5 +1,5 @@
 /* Journey map: the levels climb the moonlit lake as glass bubbles joined by golden lights; the next one is the gold bubble, floating,
-   with the dragon flying ahead and ripples on the water under it (they stay on the water when the map scrolls). Settings, coins, the Egg Chest's bar (it fills up as the map comes into view) and the win streak stay at the top, PLAY at the bottom.
+   with the dragon flying ahead and ripples on the water under it (they stay on the water when the map scrolls). Settings, coins and the Egg Chest's bar (they count up as the map comes into view) and the win streak stay at the top, PLAY at the bottom.
    Figma: "Journey map" frames, built from IconButton, CoinCapsule, Map/Chest bar, Map/Streak, Map/Level (LevelBubble), TrailLight,
    Ripple, Dragon (Pose=Flying) and Button (Size=Hero). */
 import { html, useEffect, useLayoutEffect, useRef, useState } from "../../vendor/htm-preact.js";
@@ -55,46 +55,50 @@ export function MapNode({ n, state, onClick }) {
   </button>`;
 }
 
-/* On the map the Egg Chest bar fills up: from what it last showed this session (from none at a launch) to the eggs there are now,
-   once the map is in view (the loading screen gone, or the slide back from a level over), quick at first and settling, the count
-   ticking up egg by egg with a pop. Fewer eggs (a chest just opened) show at once; so does everything in frames and with reduced
-   motion. */
-const FILL_DELAY = 450, FILL_MS = 500, FILL_PER_EGG = 80, FILL_MAX_MS = 1600;
-let seen = 0;
-function useEggFill(eggs, live) {
-  const [shown, setShown] = useState(seen);
+/* On the map the coins and the Egg Chest bar count up: from what they last showed this session (from none at a launch) to what there
+   is now, once the map is in view (the loading screen gone, or the slide back from a level over), quick at first and settling, with
+   a pop and a rising blip as they go (the coins first, the bar just after). Less than before (coins spent, a chest just opened)
+   shows at once; so does everything in frames and with reduced motion. */
+const COUNT = {
+  coins: { delay: 450, ms: (d) => Math.min(1400, 500 + 3 * d), blip: (i) => sound.coin(i) },
+  eggs: { delay: 750, ms: (d) => Math.min(1600, 500 + 80 * d), blip: (i) => sound.pop(i) },
+};
+const TICK_MS = 70;   // a pop at most this often
+const seen = { coins: 0, eggs: 0 };
+function useCountUp(key, value, live) {
+  const [shown, setShown] = useState({ v: seen[key], tick: 0 });
   useEffect(() => {
     if (!live) return;
-    if (still || reducedMotion() || eggs <= seen) { seen = eggs; setShown(eggs); return; }
-    const from = seen;
-    let raf = 0, timer = 0, gone = false, at = from;
+    if (still || reducedMotion() || value <= seen[key]) { seen[key] = value; setShown({ v: value, tick: 0 }); return; }
+    const { delay, ms, blip } = COUNT[key], from = seen[key];
+    let raf = 0, timer = 0, gone = false, at = from, ticks = 0, last = 0;
     launched.then(() => {
       if (gone) return;
       timer = setTimeout(() => {
-        const t0 = performance.now(), dur = Math.min(FILL_MAX_MS, FILL_MS + FILL_PER_EGG * (eggs - from));
+        const t0 = performance.now(), dur = ms(value - from);
         const step = () => {
-          const k = Math.min(1, (performance.now() - t0) / dur), v = from + (eggs - from) * (1 - (1 - k) ** 3);
-          if (Math.floor(v) > Math.floor(at)) sound.pop(Math.min(12, Math.floor(v) - Math.floor(from)));
-          at = v; setShown(v);
-          if (k < 1) raf = requestAnimationFrame(step); else seen = eggs;
+          const now = performance.now(), k = Math.min(1, (now - t0) / dur), v = from + (value - from) * (1 - (1 - k) ** 3);
+          if (Math.floor(v) > Math.floor(at) && now - last >= TICK_MS) { ticks++; last = now; blip(Math.min(12, ticks)); }
+          at = v; setShown({ v, tick: ticks });
+          if (k < 1) raf = requestAnimationFrame(step); else seen[key] = value;
         };
         raf = requestAnimationFrame(step);
-      }, FILL_DELAY);
+      }, delay);
     });
-    return () => { gone = true; clearTimeout(timer); cancelAnimationFrame(raf); seen = Math.max(seen, at); };
-  }, [eggs, live]);
-  return still ? eggs : shown;
+    return () => { gone = true; clearTimeout(timer); cancelAnimationFrame(raf); seen[key] = Math.max(seen[key], at); };
+  }, [value, live]);
+  return still ? { v: value, tick: 0 } : shown;
 }
 
 /** Map/Chest bar: the Egg Chest's eggs so far and its timer, on the map and in the Egg Chest popup; Locked before chestUnlock.
-    shown: the eggs it shows while it fills on the map (useEggFill); the eggs there are, otherwise */
-export function ChestBar({ onClick, shown }) {
+    shown, tick: the eggs it shows while it fills on the map, and its pops so far (useCountUp); the eggs there are, otherwise */
+export function ChestBar({ onClick, shown, tick = 0 }) {
   useStore(save);
   const c = save.chest, { chestEggs: need, chestUnlock } = config.get(), open = save.chestOpen;
   const eggs = shown ?? c.eggs, count = Math.min(Math.floor(eggs), need), full = open && eggs >= need;
   const filling = open && eggs < c.eggs;
   const Tag = onClick ? "button" : "div";
-  return html`<${Tag} class=${"chest-bar" + (open ? "" : " locked") + (filling ? " filling tick-" + (count % 2) : "")} onClick=${onClick}
+  return html`<${Tag} class=${"chest-bar" + (open ? "" : " locked") + (filling ? " filling tick-" + (tick % 2) : "")} onClick=${onClick}
       aria-label=${open ? `Egg Chest, ${Math.min(c.eggs, need)} of ${need} eggs, ends in ${timeLeft(c.endsAt - Date.now())}` : `Egg Chest, unlocks after level ${chestUnlock}`}>
     <span class="cb-frame" aria-hidden="true"></span>
     ${open && html`<span class="cb-tab t-bold-14" aria-hidden="true"><${Icon} name="clock" />${timeLeft(c.endsAt - Date.now())}</span>`}
@@ -123,7 +127,8 @@ export function Home({ nav }) {
   }, [n]);
 
   const chestReady = save.chestOpen && save.chest.eggs >= config.get().chestEggs;
-  const eggs = useEggFill(save.chest.eggs, onMap && save.chestOpen), filled = eggs >= save.chest.eggs;
+  const coins = useCountUp("coins", save.coins, onMap), eggs = useCountUp("eggs", save.chest.eggs, onMap && save.chestOpen);
+  const filled = eggs.v >= save.chest.eggs;
   // a full chest opens itself once the bar has filled
   useEffect(() => {
     if (!onMap || !chestReady || !filled || popups.name) return;
@@ -148,9 +153,9 @@ export function Home({ nav }) {
     </div>
     <header class="map-hud">
       <${IconButton} icon="gear" label="Settings" onClick=${() => { sound.tap(); popups.open("settings"); }} />
-      <${CoinCapsule} coins=${save.coins} />
+      <${CoinCapsule} coins=${Math.floor(coins.v)} cls=${coins.v < save.coins ? "counting tick-" + (coins.tick % 2) : ""} />
     </header>
-    <${ChestBar} shown=${eggs} onClick=${() => { sound.tap(); popups.open(chestReady ? "chest-open" : "chest-info"); }} />
+    <${ChestBar} shown=${eggs.v} tick=${eggs.tick} onClick=${() => { sound.tap(); popups.open(chestReady ? "chest-open" : "chest-info"); }} />
     <button class="streak-btn" aria-label=${`Win streak: ${save.streak}`} onClick=${() => { sound.tap(); popups.open("streak"); }}>
       <${Streak} n=${save.streak} />
     </button>
