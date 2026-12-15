@@ -16,6 +16,7 @@ import { Coin, Egg, Flame } from "./art.js";
 import { reducedMotion, still } from "../core/platform.js";
 
 const BURST = 300, HOLD = 90, TRAVEL = 480;
+export const FLY_MS = BURST + HOLD + TRAVEL;   // one flight, from its burst to its landing
 const TINTS = ["r", "y", "b"];
 
 export const flyCoins = (o) => fly({ ...o, draw: () => html`<${Coin} />`, w: 30, h: 28, out: (i, n) => ring(i, n, 34, 22) });
