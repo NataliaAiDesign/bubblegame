@@ -14,7 +14,7 @@ import { sound } from "../core/sound.js";
 import { reducedMotion, still, tick } from "../core/platform.js";
 import { launched } from "../core/loading.js";
 import { LEVELS } from "../game/levels.js";
-import { flyCoins, flyEggs } from "../ui/fly.js";
+import { flyCoins, flyEggs, flyFlame } from "../ui/fly.js";
 import { Button, IconButton, CoinCapsule, Streak, Icon } from "../ui/kit.js";
 import { Dragon, Egg, Chest, LevelBubble, TrailLight, Ripple } from "../ui/art.js";
 
@@ -95,13 +95,14 @@ const ease = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2);
 /* On the map the coins, the Egg Chest bar and the win streak count up: from what they last showed this session (from none at a
    launch) to what there is now, once the map is in view (the loading screen gone, or the slide back from a level over), quick at
    first and settling, with a pop and a rising blip as they go (the coins first, then the bar, then the streak). Coming back with more,
-   the eggs and coins fly in instead (ui/fly.js): the eggs first, lifting off the level's eggs into the bar, then the coins, bursting
-   out of the level up into the capsule, and each counter goes up as each one lands (fly: when, after the map is in view). Less than
+   the eggs, coins and streak fly in instead (ui/fly.js): the eggs first, lifting off the level's eggs into the bar, then the coins,
+   bursting out of the level up into the capsule, then the streak's flame, rising out of the level into the streak, and each counter
+   goes up as each one lands (fly: when, after the map is in view). Less than
    before (coins spent, a chest just opened, a streak broken) shows at once; so does everything in frames and with reduced motion. */
 const COUNT = {
   coins: { delay: 450, fly: 950, ms: (d) => Math.min(1400, 500 + 3 * d), blip: (i) => sound.coin(i) },
   eggs: { delay: 750, fly: 450, ms: (d) => Math.min(1600, 500 + 80 * d), blip: (i) => sound.pop(i) },
-  streak: { delay: 1050, ms: (d) => Math.min(1400, 400 + 90 * d), blip: (i) => sound.streak(i) },
+  streak: { delay: 1050, fly: 1750, ms: (d) => Math.min(1400, 400 + 90 * d), blip: (i) => sound.streak(i) },
 };
 const TICK_MS = 70;   // a pop at most this often
 const seen = { coins: 0, eggs: 0, streak: 0 };
@@ -109,7 +110,7 @@ const pops = { coins: 0, eggs: 0, streak: 0 };   // every pop so far: tick-0 and
 /** the class that plays a counter's last pop (it stays on once the count has stopped, so the last step pops too) */
 const popCls = (c) => (c.tick ? "tick-" + (c.tick % 2) : "");
 const counted = { coins: false, eggs: false, streak: false };   // counted once already (the launch's count is over or under way)
-/** fly(delta, land): instead of counting, something flies in (the coins), and land(share) adds each one's share as it lands, with a pop
+/** fly(delta, land): instead of counting, something flies in (coins, eggs, the flame), and land(share) adds each one's share as it lands, with a pop
     (the landings make their own sound). Not at the launch's count. */
 function useCountUp(key, value, live, wait = 0, fly = null) {
   const [shown, setShown] = useState({ v: seen[key], tick: pops[key] });
@@ -251,8 +252,17 @@ export function Home({ nav }) {
       land((i + 1) / k); sound.pop(i); tick(6, save.settings.vibrate);
     } });
   };
+  // the streak's flame rises out of the level won (or the middle of the screen) and flies into the streak, which goes up as it lands
+  const flameUp = (delta, land) => {
+    const k = Math.max(1, Math.min(3, Math.round(delta))), stage = document.getElementById("stage").getBoundingClientRect();
+    const lvl = news && document.querySelector(`.node[data-level="${news.r}"] .level-bubble`);
+    const from = lvl ? lvl.getBoundingClientRect() : { left: stage.left + stage.width / 2, top: stage.top + stage.height * 0.55, width: 0, height: 0 };
+    flyFlame({ from, to: document.querySelector(".streak-btn .flame"), n: k, stagger: 160, onLand: (i) => {
+      land((i + 1) / k); sound.streak(4 + i); tick(10, save.settings.vibrate);
+    } });
+  };
   const coins = useCountUp("coins", save.coins, onMap, wait, flyUp), eggs = useCountUp("eggs", save.chest.eggs, onMap && save.chestOpen, wait, eggsUp);
-  const streak = useCountUp("streak", save.streak, onMap, wait);
+  const streak = useCountUp("streak", save.streak, onMap, wait, flameUp);
   const filled = eggs.v >= save.chest.eggs;
   // a full chest opens itself once the bar has filled
   useEffect(() => {
