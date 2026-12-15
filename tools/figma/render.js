@@ -201,9 +201,10 @@ async function prepareBubbleTokens(figma, tokens, created, scale = 1) {
 
 /* The painted artwork's Figma names (design-system/components.md): a set and its variant, or a single component. */
 const BUBBLE_ASSET_NAMES = {
-  "dragon-idle": ["Dragon", "Mood=Idle, Pose=Standing"], "dragon-happy": ["Dragon", "Mood=Happy, Pose=Standing"],
-  "dragon-sad": ["Dragon", "Mood=Sad, Pose=Standing"], "dragon-wondering": ["Dragon", "Mood=Wondering, Pose=Standing"],
-  "dragon-flying": ["Dragon", "Mood=Happy, Pose=Flying"], "dragon-shooter": ["Dragon", "Mood=Idle, Pose=Shooter"],
+  "dragon-idle": ["Dragon", "Mood=Idle, Pose=Standing, Eyes=Open"], "dragon-happy": ["Dragon", "Mood=Happy, Pose=Standing, Eyes=Open"],
+  "dragon-sad": ["Dragon", "Mood=Sad, Pose=Standing, Eyes=Open"], "dragon-wondering": ["Dragon", "Mood=Wondering, Pose=Standing, Eyes=Open"],
+  "dragon-flying": ["Dragon", "Mood=Happy, Pose=Flying, Eyes=Open"], "dragon-shooter": ["Dragon", "Mood=Idle, Pose=Shooter, Eyes=Open"],
+  "dragon-shooter-blink": ["Dragon", "Mood=Idle, Pose=Shooter, Eyes=Closed"],
   "egg-red": ["Egg", "Tint=Red"], "egg-yellow": ["Egg", "Tint=Yellow"], "egg-teal": ["Egg", "Tint=Blue"],
   "chest-closed": ["Chest", "Open=False"], "chest-open": ["Chest", "Open=True"],
   "pu-swap": ["Powerup icon", "Kind=Swap"], "pu-rainbow": ["Powerup icon", "Kind=Rainbow"], "pu-fire": ["Powerup icon", "Kind=Fire"],

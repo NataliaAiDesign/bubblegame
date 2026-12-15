@@ -47,6 +47,7 @@ export const game = {
   lostStreak: 0,                    // the streak this level's give-up ended (failLevel)
   launcher: { x: B.BOARD_W / 2, y: 560 },
   shake: 0,
+  fired: 0,                         // shots fired this level: the dragon hops after each one
 
   get shots() { return game.own + game.extra; },
   get cleared() { return game.total ? Math.max(0, 1 - B.count(game.board) / game.total) : 0; },
@@ -63,7 +64,7 @@ export const game = {
     Object.assign(game, {
       level: lv, board: B.createBoard(lv), own: lv.shots, extra: 0, phase: "ready",
       angle: null, guide: null, shot: null, armed: null, picker: false, fx: [], rescued: 0,
-      eggsWon: 0, coinsWon: 0, continues: 0, plus10Used: 0, shake: 0, streakReward: null, lostStreak: 0,
+      eggsWon: 0, coinsWon: 0, continues: 0, plus10Used: 0, shake: 0, fired: 0, streakReward: null, lostStreak: 0,
     });
     game.board.maxRow = game.maxRow || 11;
     game.total = B.count(game.board);
@@ -97,7 +98,7 @@ export const game = {
     if (game.phase !== "ready" || game.angle == null || !game.current || game.shots <= 0) return;
     const a = game.angle, kind = game.armed;
     game.angle = null; game.guide = null;
-    spendShot();
+    spendShot(); game.fired++;
     sound.shoot(); tick(6, save.settings.vibrate);
     if (kind) { save.use(kind); track("powerup_used", { powerup: kind, how: "owned", bubbles_left: game.shots }); }
     game.armed = null;

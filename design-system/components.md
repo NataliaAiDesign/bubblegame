@@ -25,7 +25,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Dragon` | Mood = Idle, Happy, Sad, Wondering; Pose = Standing, Flying (the map's guide), Shooter (gameplay) | `Dragon` |
+| `Dragon` | Mood = Idle, Happy, Sad, Wondering; Pose = Standing, Flying (the map's guide), Shooter (gameplay); Eyes = Open, Closed (Pose=Shooter: its blink, and its happy hop after each shot) | `Dragon` (`blink`: shuts its eyes for a moment now and then) |
 | `Egg` | State = Lit, Grey, Empty; Tint = Red, Yellow, Blue | `Egg` |
 | `Coin` | — | `Coin` |
 | `Star` | — | `Star` (Rate us) |
@@ -57,7 +57,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 |---|---|---|
 | `Game/Top bar` | Level (text); Hard (boolean); Coins (text) | `TopBar` |
 | `Game/Egg bar` | Progress (percentage and fill width); Egg 1–3 = Lit, Grey, Rescued | `EggBar` |
-| `Game/Shooter` | Loaded (Bubble instance); Next (Bubble instance); Swap enabled (boolean); Shots left (text); Low (boolean) | `Shooter` |
+| `Game/Shooter` | Loaded (Bubble instance); Next (Bubble instance); Swap enabled (boolean); Shots left (text); Low (boolean). In motion: the dragon blinks now and then and hops after each shot, eyes shut (Dragon Eyes=Closed) | `Shooter` |
 | `Game/Aim line` | Kind = Dots, Fire | `Guide` |
 | `Game/Powerup slot` | Kind (as `Powerup icon`); State = Owned, Locked, Armed, Dim; Count (a `Badge`); Glow (boolean) | in `PowerupBar` |
 | `Game/Colour picker` | Colours (Bubble instances) | `ColorPicker` |

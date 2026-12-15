@@ -29,6 +29,10 @@
       "prompt": "The same orange baby dragon seen from the front, sitting, holding both paws up in front of its chest as if cradling a ball, a soft shadow under its feet. Full body."
     },
     {
+      "id": "dragon-shooter-blink", "replaces": "Dragon pose=shooter, eyes closed (its blink, and its happy hop after a shot)", "size": [100, 125], "gen": "1024x1024",
+      "prompt": "Exactly the dragon-shooter picture with both eyes closed in a happy blink: each eye a smiling curved lid line with small lashes at the outer corner, the skin smooth where the eyes were. Same pose, colours, light and shadow, so it can swap in for a moment."
+    },
+    {
       "id": "egg-red", "replaces": "Egg tint=r", "size": [25, 30], "gen": "1024x1024",
       "prompt": "A single glossy dragon egg standing upright, cream shell with big rounded red spots, a faint pearly rim light."
     },

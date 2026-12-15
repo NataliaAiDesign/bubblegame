@@ -1,7 +1,8 @@
 /* Gameplay (design document, "Gameplay elements"): 1 the top bar (Pause, the level, coins), 2 the egg bar (the eggs light up there as
    they are rescued), 3 the board, 4 the aim line, 5 the dragon shooter (loaded and next bubble, a free swap and the shots-left counter),
-   6 the powerup bar, 7 the banner. Figma: "Gameplay" frames, built from Game/Top bar, Game/Egg bar, Bubble, Game/Shooter, Game/Hint,
-   Game/Powerup slot (State=Owned | Locked | Armed | Dim; Glow), Badge, BannerAd. */
+   6 the powerup bar, 7 the banner. The dragon blinks now and then, and hops for joy after every shot. Figma: "Gameplay" frames,
+   built from Game/Top bar, Game/Egg bar, Bubble, Game/Shooter, Game/Hint, Game/Powerup slot (State=Owned | Locked | Armed | Dim;
+   Glow), Badge, BannerAd. */
 import { html, useEffect, useRef, useState } from "../../vendor/htm-preact.js";
 import { useStore } from "../core/store.js";
 import { save } from "../core/save.js";
@@ -81,12 +82,17 @@ function Shooter({ onSwap }) {
   const loaded = game.armed === "rainbow" ? "w" : game.armed === "mega" ? "m" : game.current;
   const low = game.shots <= config.get().plus10At;
   const canSwap = game.phase === "ready" && game.next && config.get().freeSwap && !game.armed;
-  return html`<div class="shooter" style=${`left:${game.launcher.x}px;top:${game.launcher.y}px`}>
-    <button class="dragon-btn" aria-label="Swap bubbles with the dragon" tabIndex="-1" onClick=${onSwap} disabled=${!canSwap}>
-      <${Dragon} pose="shooter" cls=${game.armed === "fire" ? "breathing" : ""} />
-    </button>
-    ${loaded && !game.shot && game.armed !== "fire" && html`<${Bubble} v=${loaded} x=${0} y=${0} cls="loaded" />`}
-    ${game.armed === "fire" && html`<i class="flame-ball" aria-hidden="true"></i>`}
+  // after each shot the dragon hops for joy (hop-0 / hop-1 take turns, so every shot starts the hop again)
+  const hop = game.fired ? " hop-" + (game.fired % 2) : "";
+  return html`<div class=${"shooter" + hop} style=${`left:${game.launcher.x}px;top:${game.launcher.y}px`}>
+    <i class="shooter-shadow" aria-hidden="true"></i>
+    <div class="shooter-hop">
+      <button class="dragon-btn" aria-label="Swap bubbles with the dragon" tabIndex="-1" onClick=${onSwap} disabled=${!canSwap}>
+        <${Dragon} pose="shooter" blink cls=${game.armed === "fire" ? "breathing" : ""} />
+      </button>
+      ${loaded && !game.shot && game.armed !== "fire" && html`<${Bubble} v=${loaded} x=${0} y=${0} cls="loaded" />`}
+      ${game.armed === "fire" && html`<i class="flame-ball" aria-hidden="true"></i>`}
+    </div>
     ${game.next && html`<button class="next" aria-label="Swap the loaded and next bubble" onClick=${onSwap} disabled=${!canSwap}>
       <${Bubble} v=${game.next} x=${0} y=${0} cls="mini" />
       <span class="next-label t-bold-11"><${Icon} name="swap" />Swap</span>
