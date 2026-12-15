@@ -56,6 +56,10 @@ ul, ol { list-style: none; }
 @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 50% { opacity: .95; transform: scale(1) rotate(45deg); } }
 @keyframes bob { 50% { transform: translateY(-8px); } }
 @keyframes pop-in { from { transform: scale(.85) translateY(10px); opacity: 0; } }
+/* a gold four-point flash where something is won (an egg in the game's egg bar, a level's egg on the map, a level opening) */
+.glint { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; pointer-events: none;
+  background: var(--p-gold-100); clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); animation: glint .7s ease-out both; }
+@keyframes glint { from { transform: scale(.2) rotate(0); opacity: 1; } to { transform: scale(1.4) rotate(45deg); opacity: 0; } }
 
 /* ---------- Loading: the wordmark, the hatchling in its bubble over the lake, the studio and the bar (Figma: "Loading") ---------- */
 #splash { position: absolute; inset: 0; z-index: 90; transition: opacity .4s ease; }

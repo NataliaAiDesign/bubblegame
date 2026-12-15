@@ -46,7 +46,7 @@ function EggBar() {
     <div class="egg-hud-label t-bold-14"><span>Egg rescue</span><span>${progress}%</span></div>
     <div class="egg-bar">
       <span class="bar"><i style=${`width:${game.cleared * 100}%`}></i></span>
-      ${at.map((x, i) => html`<span class=${"bar-egg" + (game.rescued > i ? " got" : "")} style=${`left:${x * 100}%`}><${Egg} state=${game.inReach(i) ? "lit" : "grey"} tint=${["r", "y", "b"][i]} />${game.rescued > i && html`<i class="egg-glint" aria-hidden="true"></i>`}</span>`)}
+      ${at.map((x, i) => html`<span class=${"bar-egg" + (game.rescued > i ? " got" : "")} style=${`left:${x * 100}%`}><${Egg} state=${game.inReach(i) ? "lit" : "grey"} tint=${["r", "y", "b"][i]} />${game.rescued > i && html`<i class="glint" aria-hidden="true"></i>`}</span>`)}
     </div>
   </div>`;
 }
@@ -93,7 +93,7 @@ function Shooter({ onSwap }) {
       ${loaded && !game.shot && game.armed !== "fire" && html`<${Bubble} v=${loaded} x=${0} y=${0} cls="loaded" />`}
       ${game.armed === "fire" && html`<i class="flame-ball" aria-hidden="true"></i>`}
     </div>
-    ${game.next && html`<button class="next" aria-label="Swap the loaded and next bubble" onClick=${onSwap} disabled=${!canSwap}>
+    ${game.next && html`<button class="next-bubble" aria-label="Swap the loaded and next bubble" onClick=${onSwap} disabled=${!canSwap}>
       <${Bubble} v=${game.next} x=${0} y=${0} cls="mini" />
       <span class="next-label t-bold-11"><${Icon} name="swap" />Swap</span>
     </button>`}

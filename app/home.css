@@ -28,6 +28,22 @@
 .node:not(:disabled):active { transform: translate(-50%, -50%) scale(.94); }
 .node .hard { position: absolute; left: 50%; bottom: -8px; padding: 1px 6px; transform: translateX(-50%); border-radius: 6px; background: var(--p-red-500); color: var(--p-white); }
 
+/* a level won: its eggs (its stars) along the bubble's foot, the middle one lowest; the ones missed are grey */
+.lvl-eggs { position: absolute; left: 50%; top: 100%; pointer-events: none; }
+.lvl-egg { position: absolute; left: -9.5px; top: -17px; width: 19px; height: 23px; }
+.lvl-egg.e0 { transform: translate(-21px, -6px) rotate(-18deg); }
+.lvl-egg.e2 { transform: translate(21px, -6px) rotate(18deg); }
+.lvl-egg .egg { display: block; width: 100%; height: 100%; }
+.lvl-egg .egg.lit { filter: drop-shadow(0 1.5px 1.5px var(--p-alpha-black-25)); }
+.lvl-egg .glint { width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+/* popping in: after a win, the level's new eggs one by one (home.js); as the game opens, every level's, the nearest first */
+.lvl-egg.pop .egg, .map.intro .lvl-egg.got .egg { animation: lvl-egg-in .5s var(--ease-spring) var(--d, 0ms) both; }
+@keyframes lvl-egg-in { from { transform: translateY(-14px) scale(0); } 60% { transform: scale(1.3); } }
+/* the next level opening after a win: it turns gold with a pop and a flash */
+.node.unlock .node-float { animation: lvl-unlock .6s var(--ease-spring); }
+.node .glint.big { width: 130px; height: 130px; margin: -65px 0 0 -65px; }
+@keyframes lvl-unlock { from { transform: scale(.7); } 55% { transform: scale(1.16); } }
+
 /* the golden lights between levels */
 .map-light { position: absolute; z-index: -1; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; }
 .trail-light.dot { border-radius: 50%; background: radial-gradient(circle, var(--p-white) 0 18%, var(--p-amber-400) 32%, transparent 70%); }

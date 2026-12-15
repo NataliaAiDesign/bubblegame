@@ -26,10 +26,7 @@
 .bar-egg { position: absolute; top: 0; transform: translateX(-50%); }
 .bar-egg .egg { width: 23px; height: 29px; }
 .bar-egg.got .egg { animation: egg-pop .55s var(--ease-spring); }
-.egg-glint { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; pointer-events: none;
-  background: var(--p-gold-100); clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); animation: glint .7s ease-out both; }
 @keyframes egg-pop { 0% { transform: scale(1); } 40% { transform: scale(1.5) rotate(-10deg); } 100% { transform: scale(1); } }
-@keyframes glint { from { transform: scale(.2) rotate(0); opacity: 1; } to { transform: scale(1.4) rotate(45deg); opacity: 0; } }
 
 /* the board panel; the playfield keeps the board's own coordinates */
 .playfield { flex: 1; isolation: isolate; width: 360px; margin: 9px auto 0; touch-action: none; cursor: crosshair; }
@@ -106,15 +103,15 @@
 .flame-ball { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle at 50% 60%, var(--p-yellow-300) 0 20%, var(--p-orange-500) 50%, transparent 72%); animation: throb2 .4s ease-in-out infinite alternate; }
 @keyframes throb2 { to { transform: scale(1.18); } }
-.next, .counter { position: absolute; top: -6px; height: 56px; border-radius: 14px; color: var(--p-ice-50); }
-.next {
+.next-bubble, .counter { position: absolute; top: -6px; height: 56px; border-radius: 14px; color: var(--p-ice-50); }
+.next-bubble {
   left: 58px; width: 56px; padding: 0; border: 1px solid var(--p-ice-400); touch-action: manipulation;
   background: linear-gradient(180deg, var(--p-glass-800), var(--p-glass-950));
   box-shadow: inset 0 1px 0 var(--p-alpha-white-30), 0 3px 0 var(--p-glass-950), 0 5px 14px var(--p-alpha-black-25);
 }
-.next:enabled:active { transform: translateY(2px); }
-.next:disabled { cursor: default; border-color: var(--p-alpha-white-30); }
-.next .bubble.mini { left: 50%; top: 19px; transform: translate(-20px, -20px) scale(.72) !important; pointer-events: none; }
+.next-bubble:enabled:active { transform: translateY(2px); }
+.next-bubble:disabled { cursor: default; border-color: var(--p-alpha-white-30); }
+.next-bubble .bubble.mini { left: 50%; top: 19px; transform: translate(-20px, -20px) scale(.72) !important; pointer-events: none; }
 .next-label { position: absolute; bottom: 4px; inset-inline: 0; display: flex; align-items: center; justify-content: center; gap: 3px; }
 .next-label .icon { width: 11px; height: 11px; stroke-width: 2.2; }
 .counter {
