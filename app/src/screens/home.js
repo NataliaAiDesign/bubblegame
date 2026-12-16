@@ -410,7 +410,7 @@ export function Home({ nav }) {
     if (beat === "hatch") {   // the dragon flies up out of its shell to its perch, growing as it goes
       sound.hatch(); buzz(20);
       const egg = document.querySelector(".intro-hero .hatchling");
-      if (g && (reducedMotion() || !egg)) hold(local(g, PERCH));
+      if (g && (!egg || (reducedMotion() && !still))) hold(local(g, PERCH));
       else if (g) {
         const b = boxIn(g, egg), to = local(g, PERCH), from = local(g, { x: b.x + b.w / 2 - g.offsetWidth / 2, y: b.y + b.h / 2 - g.offsetHeight / 2 });
         const rise = { x: from.x + 4, y: from.y - 84 }, at = (p, r, k) => `${pose(p, r)} scale(${k})`;
