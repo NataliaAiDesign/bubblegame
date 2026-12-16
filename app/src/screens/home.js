@@ -295,9 +295,9 @@ export function Home({ nav }) {
       const arrive = flightPath(start, { x: (start.x + spot.x) / 2, y: spot.y + 40 }, spot, (t) => 1 - (1 - t) ** 1.6);
       const leave = flightPath(hover, { x: hover.x + 20, y: hover.y - 150 }, out, (t) => t ** 1.6);
       const tap = [{ transform: pose(spot) }, { transform: pose({ x: spot.x + 7, y: spot.y + 5 }), offset: 0.4 }, { transform: pose({ x: spot.x - 2, y: spot.y - 1 }), offset: 0.75 }, { transform: pose(spot) }];
+      grounded();   // any flight still going ends first: it takes the dragon off the map, so it comes before the swoop shows it
       g.classList.add("swoop"); sound.whoosh();
-      grounded();
-      const a = flown(g.animate(arrive, { duration: SWOOP.arrive, fill: "forwards" }));
+      const a =flown(g.animate(arrive, { duration: SWOOP.arrive, fill: "forwards" }));
       a.finished.then(() => {
         if (gone) return;
         const b = flown(g.animate(tap, { duration: SWOOP.tap, easing: "ease-out", fill: "forwards" }));
