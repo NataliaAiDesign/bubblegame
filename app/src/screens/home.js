@@ -130,6 +130,25 @@ function flightPath(p0, c, p1, speed, steps = 14) {
     return { transform: pose(p, lean), offset: k / steps };
   });
 }
+/** the dragon's swoop to the level node, in its layer's points (g: the layer, with no flight on it): where it comes in from, where its
+    raised paw touches the bubble (spot), where it waves (hover), where it leaves to, and the keyframes of each part */
+function swoopPlan(g, node) {
+  const sr = document.getElementById("stage").getBoundingClientRect(), s = sr.width / 393, gr = g.getBoundingClientRect(), nr = node.getBoundingClientRect();
+  const w = gr.width / s, h = gr.height / s, gx = (gr.left - sr.left) / s;
+  const rad = nr.width / 2 / s, cx = (nr.left - gr.left) / s + rad, cy = (nr.top - gr.top) / s + rad;
+  const spot = { x: cx - 0.95 * rad - PAW.x * w, y: cy - 0.5 * rad - PAW.y * h };
+  const hover = { x: spot.x - 10, y: spot.y - 12 };   // a little back from the bubble, where it waves
+  const start = { x: -gx - w - 16, y: spot.y - 130 }, out = { x: 393 - gx + 16, y: hover.y - 320 };
+  return {
+    spot, hover,
+    arrive: flightPath(start, { x: (start.x + spot.x) / 2, y: spot.y + 40 }, spot, (t) => 1 - (1 - t) ** 1.6),
+    tap: [{ transform: pose(spot) }, { transform: pose({ x: spot.x + 7, y: spot.y + 5 }), offset: 0.4 }, { transform: pose({ x: spot.x - 2, y: spot.y - 1 }), offset: 0.75 }, { transform: pose(spot) }],
+    leave: flightPath(hover, { x: hover.x + 20, y: hover.y - 150 }, out, (t) => t ** 1.6),
+  };
+}
+/** a frame of the swoop (core/frames-run.js, before the map opens): "arrive" (on its way in, the level still glass), "tap" (its paw on the
+    level as it pops gold) or "wave" (waving beside it, the level open); null: the map as it is */
+export const swoopFrame = { step: null };
 const last = { level: 0, finished: false, eggs: {} };
 const remember = () => {
   last.level = save.level; last.finished = save.finished;
@@ -248,7 +267,8 @@ export function Home({ nav }) {
   };
   useEffect(() => { if (!onMap) grounded(); }, [onMap]);
   const at = news ? news.r : n;                   // the level the map is on: until the win has played, the one just won
-  const opening = news?.unlock;                   // the next level is still shut until the dragon taps it
+  const posed = still && !save.finished ? swoopFrame.step : null;   // a frame of the dragon's swoop
+  const opening = news?.unlock || posed === "arrive";   // the next level is still shut until the dragon taps it
   useEffect(() => { if (!news) remember(); });
 
   // the level the map is on sits two thirds of the way down, above PLAY, and the ripples lie on the water under it, the dragon flying
@@ -264,6 +284,16 @@ export function Home({ nav }) {
     // the dragon's layer too (its flights start from there): on the left, where the level two ahead is when the map is on its level
     if (guide.current) guide.current.style.top = `${spot.guide}px`;
   }, [at, n, stageSize]);
+  // a frame of the swoop holds the dragon where that moment has it: 7/14 of its way in, its paw pressing into the bubble, or waving
+  useLayoutEffect(() => {
+    const g = guide.current, node = scroller.current?.querySelector(`.node[data-level="${n}"]`);
+    if (!posed || !g || !node) return;
+    g.style.transform = "";
+    const plan = swoopPlan(g, node);
+    g.style.transform = posed === "arrive" ? plan.arrive[7].transform : posed === "tap" ? plan.tap[1].transform : pose(plan.hover);
+    g.classList.add("swoop");
+    g.classList.toggle("waving", posed === "wave");
+  }, [posed, n, stageSize]);
 
   // the win, once the map is in view: the flights (the counters'), the climb, then the dragon flies in and taps the next level open.
   // Leaving the map ends it where it would end.
@@ -286,15 +316,7 @@ export function Home({ nav }) {
       const g = guide.current, node = scroller.current?.querySelector(`.node[data-level="${n}"]`);
       if (!climbed) return later(100, swoop);
       if (!g || !node) return end();
-      const sr = document.getElementById("stage").getBoundingClientRect(), s = sr.width / 393, gr = g.getBoundingClientRect(), nr = node.getBoundingClientRect();
-      const w = gr.width / s, h = gr.height / s, gx = (gr.left - sr.left) / s;
-      const rad = nr.width / 2 / s, cx = (nr.left - gr.left) / s + rad, cy = (nr.top - gr.top) / s + rad;
-      const spot = { x: cx - 0.95 * rad - PAW.x * w, y: cy - 0.5 * rad - PAW.y * h };
-      const hover = { x: spot.x - 10, y: spot.y - 12 };   // a little back from the bubble, where it waves
-      const start = { x: -gx - w - 16, y: spot.y - 130 }, out = { x: 393 - gx + 16, y: hover.y - 320 };
-      const arrive = flightPath(start, { x: (start.x + spot.x) / 2, y: spot.y + 40 }, spot, (t) => 1 - (1 - t) ** 1.6);
-      const leave = flightPath(hover, { x: hover.x + 20, y: hover.y - 150 }, out, (t) => t ** 1.6);
-      const tap = [{ transform: pose(spot) }, { transform: pose({ x: spot.x + 7, y: spot.y + 5 }), offset: 0.4 }, { transform: pose({ x: spot.x - 2, y: spot.y - 1 }), offset: 0.75 }, { transform: pose(spot) }];
+      const { spot, hover, arrive, tap, leave } = swoopPlan(g, node);
       grounded();   // any flight still going ends first: it takes the dragon off the map, so it comes before the swoop shows it
       g.classList.add("swoop"); sound.whoosh();
       const a =flown(g.animate(arrive, { duration: SWOOP.arrive, fill: "forwards" }));
@@ -391,7 +413,7 @@ export function Home({ nav }) {
       <div class=${"map" + (intro ? " intro" : "")} style=${`height:${mapH()}px`}>
         ${LEVELS.slice(1).map(({ n: level }) => html`<${Trail} key=${"t" + level} n=${level - 1} state=${state} />`)}
         ${LEVELS.map(({ n: level }) => html`<${MapNode} key=${level} n=${level} state=${state(level)} onClick=${() => play(level)}
-          eggs=${save.eggs(level)} unlock=${unlocked === level}
+          eggs=${save.eggs(level)} unlock=${unlocked === level || (posed === "tap" && level === n)}
           intro=${intro ? 350 + Math.min(Math.max(n - 1 - level, 0), 5) * 120 : 0} />`)}
       </div>
     </div>

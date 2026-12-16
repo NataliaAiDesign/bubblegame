@@ -36,6 +36,21 @@ export const FRAMES = [
     "group": "Main screens"
   },
   {
+    "id": "home-arrive",
+    "name": "Journey map - After a win - Dragon flies in",
+    "group": "After a win"
+  },
+  {
+    "id": "home-tap",
+    "name": "Journey map - After a win - Dragon opens the level",
+    "group": "After a win"
+  },
+  {
+    "id": "home-wave",
+    "name": "Journey map - After a win - Dragon waves",
+    "group": "After a win"
+  },
+  {
     "id": "game-tutorial",
     "name": "Gameplay - Level 1 tutorial",
     "group": "Gameplay"
