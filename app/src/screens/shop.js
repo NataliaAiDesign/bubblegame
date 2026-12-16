@@ -2,7 +2,7 @@
    few free coins a day for a video. Opened from the coin capsule's plus on the journey map; the back button returns there.
 
    The starter pack and the free video lead the list. Bundles, coins and boosters each open with one featured offer.
-   Players can expand each category to browse the full catalogue.
+   The link at the bottom expands the full catalogue.
    What is bought lands where it counts: the coins fly from the pack into the coin capsule, which counts up as they land; the
    boosters pop on their card. Figma: the "Shop - ..." frames, built from Shop/Header, Shop/Free coins, Shop/Bundle, Shop/Coin pack,
    Shop/Booster pack, Shop/Tag, Shop/Bonus, Coin pack (art) and Button Kind=Buy. */
@@ -105,15 +105,10 @@ function BoosterPack({ pack, got, onBuy }) {
   </article>`;
 }
 
-function OfferSection({ id, title, offers, featured = featuredOffer(offers), expanded, onToggle, listClass, renderOffer }) {
+function OfferSection({ id, title, offers, featured = featuredOffer(offers), expanded, listClass, renderOffer }) {
   if (!featured) return null;
   return html`<section class="shop-offers" aria-labelledby=${id + "-title"}>
-    <header class="shop-section-head">
-      <h2 id=${id + "-title"} class="shop-h t-extrabold-24 outlined">${title}</h2>
-      ${offers.length > 1 && html`<button type="button" class="shop-see-all t-bold-14" aria-controls=${id}
-          aria-expanded=${expanded} aria-label=${expanded ? "See fewer " + title.toLowerCase() + " offers" : "See all offers for " + title.toLowerCase()}
-          onClick=${onToggle}>${expanded ? "See fewer" : "See all offers"}</button>`}
-    </header>
+    <h2 id=${id + "-title"} class="shop-h t-extrabold-24 outlined" tabIndex="-1">${title}</h2>
     <div id=${id} class=${listClass + (expanded ? "" : " featured")}>
       ${(expanded ? offers : [featured]).map(renderOffer)}
     </div>
@@ -122,7 +117,7 @@ function OfferSection({ id, title, offers, featured = featuredOffer(offers), exp
 
 export function Shop({ nav }) {
   useStore(save); useStore(config);
-  const [expanded, setExpanded] = useState({ coins: frameId === "shop-coins" });
+  const [expanded, setExpanded] = useState(frameId === "shop-coins");
   const [pending, setPending] = useState(0);    // coins bought that are still flying to the capsule
   const [pop, setPop] = useState(0);
   const [got, setGot] = useState({});           // each booster's pops on its card
@@ -132,9 +127,18 @@ export function Shop({ nav }) {
   const packs = shop.packs(), bundles = shop.bundles(), boosters = shop.boosters();
   const regularBundles = bundles.filter((bundle) => !bundle.once);
   const featuredBooster = boosters.find((pack) => save.level >= config.get().powerups[pack.id].unlock) || boosters[0];
-  const toggleOffers = (category) => {
+  const hasMoreOffers = [regularBundles, packs, boosters].some((offers) => offers.length > 1);
+  const toggleOffers = () => {
     sound.tap();
-    setExpanded((current) => ({ ...current, [category]: !current[category] }));
+    setExpanded(!expanded);
+    if (!expanded) {
+      // Bring the first category into view after revealing offers above the link.
+      requestAnimationFrame(() => {
+        const firstHeading = root.current?.querySelector(".shop-h");
+        firstHeading?.focus({ preventScroll: true });
+        firstHeading?.scrollIntoView({ block: "start" });
+      });
+    }
   };
   const back = () => { sound.tap(); nav.back(); };
   // the coins bought fly from where they were bought into the capsule, which counts up by each one's share as it lands
@@ -158,7 +162,7 @@ export function Shop({ nav }) {
     if (shop.buyBoosters(pack.id)) { sound.pop(2); tick(8, save.settings.vibrate); setGot((g) => ({ ...g, [pack.id]: (g[pack.id] || 0) + 1 })); return; }
     // not enough coins: on to the coin packs
     sound.tap();
-    setExpanded((current) => ({ ...current, coins: true }));
+    setExpanded(true);
     requestAnimationFrame(() => {
       root.current?.querySelector("#shop-coin-packs-title")?.scrollIntoView({ behavior: reducedMotion() ? "instant" : "smooth", block: "start" });
     });
@@ -175,15 +179,19 @@ export function Shop({ nav }) {
     <div class="shop-scroll">
       ${bundles[0]?.once && html`<${Bundle} b=${bundles[0]} onBuy=${buyMoney} />`}
       <${FreeCoins} onWatch=${watch} />
-      <${OfferSection} id="shop-bundles" title="Bundles" offers=${regularBundles}
-          expanded=${!!expanded.bundles} onToggle=${() => toggleOffers("bundles")} listClass="shop-bundles"
-          renderOffer=${(bundle) => html`<${Bundle} key=${bundle.id} b=${bundle} onBuy=${buyMoney} />`} />
-      <${OfferSection} id="shop-coin-packs" title="Coins" offers=${packs}
-          expanded=${!!expanded.coins} onToggle=${() => toggleOffers("coins")} listClass="shop-coin-packs"
-          renderOffer=${(pack) => html`<${CoinPackCard} key=${pack.id} p=${pack} size=${packs.indexOf(pack) + 1} onBuy=${buyMoney} />`} />
-      <${OfferSection} id="shop-boosters" title="Boosters" offers=${boosters} featured=${featuredBooster}
-          expanded=${!!expanded.boosters} onToggle=${() => toggleOffers("boosters")} listClass="shop-boosters"
-          renderOffer=${(pack) => html`<${BoosterPack} key=${pack.id} pack=${pack} got=${got[pack.id]} onBuy=${buyBoosters} />`} />
+      <div class="shop-catalogue" id="shop-catalogue">
+        <${OfferSection} id="shop-bundles" title="Bundles" offers=${regularBundles}
+            expanded=${expanded} listClass="shop-bundles"
+            renderOffer=${(bundle) => html`<${Bundle} key=${bundle.id} b=${bundle} onBuy=${buyMoney} />`} />
+        <${OfferSection} id="shop-coin-packs" title="Coins" offers=${packs}
+            expanded=${expanded} listClass="shop-coin-packs"
+            renderOffer=${(pack) => html`<${CoinPackCard} key=${pack.id} p=${pack} size=${packs.indexOf(pack) + 1} onBuy=${buyMoney} />`} />
+        <${OfferSection} id="shop-boosters" title="Boosters" offers=${boosters} featured=${featuredBooster}
+            expanded=${expanded} listClass="shop-boosters"
+            renderOffer=${(pack) => html`<${BoosterPack} key=${pack.id} pack=${pack} got=${got[pack.id]} onBuy=${buyBoosters} />`} />
+      </div>
+      ${hasMoreOffers && html`<button type="button" class="shop-see-all t-bold-14" aria-controls="shop-catalogue"
+          aria-expanded=${expanded} onClick=${toggleOffers}>${expanded ? "See fewer offers" : "See all offers"}</button>`}
     </div>
   </div>`;
 }

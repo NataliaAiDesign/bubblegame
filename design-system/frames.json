@@ -35,7 +35,7 @@
     {"id": "chest-doubled", "name": "Popup - Egg Chest doubled", "group": "Popups", "about": "After the ad: every reward twice."},
     {"id": "rate", "name": "Popup - Rate us", "group": "Popups", "about": "After a win at set levels: Rate us or No thanks."},
     {"id": "debug", "name": "Debug panel", "group": "Popups", "about": "QA only: set level, win, lose, coins, powerups, eggs, the chest, config presets, opening the shop, the event log."},
-    {"id": "shop", "name": "Shop", "group": "Shop", "about": "The Starter pack and free video, then one featured offer each for bundles, coins and boosters. See all offers expands the category."},
-    {"id": "shop-coins", "name": "Shop - Coins", "group": "Shop", "about": "The Coins section expanded to show all six coin packs, with a link to collapse the list."}
+    {"id": "shop", "name": "Shop", "group": "Shop", "about": "The Starter pack and free video, then one featured offer each for bundles, coins and boosters. See all offers at the bottom expands the full shop."},
+    {"id": "shop-coins", "name": "Shop - Coins", "group": "Shop", "about": "The full shop expanded and scrolled to the six coin packs."}
   ]
 }

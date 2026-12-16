@@ -20,11 +20,11 @@
   padding: 26px 16px calc(var(--safe-b) + 28px); }
 .shop-scroll::-webkit-scrollbar { display: none; }
 .shop-scroll > * { flex: none; }
-/* One text control per offer category. A full touch target stays in the heading row. */
-.shop-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 4px 4px; }
-.shop-h { margin: 0; }
+/* The catalogue starts with featured offers and a single toggle below it. */
+.shop-catalogue { display: flex; flex-direction: column; gap: 20px; }
+.shop-h { margin: 0 4px 12px; scroll-margin-top: 12px; }
 .shop-see-all {
-  min-height: 44px; padding: 0 6px; border: 0; background: none;
+  align-self: center; min-height: 44px; padding: 0 14px; border: 0; background: none;
   color: var(--p-white); text-decoration: underline; text-underline-offset: 4px;
   text-shadow: 0 1px 2px var(--p-night-950);
 }
