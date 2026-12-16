@@ -12,6 +12,9 @@ export const DEFAULTS = {
   continueBubbles: 5, continuePrice: [100, 200], maxContinues: 2,
   plus10At: 5, plus10MaxUses: 1, plus10Bubbles: 10,   // +10 bubbles: usable at this many shots left or fewer, so often a level, adds this many
   megaRings: 2, fireBounce: false,
+  // vines: so many grow after a shot that pops nothing, up to vineMax times as many as the level began with, never onto the last
+  // vineKeep colour bubbles
+  vineGrowth: 1, vineMax: 2, vineKeep: 6,
   powerupAdsPerLevel: 2,              // a booster for a video when short of coins (Buy powerup): so many a level, again on the next level
   chestEggs: 25, chestDays: 3, chestUnlock: 5, chestRewards: { coins: 100, fire: 1, rainbow: 1 },
   rateUsLevels: [8, 25],

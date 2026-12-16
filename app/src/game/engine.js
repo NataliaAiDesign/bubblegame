@@ -17,7 +17,8 @@
    still met. The shot moves in a requestAnimationFrame loop drawn straight from game.onFrame (no Preact render a frame), in the same
    steps as the aim line (board.trace), so it lands in the cell the aim line's ghost shows.
 
-   A level that has run out of colour bubbles is won: rocks the ceiling still holds drop with the last pop. */
+   A shot's rules are the board's (board.settle, board.burn, board.endTurn); this draws and sounds what they return. A level that has
+   run out of colour bubbles is won: the blocks the ceiling still holds (rocks, thorns, vines) drop with the last pop. */
 import { createStore } from "../core/store.js";
 import { seeded, pick } from "../core/rng.js";
 import { tick, reducedMotion } from "../core/platform.js";
@@ -31,7 +32,7 @@ import * as B from "./board.js";
 
 const MAX_ANGLE = 1.4;   // about 80 degrees either side of straight up
 const store = createStore();
-let rng = Math.random, raf = 0, last = 0, fxId = 0, attempt = {};
+let rng = Math.random, boardRng = Math.random, raf = 0, last = 0, fxId = 0, attempt = {};
 let ended = false, endTimer = 0;   // this try has its game_end; the wait before You won! / You failed!
 const frameSubs = new Set();
 
@@ -65,7 +66,8 @@ export const game = {
   start(n) {
     stop(); clearTimeout(endTimer); ended = false;
     const lv = levelOf(n);
-    rng = seeded(lv.seed + 1);
+    rng = seeded(lv.seed + 1);         // the shooter's colours
+    boardRng = seeded(lv.seed + 2);    // where the vines grow
     if (game.adsLevel !== n) { game.powerupAds = 0; game.adsLevel = n; }
     attempt[n] = (attempt[n] || 0) + 1;
     Object.assign(game, {
@@ -77,7 +79,7 @@ export const game = {
     game.total = B.count(game.board);
     game.current = shotColor(); game.next = shotColor();
     popups.close();
-    track("game_start", { level: n, attempt: attempt[n], bubbles: lv.shots, colours: lv.colors.length, obstacles: /[A-Zx]/.test(lv.rows.join("")), coins: save.coins });
+    track("game_start", { level: n, attempt: attempt[n], bubbles: lv.shots, colours: lv.colors.length, obstacles: /[A-Zxitsv]/.test(lv.rows.join("")), coins: save.coins });
     store.emit();
   },
   /** play this level again */
@@ -224,77 +226,65 @@ function move(s, dist) {
   return false;
 }
 
-const fxAt = (r, c, kind, delay, color = B.colorOf(B.at(game.board, r, c))) => ({ x: B.cx(r, c), y: B.cy(r), color, kind, delay });
+const fxAt = (r, c, kind, delay, v) => ({ x: B.cx(r, c), y: B.cy(r), color: B.colorOf(v), kind, delay });
+// a shot that shows no bubble of its own where it goes: the rainbow and the Mega bubble pop as a blue one
+const shown = (color) => (color === "w" || color === "m" ? "b" : color);
 
 function land() {
-  const s = game.shot, b = game.board, cell = B.snap(b, s.x, Math.max(B.R, s.y));
+  const s = game.shot;
   game.shot = null;
-  const fx = [], done = new Set();
-  let popped = 0, dropped = 0;
-  if (!cell) { addFx([{ x: s.x, y: s.y, color: s.color === "w" || s.color === "m" ? "b" : s.color, kind: "pop", delay: 0 }]); return after(); }
-  sound.land();
-
-  if (s.color === "m") {   // Mega bubble: everything within its rings pops (rocks stay; chains take a hit)
-    const zone = B.area(b, cell.r, cell.c, config.get().megaRings);
-    fx.push({ x: B.cx(cell.r, cell.c), y: B.cy(cell.r), kind: "blast", delay: 0 });
-    hitsToFx(B.hit(b, zone, done), fx);
-    const pops = zone.filter(([r, c]) => B.isFree(B.at(b, r, c)));
-    pops.forEach(([r, c], i) => fx.push(fxAt(r, c, "pop", 40 + i * 12)));
-    B.remove(b, pops); popped = pops.length;
-    sound.boom(); game.shake++;
-  } else {
-    const color = s.color === "w" ? B.rainbowColor(b, cell.r, cell.c) || pick(rng, B.colorsOn(b)) : s.color;
-    B.place(b, cell.r, cell.c, color);
-    // a bubble of its colour landing next to a chained one is a hit
-    hitsToFx(B.hit(b, B.chainedNear(b, [[cell.r, cell.c]], color), done), fx);
-    const group = B.cluster(b, cell.r, cell.c);
-    if (group.length >= 3) {
-      group.forEach(([r, c], i) => fx.push(fxAt(r, c, "pop", Math.min(i * 32, 210))));
-      hitsToFx(B.hit(b, B.chainedNear(b, group, color), done), fx);   // and so is a pop next to it
-      B.remove(b, group); popped = group.length;
-      group.slice(0, 6).forEach((_, i) => setTimeout(() => sound.pop(i), i * 35));
-    }
+  const res = B.settle(game.board, s.x, s.y, s.color, { rng, megaRings: config.get().megaRings });
+  const fx = [];
+  if (res.burst) {   // thorns: the bubble bursts against them
+    addFx([{ x: s.x, y: s.y, color: shown(s.color), kind: "burst", delay: 0 }]);
+    sound.burst(); tick(10, save.settings.vibrate);
+    return after(res);
   }
-  // what hangs from nothing drops: after a pop, and after a chain breaks (a freed bubble no longer holds anything up)
-  const loose = B.floating(b);
-  loose.forEach(([r, c]) => fx.push(fxAt(r, c, "drop", Math.min(popped * 30, 210) + 40 + (c % 3) * 30)));
-  B.remove(b, loose); dropped = loose.length;
-  dropped += dropRocks(fx, Math.min(popped * 30, 210) + 40);
+  if (!res.cell) { addFx([{ x: s.x, y: s.y, color: shown(s.color), kind: "pop", delay: 0 }]); return after(res); }
+  sound.land();
+  if (res.blast) { fx.push({ x: B.cx(res.cell.r, res.cell.c), y: B.cy(res.cell.r), kind: "blast", delay: 0 }); sound.boom(); game.shake++; }
+  hitsToFx(res.hits, fx, "pop");
+  res.pops.forEach(([r, c, v], i) => fx.push(fxAt(r, c, "pop", res.blast ? 40 + i * 12 : Math.min(i * 32, 210), v)));
+  if (!res.blast) res.pops.slice(0, 6).forEach((_, i) => setTimeout(() => sound.pop(i), i * 35));
+  if (res.hits.some((h) => h.kind === "thaw")) setTimeout(sound.crack, 120);
+  // what hangs from nothing drops: after a pop, and after a chain breaks or a vine is cleared (what they held up has nothing now)
+  const popped = res.pops.length, dropped = res.drops.length;
+  res.drops.forEach(([r, c, v]) => fx.push(fxAt(r, c, "drop", Math.min(popped * 30, 210) + 40 + (c % 3) * 30, v)));
   if (dropped) setTimeout(sound.drop, 200);
   if (popped || dropped) tick(popped + dropped > 6 ? 18 : 10, save.settings.vibrate);
   addFx(fx);
-  after();
+  after(res);
 }
 
-// the last colour bubble is gone: the rocks the ceiling still holds drop too, and the level is won
-function dropRocks(fx, delay) {
-  if (B.colorsOn(game.board).length) return 0;
-  const rocks = B.cells(game.board).map((q) => [q.r, q.c]);
-  rocks.forEach(([r, c]) => fx.push(fxAt(r, c, "drop", delay + (c % 3) * 30)));
-  B.remove(game.board, rocks);
-  return rocks.length;
-}
-
-// Fire breath: a straight beam along the aim to the top; every bubble in it burns (rocks stay; chains take a hit), what hangs drops
+// Fire breath: a straight beam along the aim to the top; every bubble in it burns (rocks stay; chains take a hit, ice thaws), what
+// hangs drops
 function breathe(angle) {
-  const b = game.board, t = B.trace(b, game.launcher.x, game.launcher.y, angle, { bounces: beamBounces(), through: true });
-  const fx = [{ kind: "beam", pts: t.pts, delay: 0 }], done = new Set();
-  hitsToFx(B.hit(b, t.crossed, done), fx);
-  const burn = t.crossed.filter(([r, c]) => B.isFree(B.at(b, r, c)));
-  burn.forEach(([r, c], i) => fx.push(fxAt(r, c, "burn", 60 + i * 25)));
-  B.remove(b, burn);
-  const loose = B.floating(b);
-  loose.forEach(([r, c]) => fx.push(fxAt(r, c, "drop", 260 + (c % 3) * 30)));
-  B.remove(b, loose);
-  dropRocks(fx, 260);
+  const t = B.trace(game.board, game.launcher.x, game.launcher.y, angle, { bounces: beamBounces(), through: true });
+  const res = B.burn(game.board, t.crossed);
+  const fx = [{ kind: "beam", pts: t.pts, delay: 0 }];
+  hitsToFx(res.hits, fx, "burn");
+  res.pops.forEach(([r, c, v], i) => fx.push(fxAt(r, c, "burn", 60 + i * 25, v)));
+  res.drops.forEach(([r, c, v]) => fx.push(fxAt(r, c, "drop", 260 + (c % 3) * 30, v)));
   sound.fire(); game.shake++;
   addFx(fx);
-  after();
+  after(res);
 }
 
-function hitsToFx(hits, fx) { hits.forEach((h) => fx.push(fxAt(h.r, h.c, h.broke ? "unchain" : "crack", 0))); }
+// a hit: a ring for a chain cracking or breaking and for ice thawing; a vine or thorns go as a bubble does (gone: pop, or burn)
+function hitsToFx(hits, fx, gone) {
+  hits.forEach((h) => fx.push(fxAt(h.r, h.c, h.kind === "vine" || h.kind === "thorns" ? gone : h.kind, 0, h.color)));
+}
 
-function after() {
+// the shot is over: the shifting bubbles turn to their next colour, and the vines grow if it popped nothing
+function after(res) {
+  const { vineGrowth, vineMax, vineKeep } = config.get();
+  const turn = B.endTurn(game.board, { colors: game.level.colors.split(""), grow: B.missed(res), rng: boardRng, vineGrowth, vineMax, vineKeep });
+  const fx = [];
+  turn.shifts.forEach(([r, c, , to]) => fx.push(fxAt(r, c, "shift", 0, to)));
+  turn.grows.forEach(([r, c]) => fx.push(fxAt(r, c, "grow", 0, "v")));
+  if (turn.shifts.length) sound.shift();
+  if (turn.grows.length) setTimeout(sound.grow, 160);
+  addFx(fx);
   fixColors();
   game.phase = "ready";
   rescue();

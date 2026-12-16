@@ -17,7 +17,7 @@ import { onStage } from "../core/stage.js";
 import { launched } from "../core/loading.js";
 import { LEVELS } from "../game/levels.js";
 import { flyCoins, flyEggs, FLY_MS } from "../ui/fly.js";
-import { Button, IconButton, CoinCapsule, Icon, Badge } from "../ui/kit.js";
+import { Button, IconButton, CoinCapsule, Icon, Badge, DifficultyTag } from "../ui/kit.js";
 import { Dragon, Egg, Chest, LevelBubble, TrailLight, Ripple, Sparkles } from "../ui/art.js";
 import { story, Intro, PERCH, BEAT_MS } from "./intro.js";
 
@@ -77,7 +77,8 @@ const MOTES = [
 const LakeMotes = () => html`<div class="lake-motes" aria-hidden="true">${MOTES.map(([x, y, c, rise, sway, t, d, star]) =>
   html`<i class=${c + (star ? " star" : "")} style=${`--x:${x}%;--y:${y}%;--rise:${rise}px;--sway:${sway}px;--t:${t}s;--d:-${d}s`}></i>`)}</div>`;
 
-/** Map/Level: State=Done (glass, played again on a tap) | Current (gold) | Next (glass, locked) | Locked (dim); Hard (the HARD tag on the current level).
+/** Map/Level: State=Done (glass, played again on a tap) | Current (gold) | Next (glass, locked) | Locked (dim); Difficulty (the HARD or
+    SUPER HARD tag under the current level and the next ones, a hard level ahead showing before it is played).
     A Done level has its eggs (its stars) along its foot: Egg 1–3 = Lit (won) or Grey (missed).
     eggs: the eggs it shows; intro: the delay of their pop as the game opens (0: none); unlock: it has just turned gold (after a win);
     order: its place in the levels' appearing in the first launch's story (intro.css), from the level the map is on.
@@ -95,7 +96,7 @@ function MapNode({ n, state, onClick, eggs = 0, intro = 0, unlock = false, order
     <span class="node-float">
       <${LevelBubble} state=${current ? "current" : state === "locked" ? "locked" : "open"} />
       <b class=${current ? "t-extrabold-52" : "t-extrabold-36"}>${n}</b>
-      ${LEVELS[n - 1].hard && !locked && !done && html`<span class="hard t-extrabold-16">HARD</span>`}
+      ${(current || state === "next") && html`<${DifficultyTag} hard=${LEVELS[n - 1].hard} large />`}
     </span>
     ${done && html`<span class="lvl-eggs" aria-hidden="true">${TINTS.map((tint, i) => {
       const got = i < eggs;

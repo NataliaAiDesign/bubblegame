@@ -35,6 +35,39 @@
 .bubble.b-x::after { right: 9px; top: 20px; width: 10px; height: 3px; border-radius: 2px; clip-path: none; background: var(--p-stone-700); transform: rotate(-40deg); opacity: .7; }
 .bubble .chains { position: absolute; inset: -3px; width: 46px; height: 46px; }
 .bubble .chains.cracked { opacity: .75; }
+/* thorns: a dark bramble ball with pale spikes; a bubble that touches it bursts */
+.bubble.b-t {
+  clip-path: polygon(50% 0%, 59.8% 13.3%, 75% 6.7%, 76.9% 23.1%, 93.3% 25%, 86.7% 40.2%, 100% 50%, 86.7% 59.8%, 93.3% 75%, 76.9% 76.9%, 75% 93.3%,
+    59.8% 86.7%, 50% 100%, 40.2% 86.7%, 25% 93.3%, 23.1% 76.9%, 6.7% 75%, 13.3% 59.8%, 0% 50%, 13.3% 40.2%, 6.7% 25%, 23.1% 23.1%, 25% 6.7%, 40.2% 13.3%);
+  background:
+    radial-gradient(circle at 38% 32%, var(--p-green-500) 0 8%, transparent 30%),
+    radial-gradient(circle closest-side, var(--p-green-700) 0 42%, var(--p-earth-900) 76%, var(--p-stone-300) 84% 100%);
+  box-shadow: none;
+}
+.bubble.b-t::before { left: 11px; top: 10px; width: 9px; height: 5px; background: var(--p-alpha-white-30); }
+.bubble.b-t::after { right: 12px; top: 22px; width: 6px; height: 6px; background: var(--p-earth-900); }
+/* a vine: a ball of leaves with a curling tendril; it grows onto the bubbles next to it */
+.bubble.b-v {
+  border-radius: 48% 52% 46% 54% / 54% 46% 52% 48%;
+  background:
+    radial-gradient(circle at 72% 30%, transparent 0 4px, var(--p-green-700) 4.5px 6px, transparent 6.5px),
+    radial-gradient(circle at 34% 28%, var(--p-lime-300) 0 9%, var(--p-lime-600) 50%, var(--p-green-700) 100%);
+}
+.bubble.b-v::before { left: 3px; top: 7px; width: 18px; height: 11px; border-radius: 0 100%; transform: rotate(-18deg);
+  background: linear-gradient(135deg, var(--p-green-300), var(--p-green-500)); box-shadow: inset 0 -1.5px 0 var(--p-green-700); }
+.bubble.b-v::after { right: 4px; top: auto; bottom: 5px; width: 16px; height: 10px; border-radius: 100% 0; transform: rotate(-22deg);
+  background: linear-gradient(135deg, var(--p-lime-400), var(--p-green-500)); box-shadow: inset 0 1.5px 0 var(--p-green-700); }
+/* frozen: the colour under a cap of ice (Ice); shifting: two arrows turning round it, and the next colour at its foot (Shift) */
+.bubble .ice { position: absolute; inset: 0; width: 40px; height: 40px; filter: drop-shadow(0 0 2px var(--p-ice-400)); }
+.bubble .shift { position: absolute; inset: -3px; }
+.bubble .shift-ring { position: absolute; inset: 0; width: 46px; height: 46px; animation: spin 5s linear infinite; }
+.bubble .shift-next { position: absolute; right: -2px; bottom: -2px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--p-white);
+  background: radial-gradient(circle at 35% 30%, var(--l) 0 18%, var(--m) 58%, var(--d) 100%); box-shadow: 0 1px 3px var(--p-alpha-black-50); }
+.frame .bubble .shift-ring { animation: none; }
+
+/* ---------- DifficultyTag: HARD in red, SUPER HARD in purple ---------- */
+.hard { padding: 1px 5px; border-radius: 5px; background: var(--p-red-500); color: var(--p-white); text-shadow: none; vertical-align: middle; white-space: nowrap; }
+.hard.super { background: var(--p-purple-500); }
 /* Shapes on bubbles (Settings): a shape for each colour, for players who tell colours apart less well */
 .shapes .bubble.b-r::after, .shapes .bubble.b-o::after, .shapes .bubble.b-y::after, .shapes .bubble.b-g::after, .shapes .bubble.b-b::after, .shapes .bubble.b-p::after {
   left: 12px; top: 12px; right: auto; width: 16px; height: 16px; background: var(--p-alpha-white-70); opacity: 1; }

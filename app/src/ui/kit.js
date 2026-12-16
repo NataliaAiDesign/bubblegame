@@ -1,9 +1,9 @@
 /* The small components every screen uses. Each is one Figma component (design-system/components.md), its props the component's
    properties: Button (Kind, Size, Lead, Ad), AdTag, IconButton (Icon), Close, CoinCapsule (Pill), Toggle (On, Icon), Divider, Badge (Kind),
-   Bubble (Color, Chained, Rock), Icon, Hand, BannerAd. */
+   Bubble (Color, Chained, Cracked, Frozen, Shifting), DifficultyTag (Kind, Size), Icon, Hand, BannerAd. */
 import { html } from "../../vendor/htm-preact.js";
-import { R } from "../game/board.js";
-import { Coin, Chains } from "./art.js";
+import { R, colorOf, isChained, isFrozen, isShifting } from "../game/board.js";
+import { Coin, Chains, Ice, Shift } from "./art.js";
 
 const PATHS = {
   pause: "M8.5 5.5v13M15.5 5.5v13",
@@ -90,11 +90,19 @@ export const Divider = () => html`<hr class="divider" />`;
 /** Badge: Kind=Tag (the white count on a powerup slot) | Round (the blue count on a reward in the chest) */
 export const Badge = ({ children, round, cls = "" }) => html`<span class=${(round ? "badge round t-extrabold-20 outlined " : "badge t-bold-14 ") + cls}>${children}</span>`;
 
-/** Bubble: Color (r o y g b p, w rainbow, m mega, x rock), Chained, Cracked; placed by its centre */
-export const Bubble = ({ v, x, y, cls = "", style = "" }) => {
-  const color = v === "x" ? "x" : v[0].toLowerCase(), chained = v !== "x" && v[0] !== v[0].toLowerCase();
-  return html`<i class=${`bubble b-${color} ${cls}`} style=${`transform:translate(${x - R}px,${y - R}px);${style}`}>${chained && html`<${Chains} cracked=${v.length > 1} />`}</i>`;
+/** Bubble: Color (r o y g b p, w rainbow, m mega; the blocks x rock, t thorns, v vine), Chained, Cracked, Frozen (ice), Shifting (next:
+    the colour it turns to); placed by its centre. The cell values are the board's (game/board.js) */
+export const Bubble = ({ v, x, y, next, cls = "", style = "" }) => {
+  const chained = isChained(v), shifting = isShifting(v);
+  return html`<i class=${`bubble b-${colorOf(v)} ${cls}`} style=${`transform:translate(${x - R}px,${y - R}px);${style}`}>
+    ${chained && html`<${Chains} cracked=${v.length > 1} />`}${isFrozen(v) && html`<${Ice} />`}${shifting && html`<${Shift} next=${next} />`}
+  </i>`;
 };
+
+/** DifficultyTag: Kind = Hard (red), Super hard (purple), from a level's hard (1, 2; nothing for a normal level); Size = Small (the
+    level's top bar), Large (under the level's bubble on the journey map) */
+export const DifficultyTag = ({ hard, large }) => hard
+  ? html`<b class=${`hard${hard > 1 ? " super" : ""} ${large ? "t-extrabold-16" : "t-bold-11"}`}>${hard > 1 ? "SUPER HARD" : "HARD"}</b>` : null;
 
 /** BannerAd: the bottom 320 x 50 banner's place (the ad SDK fills it) */
 export const BannerAd = () => html`<div class="banner-ad" role="complementary" aria-label="Advertisement"><span class="t-bold-11">Advertisement</span></div>`;

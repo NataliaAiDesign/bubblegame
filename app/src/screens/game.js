@@ -13,7 +13,7 @@ import { sound } from "../core/sound.js";
 import { track } from "../core/analytics.js";
 import { game } from "../game/engine.js";
 import * as B from "../game/board.js";
-import { IconButton, CoinCapsule, Bubble, BannerAd, Badge, Icon, Hand } from "../ui/kit.js";
+import { IconButton, CoinCapsule, Bubble, BannerAd, Badge, Icon, Hand, DifficultyTag } from "../ui/kit.js";
 import { Dragon, Egg, PowerupIcon } from "../ui/art.js";
 
 export const POWERUPS = [
@@ -23,11 +23,17 @@ export const POWERUPS = [
   { id: "mega", name: "Mega bubble", hint: "Explodes where it lands and pops everything around." },
   { id: "plus10", name: "+10 bubbles", get hint() { const c = config.get(); return `Adds ${c.plus10Bubbles} bubbles when ${c.plus10At} or fewer are left.`; } },
 ];
+// an obstacle's hint on its first level, with the obstacle as its icon (a Bubble)
 const TEACH = {
   aim: null,   // the tutorial hand (Tutorial below)
-  chains: { title: "Chains!", text: "Hit a chained bubble twice with its colour to free it." },
-  rocks: { title: "Rocks!", text: "Nothing pops a rock. Pop what holds it up to drop it." },
+  chains: { title: "Chains!", text: "Hit a chained bubble twice with its colour to free it.", bubble: "B" },
+  rocks: { title: "Rocks!", text: "Nothing pops a rock. Pop what holds it up to drop it.", bubble: "x" },
+  ice: { title: "Ice!", text: "Pop bubbles next to a frozen one to thaw it.", bubble: "b~" },
+  thorns: { title: "Thorns!", text: "Bubbles burst on thorns. Aim around them, or drop them.", bubble: "t" },
+  shift: { title: "Shifting bubbles!", text: "They change colour after every shot. The dot shows the next one.", bubble: "r^" },
+  vines: { title: "Vines!", text: "Vines grow each shot you don’t clear one. Pop bubbles next to them.", bubble: "v" },
 };
+const teachHint = (t) => ({ ...TEACH[t], icon: html`<${Bubble} v=${TEACH[t].bubble} x=${B.R} y=${B.R} next=${t === "shift" ? "y" : null} />` });
 
 // Pause, while the level is being played (not in the moment between the last shot and You won! or You failed!)
 const pause = () => { if (game.phase !== "ready" && game.phase !== "flying") return; sound.tap(); popups.open("leave"); };
@@ -36,7 +42,7 @@ function TopBar() {
   useStore(save);
   return html`<header class="game-top">
     <${IconButton} icon="pause" label="Pause" onClick=${pause} />
-    <h1 class="lvl t-extrabold-20">Level ${game.level.n}${game.level.hard && html` <b class="hard t-bold-11">HARD</b>`}</h1>
+    <h1 class="lvl t-extrabold-20">Level ${game.level.n}${game.level.hard ? " " : null}<${DifficultyTag} hard=${game.level.hard} /></h1>
     <${CoinCapsule} coins=${save.coins} pill=${false} />
   </header>`;
 }
@@ -58,10 +64,13 @@ function EggBar() {
 function Guide() {
   if (!game.guide) return null;
   const pts = game.guide.pts.map((p) => `${p.x},${p.y}`).join(" ");
-  const fire = game.armed === "fire", end = game.guide.cell;
+  const fire = game.armed === "fire", end = game.guide.cell, at = game.guide.end;
+  // against thorns the bubble would burst there (the Mega bubble blows them up): a red cross, not the ghost
+  const thorny = !fire && game.armed !== "mega" && game.guide.touch?.v === "t";
   return html`<svg class=${"guide" + (fire ? " fire" : "")} width=${B.BOARD_W} height="100%" aria-hidden="true">
     <polyline points=${pts} />
-    ${end && !fire && html`<circle class="ghost" cx=${B.cx(end.r, end.c)} cy=${B.cy(end.r)} r=${B.R - 2} />`}
+    ${thorny ? html`<g class="thorny" transform=${`translate(${at.x} ${at.y})`}><circle r="11" /><path d="M-4.5-4.5 4.5 4.5M4.5-4.5-4.5 4.5" /></g>`
+      : end && !fire && html`<circle class="ghost" cx=${B.cx(end.r, end.c)} cy=${B.cy(end.r)} r=${B.R - 2} />`}
   </svg>`;
 }
 
@@ -69,7 +78,7 @@ function Fx() {
   return game.fx.map((f) => {
     if (f.kind === "beam") return html`<svg key=${f.id} class="fx-beam" width=${B.BOARD_W} height="100%" aria-hidden="true"><polyline points=${f.pts.map((p) => `${p.x},${p.y}`).join(" ")} /></svg>`;
     if (f.kind === "blast") return html`<i key=${f.id} class="fx-blast" style=${`left:${f.x}px;top:${f.y}px`}></i>`;
-    if (f.kind === "crack" || f.kind === "unchain") return html`<i key=${f.id} class=${"fx-" + f.kind} style=${`left:${f.x}px;top:${f.y}px`}></i>`;
+    if (["crack", "unchain", "thaw", "shift", "grow"].includes(f.kind)) return html`<i key=${f.id} class=${"fx-" + f.kind} style=${`left:${f.x}px;top:${f.y}px`}></i>`;
     return html`<i key=${f.id} class=${`bubble b-${f.color} fx-${f.kind}`} style=${`left:${f.x - B.R}px;top:${f.y - B.R}px;animation-delay:${f.delay}ms;--dx:${((f.x * 7) % 40) - 20}px`}></i>`;
   });
 }
@@ -168,7 +177,7 @@ export function Game({ params, nav }) {
       track("resource_source", { resource: p.id, amount: pu[p.id].free, source: "gift" });
       setHint({ title: p.name + " unlocked", text: `${p.hint} ${pu[p.id].free} free uses.`, icon: html`<${PowerupIcon} kind=${p.id} />` });
     }
-    else if (TEACH[t] && !save.seen(t)) { setHint(TEACH[t]); save.see(t); }
+    else if (TEACH[t] && !save.seen(t)) { setHint(teachHint(t)); save.see(t); }
     // Stop immediately on navigation, before the departing layer finishes sliding out.
     let active = true;
     const stop = () => {
@@ -274,7 +283,8 @@ export function Game({ params, nav }) {
       <div class="playfield" ref=${field} tabIndex="0" role="group" aria-label="Left and right to aim, Space to shoot, S to swap" style=${`height:${100 / game.zoom}%;transform:scale(${game.zoom})`} onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerLeave=${leave}
           onPointerCancel=${cancel} onLostPointerCapture=${cancel}>
         <div class=${"board" + (shake ? " shake-" + (shake % 2) : "")} key=${"b" + shake}>
-          ${B.cells(game.board).map((q) => html`<${Bubble} key=${q.r + "," + q.c} v=${q.v} x=${q.x} y=${q.y} />`)}
+          ${B.cells(game.board).map((q) => html`<${Bubble} key=${q.r + "," + q.c} v=${q.v} x=${q.x} y=${q.y}
+            next=${B.isShifting(q.v) ? B.nextColor(game.level.colors.split(""), q.color) : null} />`)}
         </div>
         <i class="board-edge" style=${`top:${(game.maxRow || B.MAX_ROW) * B.ROW_H + B.D + 4}px`} aria-hidden="true"></i>
         <${Guide} />
