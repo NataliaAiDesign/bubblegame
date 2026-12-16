@@ -37,7 +37,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Ripple` | — | `Ripple` (the rings under the current level, and under the loading screen's hatchling) |
 | `Confetti` | — | `Confetti` |
 | `Ribbon` | — | `Ribbon` (the pink ribbon behind the "You won!" title) |
-| `Hatchling` | — | the dragon peeking out of its egg in a bubble: `.hatchling` in app/index.html on the loading screen (it shows before any script), and `Hatchling` on the first launch's story. In motion it is four pictures cut from it (`tools/cut_hatchling.py`, motion only; Figma keeps the whole one): the bubble's film, which wobbles, then bursts at a tap into droplets; the egg, which drops a little and shakes three times; then its shell and cap, which fall away as the dragon flies out |
+| `Hatchling` | — | the dragon peeking out of its egg in a bubble: `.hatchling` in app/index.html on the loading screen (it shows before any script), and `Hatchling` on the first launch's story. In motion it is four pictures cut from it (`tools/cut_hatchling.py`, motion only; Figma keeps the whole one): the bubble's film, which wobbles, then bursts at a tap into droplets; the egg, which drops a little and shakes three times; then its shell and cap, which fall away as the dragon flies out. The story's frames `intro-pop` and `intro-hatch` hold the burst and the hatch, so those two draw the parts (the egg, the film; the shell and the cap), each a picture of its own |
 | `Logo` | — | the Bubble Burst wordmark: `.game-name` in app/index.html |
 | `Studio logo` | — | `.studio-logo` in app/index.html |
 | `Chains` | Cracked (boolean) | `Chains` |
@@ -54,7 +54,8 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 A new player's first look at the journey map: the loading screen fades and its `Hatchling` floats on over the lake; the levels
 and the map's controls wait. A tap bursts the bubble, the dragon flies out of its shell and talks, then the levels appear and the
-dragon opens level 1. Frames: Story - Trapped dragon, Dragon freed, Level 1 opens.
+dragon opens level 1. Frames (group First launch): Story - Trapped dragon, Bubble pops, Dragon hatches, Dragon freed, Let's rescue
+them, Level 1 opens.
 
 | Figma name | Properties | App |
 |---|---|---|

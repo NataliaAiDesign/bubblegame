@@ -395,8 +395,9 @@ export function Home({ nav }) {
     if (!beat || !onMap || !up) return;
     since.current = performance.now();
     let gone = false;
-    const timers = [], later = (ms, fn) => timers.push(setTimeout(() => !gone && fn(), ms));
-    const g = guide.current, calm = still || reducedMotion(), buzz = (ms) => tick(ms, save.settings.vibrate);
+    // a frame holds its beat: nothing moves the story on
+    const timers = [], later = (ms, fn) => { if (!still) timers.push(setTimeout(() => !gone && fn(), ms)); };
+    const g = guide.current, calm = still || reducedMotion(), buzz = (ms) => tick(ms, save.settings.vibrate && !still);
     const next = (b) => () => story.go(b);
     // the dragon held still at p (a move of its layer)
     const hold = (p) => { if (!g) return; grounded(); g.classList.add("swoop"); flown(g.animate([{ transform: pose(p) }, { transform: pose(p) }], { duration: 1, fill: "forwards" })); };
@@ -409,17 +410,18 @@ export function Home({ nav }) {
     if (beat === "hatch") {   // the dragon flies up out of its shell to its perch, growing as it goes
       sound.hatch(); buzz(20);
       const egg = document.querySelector(".intro-hero .hatchling");
-      if (g && (calm || !egg)) hold(local(g, PERCH));
+      if (g && (reducedMotion() || !egg)) hold(local(g, PERCH));
       else if (g) {
         const b = boxIn(g, egg), to = local(g, PERCH), from = local(g, { x: b.x + b.w / 2 - g.offsetWidth / 2, y: b.y + b.h / 2 - g.offsetHeight / 2 });
         const rise = { x: from.x + 4, y: from.y - 84 }, at = (p, r, k) => `${pose(p, r)} scale(${k})`;
         grounded(); g.classList.add("swoop");
-        flown(g.animate([
+        // its frame (intro-hatch) holds it at the top of its rise out of the shell
+        flown(g.animate(still ? [{ transform: at(rise, 10, 1.06) }, { transform: at(rise, 10, 1.06) }] : [
           { transform: at(from, 0, 0.35), easing: "cubic-bezier(.2, .8, .3, 1)" },
           { transform: at(rise, 10, 1.06), offset: 0.45, easing: "ease-in-out" },
           { transform: at({ x: to.x + 8, y: to.y - 14 }, -8, 1), offset: 0.8 },
           { transform: at(to, 0, 1) },
-        ], { duration: 820, fill: "forwards" }));
+        ], { duration: still ? 1 : 820, fill: "forwards" }));
       }
       later(calm ? 0 : BEAT_MS.hatch, next("thanks"));
     }

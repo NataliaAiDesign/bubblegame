@@ -24,7 +24,10 @@ const swoop = (nav, step) => { swoopFrame.step = step; home(nav, level(13, { coi
 export const SETUPS = {
   "loading": () => { document.getElementById("app").classList.add("hold-splash"); },
   "intro-bubble": (nav) => told(nav, "bubble"),
+  "intro-pop": (nav) => told(nav, "pop"),
+  "intro-hatch": (nav) => told(nav, "hatch"),
   "intro-freed": (nav) => told(nav, "thanks"),
+  "intro-rescue": (nav) => told(nav, "rescue"),
   "intro-level": (nav) => told(nav, "open"),
   "home-first": (nav) => home(nav, FIRST),
   "home": (nav) => home(nav, MID),
