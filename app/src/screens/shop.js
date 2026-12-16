@@ -1,8 +1,8 @@
 /* The shop: coins for money (six packs, from a handful to a hoard), boosters for coins, bundles of coins and boosters for money, and a
    few free coins a day for a video. Opened from the coin capsule's plus on the journey map; the back button returns there.
 
-   One list, sorted from the offers down to the coins, as Royal Match's: the one-time Starter pack first, then the free video, the
-   bundles, the coin packs, the boosters (of three proposals, feed, tabs and showcase, this is the one chosen).
+   The starter pack and the free video lead the list. Bundles, coins and boosters each open with one featured offer.
+   Players can expand each category to browse the full catalogue.
    What is bought lands where it counts: the coins fly from the pack into the coin capsule, which counts up as they land; the
    boosters pop on their card. Figma: the "Shop - ..." frames, built from Shop/Header, Shop/Free coins, Shop/Bundle, Shop/Coin pack,
    Shop/Booster pack, Shop/Tag, Shop/Bonus, Coin pack (art) and Button Kind=Buy. */
@@ -12,7 +12,7 @@ import { save } from "../core/save.js";
 import { config } from "../core/config.js";
 import { shop } from "../core/shop.js";
 import { sound } from "../core/sound.js";
-import { still, tick } from "../core/platform.js";
+import { frameId, reducedMotion, still, tick } from "../core/platform.js";
 import { IconButton, CoinCapsule, Button, Badge } from "../ui/kit.js";
 import { Coin, CoinPack, PowerupIcon, Dragon } from "../ui/art.js";
 import { flyCoins } from "../ui/fly.js";
@@ -30,6 +30,7 @@ const endsIn = () => {
 const TAGS = { popular: "Most popular", best: "Best value", once: "One time only" };
 const Tag = ({ kind }) => kind && html`<span class=${"shop-tag tag-" + kind + " t-bold-14"}>${TAGS[kind]}</span>`;
 const tagOf = (x) => (x.once ? "once" : x.best ? "best" : x.popular ? "popular" : null);
+const featuredOffer = (offers) => offers.find((offer) => offer.popular) || offers[0];
 /** Shop/Bonus: the yellow sticker: a coin pack's extra coins (+20%), a bundle's value (x2 value) */
 const Bonus = ({ children }) => children && html`<span class="shop-bonus t-bold-14">${children}</span>`;
 const value = (b) => `x${(Math.floor(b.value * 10) / 10).toString()} value`;
@@ -104,8 +105,24 @@ function BoosterPack({ pack, got, onBuy }) {
   </article>`;
 }
 
+function OfferSection({ id, title, offers, featured = featuredOffer(offers), expanded, onToggle, listClass, renderOffer }) {
+  if (!featured) return null;
+  return html`<section class="shop-offers" aria-labelledby=${id + "-title"}>
+    <header class="shop-section-head">
+      <h2 id=${id + "-title"} class="shop-h t-extrabold-24 outlined">${title}</h2>
+      ${offers.length > 1 && html`<button type="button" class="shop-see-all t-bold-14" aria-controls=${id}
+          aria-expanded=${expanded} aria-label=${expanded ? "See fewer " + title.toLowerCase() + " offers" : "See all offers for " + title.toLowerCase()}
+          onClick=${onToggle}>${expanded ? "See fewer" : "See all offers"}</button>`}
+    </header>
+    <div id=${id} class=${listClass + (expanded ? "" : " featured")}>
+      ${(expanded ? offers : [featured]).map(renderOffer)}
+    </div>
+  </section>`;
+}
+
 export function Shop({ nav }) {
   useStore(save); useStore(config);
+  const [expanded, setExpanded] = useState({ coins: frameId === "shop-coins" });
   const [pending, setPending] = useState(0);    // coins bought that are still flying to the capsule
   const [pop, setPop] = useState(0);
   const [got, setGot] = useState({});           // each booster's pops on its card
@@ -113,7 +130,12 @@ export function Shop({ nav }) {
   useEffect(() => () => stops.current.forEach((s) => s()), []);
 
   const packs = shop.packs(), bundles = shop.bundles(), boosters = shop.boosters();
-  const sizeOf = (p) => packs.indexOf(p) + 1;
+  const regularBundles = bundles.filter((bundle) => !bundle.once);
+  const featuredBooster = boosters.find((pack) => save.level >= config.get().powerups[pack.id].unlock) || boosters[0];
+  const toggleOffers = (category) => {
+    sound.tap();
+    setExpanded((current) => ({ ...current, [category]: !current[category] }));
+  };
   const back = () => { sound.tap(); nav.back(); };
   // the coins bought fly from where they were bought into the capsule, which counts up by each one's share as it lands
   const flyIn = (from, k) => {
@@ -136,7 +158,10 @@ export function Shop({ nav }) {
     if (shop.buyBoosters(pack.id)) { sound.pop(2); tick(8, save.settings.vibrate); setGot((g) => ({ ...g, [pack.id]: (g[pack.id] || 0) + 1 })); return; }
     // not enough coins: on to the coin packs
     sound.tap();
-    root.current.querySelector(".shop-coin-packs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setExpanded((current) => ({ ...current, coins: true }));
+    requestAnimationFrame(() => {
+      root.current?.querySelector("#shop-coin-packs-title")?.scrollIntoView({ behavior: reducedMotion() ? "instant" : "smooth", block: "start" });
+    });
   };
   const watch = async (e) => {
     sound.tap();
@@ -144,18 +169,21 @@ export function Shop({ nav }) {
     if (await shop.freeCoins()) flyIn(from, config.get().shop.freeCoins);
   };
 
-  const title = (t) => html`<h2 class="shop-h t-extrabold-24 outlined">${t}</h2>`;
   return html`<div class="screen shop" ref=${root}>
     <div class="sky shaded" aria-hidden="true"></div>
     <${Header} coins=${save.coins - pending} pop=${pop} onBack=${back} />
     <div class="shop-scroll">
       ${bundles[0]?.once && html`<${Bundle} b=${bundles[0]} onBuy=${buyMoney} />`}
       <${FreeCoins} onWatch=${watch} />
-      ${title("Bundles")}${bundles.filter((b) => !b.once).map((b) => html`<${Bundle} key=${b.id} b=${b} onBuy=${buyMoney} />`)}
-      ${title("Coins")}
-      <div class="shop-coin-packs">${packs.map((p) => html`<${CoinPackCard} key=${p.id} p=${p} size=${sizeOf(p)} onBuy=${buyMoney} />`)}</div>
-      ${title("Boosters")}
-      <div class="shop-boosters">${boosters.map((b) => html`<${BoosterPack} key=${b.id} pack=${b} got=${got[b.id]} onBuy=${buyBoosters} />`)}</div>
+      <${OfferSection} id="shop-bundles" title="Bundles" offers=${regularBundles}
+          expanded=${!!expanded.bundles} onToggle=${() => toggleOffers("bundles")} listClass="shop-bundles"
+          renderOffer=${(bundle) => html`<${Bundle} key=${bundle.id} b=${bundle} onBuy=${buyMoney} />`} />
+      <${OfferSection} id="shop-coin-packs" title="Coins" offers=${packs}
+          expanded=${!!expanded.coins} onToggle=${() => toggleOffers("coins")} listClass="shop-coin-packs"
+          renderOffer=${(pack) => html`<${CoinPackCard} key=${pack.id} p=${pack} size=${packs.indexOf(pack) + 1} onBuy=${buyMoney} />`} />
+      <${OfferSection} id="shop-boosters" title="Boosters" offers=${boosters} featured=${featuredBooster}
+          expanded=${!!expanded.boosters} onToggle=${() => toggleOffers("boosters")} listClass="shop-boosters"
+          renderOffer=${(pack) => html`<${BoosterPack} key=${pack.id} pack=${pack} got=${got[pack.id]} onBuy=${buyBoosters} />`} />
     </div>
   </div>`;
 }
