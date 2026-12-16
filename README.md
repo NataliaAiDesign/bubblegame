@@ -5,7 +5,7 @@ presents it, and the design system both are built from, ready to be turned into 
 
 - **The game** (`app/`): match 3 or more bubbles of a colour to pop them; bubbles left hanging drop. Win with shots to spare to
   rescue up to 3 dragon eggs. A journey map of 30 levels up a moonlit lake, five powerups,
-  chains and rocks, the Egg Chest, coins, rewarded and interstitial ads (simulated), music and sound (synthesised stand-ins), Settings and a debug panel. The rules come from the game design document
+  chains and rocks, the Egg Chest, coins, a daily gift, a booster shop, music, sound, Settings and a debug panel. Simulated ads and store purchases are available in the design frames. The rules come from the game design document
   (draft v0.1).
 - **The website** (`website/index.html`): what the game is, a playable phone, every screen as it will be in Figma, and the palette
   and type.
@@ -25,6 +25,8 @@ generated files (`design-system/tokens.css`, `app/src/frames.js`, `app/src/art-m
 screens blocks) and, with `--site`, the deployable `dist/`. `--check` fails when a generated file is out of date, which is what
 CI runs.
 
+Run `node tools/check_game.mjs` with Node 22+ to play every level at four playfield heights using the real shot engine and free swaps. Pass custom heights as arguments to test more layouts.
+
 ## Frames for Figma
 
 Every screen and state worth a Figma frame is in `design-system/frames.json`, and the app opens on any of them:
@@ -35,7 +37,7 @@ wide (iPhone 15/16) and scaled to the window, so 1 CSS pixel is 1 Figma point; a
 The website's Screens section shows them all. The debug panel lists them too (Settings, tap the version 5 times).
 
 To export the screens, component variants, and design tokens as editable Figma layers, install Pillow and Playwright,
-then run the exporter. Chromium needs access to the Baloo 2 web font during capture.
+then run the exporter. The app bundles the Latin subset of Baloo 2 for offline play and capture.
 
 ```bash
 python3 -m pip install Pillow playwright

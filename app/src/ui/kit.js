@@ -1,6 +1,6 @@
 /* The small components every screen uses. Each is one Figma component (design-system/components.md), its props the component's
    properties: Button (Kind, Size, Lead, Ad), AdTag, IconButton (Icon), Close, CoinCapsule (Pill), Toggle (On, Icon), Divider, Badge (Kind),
-   Bubble (Color, Chained, Rock), Icon, BannerAd. */
+   Bubble (Color, Chained, Rock), Icon. */
 import { html } from "../../vendor/htm-preact.js";
 import { R } from "../game/board.js";
 import { Coin, Chains } from "./art.js";
@@ -73,10 +73,11 @@ export const CoinCapsule = ({ coins, pill = true, onAdd, cls = "" }) => {
   </${Tag}>`;
 };
 
-/** Toggle: On; Icon (the setting's picture above the switch). On: the green knob on the left of a violet track; off: red, right */
+/** Toggle: On; Icon (the setting's picture above the switch). On: green on the right. Off: red on the left */
 export const Toggle = ({ on, onChange, label, icon }) => html`<button class=${"toggle" + (on ? " on" : "")} role="switch" aria-checked=${on}
     aria-label=${label} onClick=${() => onChange(!on)}>
   ${icon && html`<${Icon} name=${icon} cls="toggle-icon" />`}<span class="track"><i></i></span>
+  <span class="t-bold-14">${icon === "shapes" ? "Shapes" : label}</span>
 </button>`;
 
 /** Divider: the rule between a popup's settings and its buttons */
@@ -88,8 +89,5 @@ export const Badge = ({ children, round, cls = "" }) => html`<span class=${(roun
 /** Bubble: Color (r o y g b p, w rainbow, m mega, x rock), Chained, Cracked; placed by its centre */
 export const Bubble = ({ v, x, y, cls = "", style = "" }) => {
   const color = v === "x" ? "x" : v[0].toLowerCase(), chained = v !== "x" && v[0] !== v[0].toLowerCase();
-  return html`<i class=${`bubble b-${color} ${cls}`} style=${`transform:translate(${x - R}px,${y - R}px);${style}`}>${chained && html`<${Chains} cracked=${v.length > 1} />`}</i>`;
+  return html`<i class=${`bubble b-${color} ${cls}`} style=${`left:${x - R}px;top:${y - R}px;${style}`}>${chained && html`<${Chains} cracked=${v.length > 1} />`}</i>`;
 };
-
-/** BannerAd: the bottom 320 x 50 banner's place (the ad SDK fills it) */
-export const BannerAd = () => html`<div class="banner-ad" role="complementary" aria-label="Advertisement"><span class="t-bold-11">Advertisement</span></div>`;

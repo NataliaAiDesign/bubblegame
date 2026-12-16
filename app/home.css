@@ -1,11 +1,12 @@
 /* Journey map (screens/home.js): the scrolling column of levels over the lake, and the controls fixed over it. */
 .home { overflow: hidden; }
+.journey-result { text-align: center; border-radius: 20px; margin: 0 auto 12px; width: max-content; padding: 5px 16px; background: var(--p-alpha-night-950-80); }
 
 /* ---------- the levels ---------- */
 .map-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 /* the levels and the ripples on the water: faded under the top bar, and below the next level's reflection, where PLAY is */
 .map-scroll, .map-water {
-  mask-image: linear-gradient(transparent calc(var(--safe-t) + 60px), black calc(var(--safe-t) + 130px), black calc(100% - var(--safe-b) - 215px), transparent calc(100% - var(--safe-b) - 125px));
+  mask-image: linear-gradient(transparent calc(var(--safe-t) + 118px), black calc(var(--safe-t) + 165px), black calc(100% - var(--safe-b) - 170px), transparent calc(100% - var(--safe-b) - 112px));
 }
 .map-scroll::-webkit-scrollbar { display: none; }
 .map-scroll:focus-visible { outline: none; }
@@ -27,6 +28,10 @@
 .node[aria-disabled] { cursor: default; }
 .node:not([aria-disabled]):active { transform: translate(-50%, -50%) scale(.94); }
 /* a tap on a level not open yet: a little shake, as if to say "not yet" (home.js) */
+.companion { position: absolute; right: 90px; top: -26px; width: 116px; pointer-events: none; animation: bob 3.3s ease-in-out infinite; }
+.companion.facing-left { right: auto; left: 90px; scale: -1 1; }
+.companion .dragon { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 6px var(--p-alpha-black-25)); }
+.home:has(.map-guide.swoop) .companion { visibility: hidden; }
 .node.nudge .node-float { animation: node-nudge var(--dur-slow) var(--ease-out); }
 @keyframes node-nudge { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
 .node .hard { position: absolute; left: 50%; bottom: -15px; padding: 0 9px; transform: translateX(-50%); border: 2px solid var(--p-white);
@@ -165,7 +170,7 @@ button.chest-bar:active { transform: translateY(2px); }
 .cb-lock .icon { width: 12px; height: 12px; stroke-width: 3; }
 
 /* PLAY, with the level on its left */
-.home-foot { position: absolute; z-index: 5; left: 51px; right: 51px; bottom: calc(var(--safe-b) + 66px); }
+.home-foot { position: absolute; z-index: 5; left: 51px; right: 51px; bottom: calc(var(--safe-b) + 38px); }
 .lvl-lead { display: flex; flex-direction: column; align-items: center; color: var(--p-white); text-shadow: 0 1px 1px var(--p-alpha-black-50); }
 /* once the next level has opened after a win (home.js), PLAY bounces: it crouches, jumps, lands with a squash and hops once more
    (hop-0 and hop-1 take turns, so the next win's bounce starts again) */

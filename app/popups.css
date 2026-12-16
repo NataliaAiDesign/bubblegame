@@ -84,7 +84,14 @@
 .popup-ribbon h2 { position: relative; padding-top: 40px; }
 .popup-ribbon p { position: relative; margin-top: 12px; }
 .popup.won .close-x { top: 39px; right: -28px; }
-.rewards { display: flex; justify-content: center; gap: 26px; }
+.rewards { display: flex; justify-content: center; gap: 22px; padding: 10px 22px; background: var(--p-alpha-night-950-80); border-radius: 36px; border: 1px solid var(--p-alpha-white-30); }
+.rewards .reward { flex-direction: row; gap: 6px; }
+.rewards .reward > b { margin: 0; }
+.rewards .reward-icon { display: flex; }
+.rewards .reward-icon > .art { width: 44px; height: 44px; }
+.rewards .reward-icon > .egg { width: 36px; }
+.popup.won .popup-ribbon h2 { white-space: nowrap; }
+.popup.won .popup-ribbon:has(p) h2 { padding-inline: 32px; }
 
 /* You failed!: the sad dragon */
 .lost-art { position: relative; width: 100%; height: 204px; }

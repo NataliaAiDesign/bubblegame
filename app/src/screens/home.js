@@ -22,7 +22,7 @@ import { Dragon, Egg, Chest, LevelBubble, TrailLight, Ripple, Sparkles } from ".
 // The map is a column the levels climb: level 1 at the foot. STEP is the climb from one level to the next; each level leans a little
 // left or right of the middle (SWAY, by its number), so the trail winds.
 const STEP = 102, TOP = 210, BOTTOM = 277, MID = 196;
-const SWAY = [39, -9, 15, -13, -2];
+const SWAY = [-58, 22, 80, 31, -56, -80, -14, 63, 70, -8];
 const AHEAD = 3;   // the levels after the next one that show bright; further ones are dim
 const nodeX = (n) => MID + SWAY[n % SWAY.length];
 const mapH = () => TOP + (LEVELS.length - 1) * STEP + BOTTOM;
@@ -48,13 +48,14 @@ function timeLeft(ms) {
   return d ? `${d}d ${h % 24}h` : `${h}h ${Math.max(0, Math.floor(ms / 6e4) % 60)}m`;
 }
 
-/** Map/Trail: the three golden lights between level n and n + 1, in the gap between their bubbles, on a slight curve */
+/** Map/Trail: golden lights between level n and n + 1, in the gap between their bubbles, on a slight curve */
 function Trail({ n, state }) {
   const ax = nodeX(n), ay = nodeY(n), bx = nodeX(n + 1), by = nodeY(n + 1);
   const len = Math.hypot(bx - ax, by - ay), from = radius(state(n)) / len, to = 1 - radius(state(n + 1)) / len;
   const bend = (bx > ax ? -1 : 1) * 6;
-  return [0, 1, 2].map((i) => {
-    const t = from + ((to - from) * (i + 0.5)) / 3, k = Math.sin(t * Math.PI) * bend;
+  const dots = Math.max(3, Math.round((to - from) * len / 11));
+  return Array.from({ length: dots }, (_, i) => {
+    const t = from + ((to - from) * (i + 0.5)) / dots, k = Math.sin(t * Math.PI) * bend;
     const x = ax + (bx - ax) * t + ((by - ay) / len) * k, y = ay + (by - ay) * t - ((bx - ax) / len) * k;
     return html`<${TrailLight} key=${i} cls="map-light" style=${`left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`} />`;
   });
@@ -94,6 +95,7 @@ function MapNode({ n, state, onClick, eggs = 0, intro = 0, unlock = false }) {
       <b class=${current ? "t-extrabold-52" : "t-extrabold-36"}>${n}</b>
       ${LEVELS[n - 1].hard && !locked && !done && html`<span class="hard t-extrabold-16">HARD</span>`}
     </span>
+    ${current && html`<span class=${"companion" + (nodeX(n) < 170 ? " facing-left" : "")} aria-hidden="true"><${Dragon} pose="flying" /></span>`}
     ${done && html`<span class="lvl-eggs" aria-hidden="true">${TINTS.map((tint, i) => {
       const got = i < eggs;
       return html`<span key=${i} class=${`lvl-egg e${i}${got ? " got" : ""}`} style=${intro && got ? `--d:${intro + i * 90}ms` : undefined}>
@@ -113,7 +115,7 @@ function MapNode({ n, state, onClick, eggs = 0, intro = 0, unlock = false }) {
    levels won at once (the debug panel) play out as one: one climb. Frames and reduced motion show it done. After a win the player
    always comes back here (You won!: Continue), and PLAY starts the next level. */
 const UNLOCK_MS = 700;
-const SWOOP = { arrive: 1150, tap: 260, wave: 1300, leave: 1050 };   // the dragon's flight in to the next level, its tap (the level
+const SWOOP = { arrive: 720, tap: 230, wave: 680, leave: 640 };   // the dragon's flight in to the next level, its tap (the level
                                                                      // opens 40% in), its wave there, its flight off the screen
 const PAW = { x: 0.92, y: 0.38 };                   // its raised paw, in the flying dragon's picture
 // a point along a curve from p0 to p1 bending toward c
@@ -232,6 +234,8 @@ export function Home({ nav }) {
   useStore(popups);
   const scroller = useRef(null), water = useRef(null), guide = useRef(null), touched = useRef(false), stop = useRef(null);
   const n = save.level;
+  const replay = save.finished && LEVELS.find((l) => save.eggs(l.n) < 3);
+  const playLevel = replay ? replay.n : n;
   const onMap = nav.path === "/";
   const news = whatsNew();
   const [unlocked, setUnlocked] = useState(0);    // the level that has just opened (its pop), for a moment
@@ -402,8 +406,9 @@ export function Home({ nav }) {
     </header>
     <${ChestBar} shown=${eggs.v} tick=${eggs.tick} onClick=${() => { sound.tap(); popups.open(chestReady ? "chest-open" : "chest-info"); }} />
     <footer class="home-foot">
-      <${Button} kind="primary" size="hero" wide cls=${hops ? "hop-" + (hops % 2) : ""} onClick=${() => play(n)} label=${`Play level ${n}`}
-        lead=${html`<span class="lvl-lead"><b class="t-extrabold-16">Level</b><b class="t-extrabold-24">${n}</b></span>`}>PLAY</${Button}>
+      ${save.finished && html`<p class="journey-result t-extrabold-16 outlined">Journey complete · ${LEVELS.reduce((total, l) => total + save.eggs(l.n), 0)}/${LEVELS.length * 3} eggs</p>`}
+      <${Button} kind="primary" size="hero" wide cls=${hops ? "hop-" + (hops % 2) : ""} onClick=${() => play(playLevel)} label=${`Play level ${playLevel}`}
+        lead=${html`<span class="lvl-lead"><b class="t-extrabold-16">Level</b><b class="t-extrabold-24">${playLevel}</b></span>`}>${save.finished ? "Replay" : "PLAY"}</${Button}>
     </footer>
   </div>`;
 }

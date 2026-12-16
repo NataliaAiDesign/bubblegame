@@ -2,14 +2,14 @@
    at once. The pages come from the network first, so the new files are what loads; this file only decides WHEN to pick them up:
 
      - it asks for an update every time the app comes back to the front, not only at launch
-     - when a new worker takes over while the app is open, the app reloads itself, so what is on screen is the new build */
+     - when a new worker takes over while the app is open, the app reloads outside active levels */
 let hadController = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
 
 export function startUpdates() {
   if (!("serviceWorker" in navigator)) return;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (!hadController) { hadController = true; return; }   // the first install taking control is not an update
-    location.reload();
+    if (!location.hash.startsWith("#/play/")) location.reload();
   });
   addEventListener("load", async () => {
     let reg;

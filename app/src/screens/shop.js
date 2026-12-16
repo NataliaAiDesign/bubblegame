@@ -12,7 +12,7 @@ import { save } from "../core/save.js";
 import { config } from "../core/config.js";
 import { shop } from "../core/shop.js";
 import { sound } from "../core/sound.js";
-import { still, tick } from "../core/platform.js";
+import { still, tick, reducedMotion } from "../core/platform.js";
 import { IconButton, CoinCapsule, Button, Badge } from "../ui/kit.js";
 import { Coin, CoinPack, PowerupIcon, Dragon } from "../ui/art.js";
 import { flyCoins } from "../ui/fly.js";
@@ -45,16 +45,18 @@ function Header({ coins, pop, onBack }) {
 
 /** Shop/Free coins: a few coins for a video, so many a day; none left: back tomorrow */
 function FreeCoins({ onWatch }) {
-  const left = save.shopVideosLeft, k = config.get().shop.freeCoins, none = left <= 0;
+  const preview = config.get().simulateServices;
+  const left = save.shopVideosLeft, k = preview ? config.get().shop.freeCoins : config.get().shop.dailyGift;
+  const none = preview ? left <= 0 : !save.giftReady;
   return html`<button class=${"shop-free" + (none ? " none" : "")} onClick=${onWatch} disabled=${none}
-      aria-label=${none ? "No free videos left today" : `Watch a video for ${k} coins, ${left} left today`}>
+      aria-label=${none ? "Come back tomorrow" : preview ? `Watch a video for ${k} coins, ${left} left today` : `Claim ${k} daily coins`}>
     <span class="free-dragon"><${Dragon} mood="happy" /></span>
     <span class="free-text">
-      <b class="t-extrabold-20">${none ? "Come back tomorrow" : "Watch a video"}</b>
-      <span class="t-bold-14">${none ? "More free coins tomorrow" : `${left} left today`}</span>
+      <b class="t-extrabold-20">${none ? "Collected!" : preview ? "Watch a video" : "Daily gift"}</b>
+      <span class="t-bold-14">${none ? "Back tomorrow" : preview ? `${left} left today` : "Tap to collect"}</span>
     </span>
     <span class="free-amount"><b class="t-extrabold-36">+${k}</b><${Coin} /></span>
-    ${!none && html`<span class="ad-tag" aria-hidden="true"><svg viewBox="0 0 43 28"><path d="M17.5 7.5v13l11-6.5z" /></svg></span>`}
+    ${preview && !none && html`<span class="ad-tag" aria-hidden="true"><svg viewBox="0 0 43 28"><path d="M17.5 7.5v13l11-6.5z" /></svg></span>`}
   </button>`;
 }
 
@@ -95,11 +97,13 @@ function CoinPackCard({ p, size, onBuy }) {
 
 /** Shop/Booster pack: the booster, how many in the pack, how many the player has; its price in coins */
 function BoosterPack({ pack, got, onBuy }) {
+  const unlock = config.get().powerups[pack.id].unlock;
+  const locked = save.level < unlock;
   return html`<article class=${"boost" + (got ? " got-" + (got % 2) : "")}>
     <span class="boost-art"><${PowerupIcon} kind=${pack.id} /><${Badge} cls="boost-n">×${pack.n}</${Badge}></span>
     <b class="boost-name t-bold-14">${NAME[pack.id]}</b>
-    <span class="boost-have t-bold-11">You have ${save.owned(pack.id)}</span>
-    <${Button} kind="buy" size="price" wide onClick=${(e) => onBuy(pack, e)} label=${`Buy ${pack.n} ${NAME[pack.id]} for ${pack.price} coins`}
+    <span class="boost-have t-bold-11">${locked ? `Level ${unlock}` : `You have ${save.owned(pack.id)}`}</span>
+    <${Button} kind="buy" size="price" wide disabled=${locked} onClick=${(e) => onBuy(pack, e)} label=${`Buy ${pack.n} ${NAME[pack.id]} for ${pack.price} coins`}
       lead=${html`<${Coin} />`}>${n(pack.price)}</${Button}>
   </article>`;
 }
@@ -112,7 +116,15 @@ export function Shop({ nav }) {
   const stops = useRef([]), root = useRef(null);
   useEffect(() => () => stops.current.forEach((s) => s()), []);
 
-  const packs = shop.packs(), bundles = shop.bundles(), boosters = shop.boosters();
+  const preview = config.get().simulateServices;
+  const [notice, setNotice] = useState("");
+  const [, refresh] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => refresh((t) => t + 1), 60000);
+    return () => clearInterval(timer);
+  }, []);
+  const packs = preview ? shop.packs() : [], bundles = preview ? shop.bundles() : [];
+  const boosters = shop.boosters();
   const sizeOf = (p) => packs.indexOf(p) + 1;
   const back = () => { sound.tap(); nav.back(); };
   // the coins bought fly from where they were bought into the capsule, which counts up by each one's share as it lands
@@ -133,15 +145,18 @@ export function Shop({ nav }) {
     if (item.items) setGot((g) => ({ ...g, ...Object.fromEntries(Object.keys(item.items).map((p) => [p, (g[p] || 0) + 1])) }));
   };
   const buyBoosters = (pack) => {
-    if (shop.buyBoosters(pack.id)) { sound.pop(2); tick(8, save.settings.vibrate); setGot((g) => ({ ...g, [pack.id]: (g[pack.id] || 0) + 1 })); return; }
+    if (shop.buyBoosters(pack.id)) { setNotice(""); sound.pop(2); tick(8, save.settings.vibrate); setGot((g) => ({ ...g, [pack.id]: (g[pack.id] || 0) + 1 })); return; }
     // not enough coins: on to the coin packs
     sound.tap();
-    root.current.querySelector(".shop-coin-packs")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!preview) setNotice(`${pack.price - save.coins} more coins needed. Win levels to earn coins.`);
+    root.current.querySelector(preview ? ".shop-coin-packs" : ".shop-free")?.scrollIntoView({ behavior: reducedMotion() ? "instant" : "smooth", block: "start" });
   };
   const watch = async (e) => {
     sound.tap();
     const from = artOf(e).getBoundingClientRect();
-    if (await shop.freeCoins()) flyIn(from, config.get().shop.freeCoins);
+    if (!preview) {
+      if (save.claimGift()) { setNotice(""); flyIn(from, config.get().shop.dailyGift); }
+    } else if (await shop.freeCoins()) flyIn(from, config.get().shop.freeCoins);
   };
 
   const title = (t) => html`<h2 class="shop-h t-extrabold-24 outlined">${t}</h2>`;
@@ -149,11 +164,12 @@ export function Shop({ nav }) {
     <div class="sky shaded" aria-hidden="true"></div>
     <${Header} coins=${save.coins - pending} pop=${pop} onBack=${back} />
     <div class="shop-scroll">
-      ${bundles[0]?.once && html`<${Bundle} b=${bundles[0]} onBuy=${buyMoney} />`}
+      ${preview && bundles[0]?.once && html`<${Bundle} b=${bundles[0]} onBuy=${buyMoney} />`}
       <${FreeCoins} onWatch=${watch} />
-      ${title("Bundles")}${bundles.filter((b) => !b.once).map((b) => html`<${Bundle} key=${b.id} b=${b} onBuy=${buyMoney} />`)}
+      ${notice && html`<p class="shop-notice t-extrabold-16" role="status">${notice}</p>`}
+      ${preview && html`${title("Bundles")}${bundles.filter((b) => !b.once).map((b) => html`<${Bundle} key=${b.id} b=${b} onBuy=${buyMoney} />`)}
       ${title("Coins")}
-      <div class="shop-coin-packs">${packs.map((p) => html`<${CoinPackCard} key=${p.id} p=${p} size=${sizeOf(p)} onBuy=${buyMoney} />`)}</div>
+      <div class="shop-coin-packs">${packs.map((p) => html`<${CoinPackCard} key=${p.id} p=${p} size=${sizeOf(p)} onBuy=${buyMoney} />`)}</div>`}
       ${title("Boosters")}
       <div class="shop-boosters">${boosters.map((b) => html`<${BoosterPack} key=${b.id} pack=${b} got=${got[b.id]} onBuy=${buyBoosters} />`)}</div>
     </div>

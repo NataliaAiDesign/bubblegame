@@ -32,7 +32,7 @@ export const FRAMES = [
   },
   {
     "id": "legal",
-    "name": "Popup - Legal page",
+    "name": "Popup - How to play",
     "group": "Main screens"
   },
   {
@@ -102,12 +102,12 @@ export const FRAMES = [
   },
   {
     "id": "continue",
-    "name": "Popup - You failed! - Continue",
+    "name": "Popup - Out of shots",
     "group": "Popups"
   },
   {
     "id": "failed",
-    "name": "Popup - You failed!",
+    "name": "Popup - Try again",
     "group": "Popups"
   },
   {
@@ -172,7 +172,7 @@ export const FRAMES = [
   },
   {
     "id": "shop",
-    "name": "Shop",
+    "name": "Shop - Store preview",
     "group": "Shop"
   },
   {

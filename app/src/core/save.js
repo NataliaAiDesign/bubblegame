@@ -38,7 +38,13 @@ function load() {
     const d = JSON.parse(localStorage.getItem(KEY));
     if (d && typeof d === "object") {
       const f = fresh(), kept = { settings: { ...f.settings, ...d.settings }, rated: !!d.rated, rateAsked: Array.isArray(d.rateAsked) ? d.rateAsked : [] };
-      return { ...f, ...((d.epoch || 1) >= EPOCH ? d : {}), ...kept };
+      if ((d.epoch || 1) < EPOCH) return { ...f, ...kept };
+      const level = Number.isInteger(d.level) ? Math.max(1, Math.min(LEVELS.length + 1, d.level)) : 1;
+      const coins = Number.isSafeInteger(d.coins) && d.coins >= 0 ? d.coins : f.coins;
+      const chest = Number.isFinite(d.chest?.endsAt) && Number.isInteger(d.chest.eggs) ? d.chest : f.chest;
+      return { ...f, ...kept, level, coins, chest, epoch: EPOCH,
+        eggs: { ...d.eggs }, seen: { ...d.seen }, owned: { ...d.owned }, gifted: { ...d.gifted },
+        shop: { ...f.shop, ...d.shop, bought: { ...d.shop?.bought } } };
     }
   } catch (e) {}
   return fresh();
@@ -60,9 +66,10 @@ export const save = {
   get level() { return Math.min(data.level, LEVELS.length); },
   get finished() { return data.level > LEVELS.length; },
   eggs(n) { return data.eggs[n] || 0; },
-  won(n, eggs) {
+  won(n, eggs, coins = 0) {
+    data.coins += coins;
     if (eggs > (data.eggs[n] || 0)) data.eggs = { ...data.eggs, [n]: eggs };
-    if (n >= data.level) data.level = n + 1;
+    if (n === data.level) data.level = n + 1;
     if (n >= config.get().chestUnlock) data.chest = { ...chest(), eggs: chest().eggs + eggs };
     keep();
   },
@@ -84,15 +91,25 @@ export const save = {
   get chestOpen() { return data.level > config.get().chestUnlock; },
   /** the chest is full: its rewards are taken, and a new one starts with what was over */
   claimChest(times = 1) {
+    if (!save.chestOpen || chest().eggs < config.get().chestEggs) return false;
     const r = config.get().chestRewards;
     data.coins += r.coins * times;
     data.owned = { ...data.owned, fire: (data.owned.fire || 0) + r.fire * times, rainbow: (data.owned.rainbow || 0) + r.rainbow * times };
     data.chest = newChest(Math.max(0, chest().eggs - config.get().chestEggs));
     keep();
+    return true;
   },
   setChest(eggs, endsInMs) { data.chest = { eggs, endsAt: Date.now() + (endsInMs ?? data.chest.endsAt - Date.now()) }; keep(); },
 
   /** the shop: free videos left today (a new day starts again), the one-time packs bought, a bundle's contents */
+  get giftReady() { return data.shop.giftDay !== today(); },
+  claimGift() {
+    if (!save.giftReady || config.get().simulateServices) return false;
+    data.shop.giftDay = today();
+    data.coins += config.get().shop.dailyGift;
+    keep();
+    return true;
+  },
   get shopVideosLeft() { const s = data.shop; return config.get().shop.freePerDay - (s.day === today() ? s.videos : 0); },
   watchedShopVideo() { const s = data.shop, d = today(); data.shop = { ...s, day: d, videos: (s.day === d ? s.videos : 0) + 1 }; keep(); },
   bought(id) { return !!data.shop.bought[id]; },
@@ -108,7 +125,7 @@ export const save = {
   seen(id) { return !!data.seen[id]; },
   see(id) { if (!data.seen[id]) { data.seen = { ...data.seen, [id]: true }; keep(); } },
   /** ask "Enjoying Bubble Burst?" after winning this level? */
-  shouldAskRate(n) { return !data.rated && config.get().rateUsLevels.includes(n) && !data.rateAsked.includes(n); },
+  shouldAskRate(n) { return config.get().simulateServices && !data.rated && config.get().rateUsLevels.includes(n) && !data.rateAsked.includes(n); },
   askedRate(n, rated) { data.rateAsked = [...data.rateAsked, n]; if (rated) data.rated = true; keep(); },
 
   /** made-up progress for a frame: { level, coins, chestEggs, owned } */

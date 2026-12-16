@@ -12,19 +12,18 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Ad tag` | — | `AdTag` (the play mark on a rewarded button's corner) |
 | `Icon button` | Icon (instance swap) | `IconButton` (Pause, Settings: the round jewel) |
 | `Close` | — | `Close` (the jewel close control on popups) |
-| `Coin capsule` | Pill (boolean: on the map; bare in a level); Add (boolean: the green plus on the map's, which opens the shop); Coins (text). In motion, on the map: the coins count up as the map comes into view from none at a launch; coins won later (a level, the Egg Chest) fly up into it, out of the level just won (the first thing back on the map after a win) or the middle of the screen, and it counts up by each coin's share as it lands, the coin popping (`flyCoins`, ui/fly.js: motion only, no Figma component) | `CoinCapsule` |
+| `Coin capsule` | Pill (boolean: on the map and in a level); Add (boolean: the green plus on the map's, which opens the shop); Coins (text). In motion, on the map: the coins count up as the map comes into view from none at a launch; coins won later (a level, the Egg Chest) fly up into it, out of the level just won (the first thing back on the map after a win) or the middle of the screen, and it counts up by each coin's share as it lands, the coin popping (`flyCoins`, ui/fly.js: motion only, no Figma component) | `CoinCapsule` |
 | `Toggle` | On (boolean); Icon (instance swap) | `Toggle` |
 | `Divider` | — | `Divider` (the rule under a popup's toggles) |
 | `Badge` | Kind = Tag (the white count on a powerup slot), Round (the blue count on a reward in the chest); Count (text) | `Badge` |
 | `Bubble` | Colour = Red, Orange, Yellow, Green, Blue, Purple, Rainbow, Mega, Rock; Chained (boolean); Cracked (boolean); Shape (boolean: the colour-blind shapes setting) | `Bubble` |
-| `Banner ad` | — | `BannerAd` |
 | `Icon` | Name = pause, back, gear, home, restart, play, locate, lock, plus, close, check, sound, music, vibrate, shapes, clock, swap | `Icon` |
 
 ## Art (`app/src/ui/art.js`; painted pictures, see `art.json`)
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Dragon` | Mood = Idle, Happy, Sad, Wondering; Pose = Standing, Flying (on the map, opening the next level), Shooter (gameplay); Eyes = Open, Closed (its blink; Pose=Shooter's happy hop after each shot too; Happy's eyes are closed already, so it has Open only). In motion, everywhere: it breathes and sways a little, and blinks now and then, each mood at its own pace; Happy waves its raised paw (two motion-only pictures cut from its own, `dragon-happy-body` and `dragon-happy-paw`: not in Figma, which keeps the whole one). On the map, Pose=Flying is there only after a win: it flies in from off the left of the screen, taps the next level open with its raised paw, waves (its forearm swings from halfway up the arm: `dragon-flying-body` and `dragon-flying-paw`, motion only), then flies on, off the right of the screen, facing the way it flies all along (it is not on the map when the game opens, nor when the map opens after a win). On You won!, Mood=Happy pops up from behind the ribbon as the popup opens, then floats | `Dragon` |
+| `Dragon` | Mood = Idle, Happy, Sad, Wondering; Pose = Standing, Flying (on the map, opening the next level), Shooter (gameplay); Eyes = Open, Closed (its blink; Pose=Shooter's happy hop after each shot too; Happy's eyes are closed already, so it has Open only). In motion, everywhere: it breathes and sways a little, and blinks now and then, each mood at its own pace; Happy waves its raised paw (two motion-only pictures cut from its own, `dragon-happy-body` and `dragon-happy-paw`: not in Figma, which keeps the whole one). On the map, Pose=Flying hovers by the current level. After a win, it flies in from off the left of the screen, taps the next level open with its raised paw, waves (its forearm swings from halfway up the arm: `dragon-flying-body` and `dragon-flying-paw`, motion only), then flies on, off the right of the screen, facing the way it flies all along. On You won!, Mood=Happy pops up from behind the ribbon as the popup opens, then floats | `Dragon` |
 | `Egg` | State = Lit, Grey, Empty; Tint = Red, Yellow, Blue | `Egg` |
 | `Coin` | — | `Coin` |
 | `Coin pack` | Size = 1–6 (a heap of coins, bigger with the pack: the shop's coin packs) | `CoinPack` |
@@ -54,7 +53,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | Figma name | Properties | App |
 |---|---|---|
 | `Game/Top bar` | Level (text); Hard (boolean); Coins (text) | `TopBar` |
-| `Game/Egg bar` | Progress (percentage and fill width); Egg 1–3 = Lit, Grey, Rescued | `EggBar` |
+| `Game/Egg bar` | Shots needed for the current egg target, progress (percentage and fill width); Egg 1–3 = Lit, Grey, Rescued | `EggBar` |
 | `Game/Shooter` | Loaded (Bubble instance); Next (Bubble instance); Swap enabled (boolean); Shots left (text); Low (boolean). In motion: the dragon blinks now and then and hops after each shot, eyes shut (Dragon Eyes=Closed) | `Shooter` |
 | `Game/Aim line` | Kind = Dots, Fire | `Guide` |
 | `Game/Powerup slot` | Kind (as `Powerup icon`); State = Owned, Locked, Armed, Dim; Count (a `Badge`); Glow (boolean) | in `PowerupBar` |

@@ -1,12 +1,15 @@
 /* Remote config: every number the design document marks [RC], with its default. The debug panel can change them for this session
    (config.set), and a remote-config service would replace DEFAULTS when the game ships. Read them as config.get().eggThresholds. */
+import { still } from "./platform.js";
 import { createStore } from "./store.js";
 
 export const DEFAULTS = {
+  // Keep the mock store and ad placements available for the design catalogue.
+  simulateServices: still,
   shotSpeed: 1250,                    // points a second
   aimBounces: 1,                      // the aim line bounces once off each wall
   freeSwap: true,                     // tap the dragon: loaded and next swap
-  eggThresholds: [0.2, 0.5, 0.8],     // shots left at the win (of the level's own) for egg 1, 2 and 3
+  eggThresholds: [0, 0.2, 0.4],     // shots left at the win (of the level's own) for egg 1, 2 and 3
   eggRescue: [0.35, 0.7, 1],          // share of the board cleared when each egg is rescued (lights up in the egg bar)
   coinsPerWin: 20, doubleCoins: true, startCoins: 0,   // a new game starts with none; the coins come from playing
   continueBubbles: 5, continuePrice: [100, 200], maxContinues: 2,
@@ -15,7 +18,7 @@ export const DEFAULTS = {
   powerupAdsPerLevel: 2,              // a booster for a video when short of coins (Buy powerup): so many a level, again on the next level
   chestEggs: 25, chestDays: 3, chestUnlock: 5, chestRewards: { coins: 100, fire: 1, rainbow: 1 },
   rateUsLevels: [8, 25],
-  legal: { terms: "", privacy: "" },  // Settings' Terms and conditions and Privacy policy pages (empty: not yet written)
+  legal: { terms: "", privacy: "", consent: "" },  // Only configured links appear in Settings.
   interstitials: { afterWin: true, afterFail: true, afterLeave: true },
   // the map's and the level's themes (core/music.js): loudness 0-1, the share left under a popup, the crossfade, and the tempos
   music: { volume: 0.6, duck: 0.4, fadeMs: 900, homeBpm: 84, gameBpm: 108 },
@@ -29,7 +32,7 @@ export const DEFAULTS = {
   // The shop (screens/shop.js). Prices in money are the store's own (localised by the App Store or Google Play); these stand in for
   // them, in US dollars. A pack's bonus and the Best value tag are worked out from the amounts, so the labels always tell the truth.
   shop: {
-    freeCoins: 20, freePerDay: 5,     // Watch a video: coins for a rewarded ad, so many times a day
+    dailyGift: 60, freeCoins: 20, freePerDay: 5,     // Watch a video: coins for a rewarded ad, so many times a day
     coinPacks: [                      // coins for money; the first is the bonus's yardstick
       { id: "coins-1", coins: 250, price: 0.99 },
       { id: "coins-2", coins: 560, price: 1.99 },

@@ -9,7 +9,7 @@
 
    The scale is on #stage as a CSS transform; toStage(clientX, clientY) turns a pointer's position into stage points. */
 export const W = 393, H = 852;
-const MIN_H = 680;   // shorter than this (a 16:9 phone is 699) at full width (a landscape or desktop window): show the 393 x 852 column instead
+const MIN_H = 680;   // shorter than this (a 16:9 phone is 699) at full width (a landscape or desktop window): show the compact portrait column or desktop stage
 
 let scale = 1, left = 0;
 const subs = new Set();
@@ -21,11 +21,12 @@ export function startStage(app, stage) {
   document.body.appendChild(probe);
   const fit = () => {
     const vw = app.clientWidth, vh = app.clientHeight;
-    let s = vw / W, h = vh / s;
-    if (h < MIN_H) { s = Math.min(vh / H, vw / W); h = Math.max(H, vh / s); }
-    if (h * s > vh + 0.5) h = vh / s;
-    scale = s; left = Math.max(0, (vw - W * s) / 2);
     const cs = getComputedStyle(probe);
+    const available = vh - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    if (available <= 0 || !vw) return;
+    const s = Math.min(vw / W, available / (vh > vw ? MIN_H : H));
+    const h = vh / s;
+    scale = s; left = Math.max(0, (vw - W * s) / 2);
     stage.style.height = h + "px";
     stage.style.transform = `translate(${left}px, 0) scale(${s})`;
     stage.style.setProperty("--safe-t", parseFloat(cs.paddingTop) / s + "px");
