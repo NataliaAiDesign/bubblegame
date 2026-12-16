@@ -18,8 +18,8 @@ import { Popup, Reward } from "../ui/popup.js";
 import { Button, Toggle, Icon, Divider, Badge } from "../ui/kit.js";
 import { Dragon, Coin, Chest, PowerupIcon, Egg, Star, Confetti } from "../ui/art.js";
 import { POWERUPS } from "./game.js";
-import { flyCoins } from "../ui/fly.js";
-import { tick } from "../core/platform.js";
+import { flyCoins, flyEggs } from "../ui/fly.js";
+import { tick, still, reducedMotion } from "../core/platform.js";
 import { ChestBar } from "./home.js";
 
 let nav = null;   // main.js gives the popups the navigation
@@ -37,15 +37,30 @@ const onward = async (placement, next) => {
   next();
 };
 
-// ---- You won!: show the rescued eggs and coins before returning to the map.
+// ---- You won!: the dragon cheers over the ribbon (it pops up from behind it as the popup opens, then floats there: popups.css); the eggs and the coins won; x2 coins (ad), then Continue: back to the map,
+//      where the win plays out and the next level opens (PLAY starts it). As it opens the level's eggs fly off the Egg rescue bar into
+//      the egg, and after the x2 coins ad the second lot of coins flies from the button into the coin, each amount counting up as they
+//      land ----
+const EGGS_AT = 520;   // ms after You won! opens, once it has popped in, that its eggs fly in
 function LevelComplete() {
   useStore(game); useStore(save);
   const [doubled, setDoubled] = useState(!!popups.data.doubled);   // a frame can open it doubled
   const [coins, setCoins] = useState(game.coinsWon * (doubled ? 2 : 1)), [landed, setLanded] = useState(0);
-  const eggs = game.eggsWon;
+  const won = game.eggsWon, [eggs, setEggs] = useState(still || reducedMotion() ? won : 0), [eggLanded, setEggLanded] = useState(0);
   const n = game.level.n;
-  const final = n === LEVELS.length;
   const showDouble = config.get().simulateServices && config.get().doubleCoins && !doubled;
+  // as it opens, the eggs the level gave lift off the Egg rescue bar behind it and fly into its egg, which counts up as they land
+  useEffect(() => {
+    if (!won || eggs >= won) return;
+    let stop = () => {};
+    const timer = setTimeout(() => {
+      const slots = [0, 1, 2].filter((i) => game.inReach(i)).map((i) => document.querySelectorAll(".egg-bar .bar-egg")[i]);
+      stop = flyEggs({ from: (i) => slots[i] || document.querySelector(".egg-bar"), to: document.querySelector(".popup.won .eggs-won .reward-icon"), n: won, stagger: 140, end: 1.6, onLand: (i) => {
+        setEggs(i + 1); setEggLanded((l) => l + 1); sound.pop(2 + i * 2); tick(8, save.settings.vibrate);
+      } });
+    }, EGGS_AT);
+    return () => { clearTimeout(timer); stop(); };
+  }, []);
   // after the popup: the interstitial (not after an ad), then Rate us at its levels, then the map
   const leave = () => onward(!doubled && "afterWin", () => {
     if (save.shouldAskRate(n)) popups.open("rate", { level: n }); else returnToMap();
@@ -61,24 +76,15 @@ function LevelComplete() {
       } });
     }
   };
-  return html`<${Popup} title=${final ? "Journey complete!" : "You won!"} plain cls="won">
-    <p class="won-level t-bold-14">Level ${n}</p>
-    <div class="won-hero" aria-hidden="true"><${Dragon} mood="happy" /></div>
-    <div class="won-rewards">
-      <div class="won-eggs" role="img" aria-label=${`${eggs} of 3 eggs rescued`}>
-        ${["r", "y", "b"].map((tint, i) => html`<span class=${i < eggs ? "rescued" : ""} style=${`--egg-delay:${i * 65}ms`}>
-          <${Egg} tint=${tint} state=${i < eggs ? "lit" : "grey"} />
-        </span>`)}
-      </div>
-      <p class="t-bold-14 won-egg-label">${eggs}/3 eggs rescued</p>
-      <div class="won-coins">
-        <${Reward} icon=${html`<${Coin} />`} amount=${"+" + coins} cls=${"coins-won" + (landed ? " land-" + (landed % 2) : "")} />
-        <span class="t-bold-14">coins</span>
-      </div>
+  return html`<${Popup} title="You won!" sub=${"Level " + n} ribbon plain cls="won" onClose=${leave}
+      top=${html`<${Confetti} /><span class="won-hero"><${Dragon} mood="happy" /></span>`}>
+    <div class="rewards">
+      <${Reward} icon=${html`<${Egg} tint="r" />`} amount=${"+" + eggs} cls=${"eggs-won" + (eggLanded ? " land-" + (eggLanded % 2) : "")} />
+      <${Reward} icon=${html`<${Coin} />`} amount=${"+" + coins} cls=${"coins-won" + (landed ? " land-" + (landed % 2) : "")} />
     </div>
     <div class="popup-actions">
-      <${Button} wide onClick=${leave}>${final ? "Back to map" : "Continue"}</${Button}>
-      ${showDouble && html`<${Button} kind="secondary" size="small" ad onClick=${double}>Double coins</${Button}>`}
+      ${showDouble && html`<${Button} kind="primary" ad onClick=${double}>x2 coins</${Button}>`}
+      <${Button} kind=${showDouble ? "secondary" : "primary"} size=${showDouble ? "small" : "large"} onClick=${leave}>Continue</${Button}>
     </div>
   </${Popup}>`;
 }
