@@ -11,7 +11,7 @@
     "borderBottomLeftRadius", "borderBottomRightRadius", "boxShadow", "filter", "mixBlendMode", "isolation",
     "clipPath", "maskImage", "maskSize", "maskPosition", "maskRepeat", "transform", "transformOrigin",
     "fontFamily", "fontSize", "fontWeight", "fontStyle", "lineHeight", "letterSpacing", "textAlign",
-    "textTransform", "textDecorationLine", "textShadow", "whiteSpace", "webkitTextStroke",
+    "textTransform", "textDecorationLine", "textUnderlineOffset", "textShadow", "whiteSpace", "webkitTextStroke",
     "webkitTextStrokeColor", "webkitTextStrokeWidth", "webkitTextFillColor", "paintOrder", "direction",
     "color", "objectFit", "objectPosition"
   ];
@@ -28,7 +28,7 @@
   ];
   const typeProps = [
     "fontFamily", "fontSize", "fontWeight", "fontStyle", "lineHeight", "letterSpacing", "textAlign",
-    "textTransform", "textDecorationLine", "textShadow", "whiteSpace", "webkitTextStroke",
+    "textTransform", "textDecorationLine", "textUnderlineOffset", "textShadow", "whiteSpace", "webkitTextStroke",
     "webkitTextStrokeColor", "webkitTextStrokeWidth", "webkitTextFillColor", "paintOrder", "direction", "color"
   ];
   const semantic = [
@@ -169,7 +169,7 @@
     const inset = number(style.paddingLeft) + number(style.borderLeftWidth);
     const css=pick(style,typeProps);
     const lineHeight=number(style.lineHeight)||number(style.fontSize)*1.2;
-    return {kind:"text",name:"Value",x:round(r.x+inset),y:round(r.y+(r.h-lineHeight)/2),w:round(r.w-2*inset-(e.matches("select")?15:0)),h:round(lineHeight),text,css};
+    return {kind:"text",name:"Value",x:round(r.x+inset),y:round(r.y+(r.h-lineHeight)/2),w:round(r.w-2*inset-(e.matches("select")?15:0)),h:round(lineHeight),text,css,textStyle:fontClass(e)};
   }
 
   function svgMarkup(e, r) {
