@@ -102,14 +102,6 @@ export const save = {
   setChest(eggs, endsInMs) { data.chest = { eggs, endsAt: Date.now() + (endsInMs ?? data.chest.endsAt - Date.now()) }; keep(); },
 
   /** the shop: free videos left today (a new day starts again), the one-time packs bought, a bundle's contents */
-  get giftReady() { return data.shop.giftDay !== today(); },
-  claimGift() {
-    if (!save.giftReady || config.get().simulateServices) return false;
-    data.shop.giftDay = today();
-    data.coins += config.get().shop.dailyGift;
-    keep();
-    return true;
-  },
   get shopVideosLeft() { const s = data.shop; return config.get().shop.freePerDay - (s.day === today() ? s.videos : 0); },
   watchedShopVideo() { const s = data.shop, d = today(); data.shop = { ...s, day: d, videos: (s.day === d ? s.videos : 0) + 1 }; keep(); },
   bought(id) { return !!data.shop.bought[id]; },
@@ -125,7 +117,7 @@ export const save = {
   seen(id) { return !!data.seen[id]; },
   see(id) { if (!data.seen[id]) { data.seen = { ...data.seen, [id]: true }; keep(); } },
   /** ask "Enjoying Bubble Burst?" after winning this level? */
-  shouldAskRate(n) { return config.get().simulateServices && !data.rated && config.get().rateUsLevels.includes(n) && !data.rateAsked.includes(n); },
+  shouldAskRate(n) { return !data.rated && config.get().rateUsLevels.includes(n) && !data.rateAsked.includes(n); },
   askedRate(n, rated) { data.rateAsked = [...data.rateAsked, n]; if (rated) data.rated = true; keep(); },
 
   /** made-up progress for a frame: { level, coins, chestEggs, owned } */

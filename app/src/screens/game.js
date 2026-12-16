@@ -1,8 +1,8 @@
 /* Gameplay (design document, "Gameplay elements"): 1 the top bar (Pause, the level, coins), 2 the egg bar (the eggs light up there as
    they are rescued), 3 the board, 4 the aim line, 5 the dragon shooter (loaded and next bubble, a free swap and the shots-left counter),
-   6 the powerup bar. The dragon blinks now and then, and hops for joy after every shot. Figma: "Gameplay" frames,
+   6 the powerup bar, 7 the banner. The dragon blinks now and then, and hops for joy after every shot. Figma: "Gameplay" frames,
    built from Game/Top bar, Game/Egg bar, Bubble, Game/Shooter, Game/Hint, Game/Powerup slot (State=Owned | Locked | Armed | Dim;
-   Glow), Badge. */
+   Glow), Badge, BannerAd. */
 import { html, useEffect, useLayoutEffect, useRef, useState } from "../../vendor/htm-preact.js";
 import { useStore } from "../core/store.js";
 import { save } from "../core/save.js";
@@ -13,7 +13,7 @@ import { sound } from "../core/sound.js";
 import { track } from "../core/analytics.js";
 import { game } from "../game/engine.js";
 import * as B from "../game/board.js";
-import { IconButton, CoinCapsule, Bubble, Badge, Icon } from "../ui/kit.js";
+import { IconButton, CoinCapsule, Bubble, BannerAd, Badge, Icon } from "../ui/kit.js";
 import { Dragon, Egg, PowerupIcon } from "../ui/art.js";
 
 export const POWERUPS = [
@@ -24,7 +24,7 @@ export const POWERUPS = [
   { id: "plus10", name: "+10 bubbles", get hint() { const c = config.get(); return `Adds ${c.plus10Bubbles} bubbles when ${c.plus10At} or fewer are left.`; } },
 ];
 const TEACH = {
-  aim: null,   // the matching example (Tutorial below)
+  aim: null,   // the tutorial hand (Tutorial below)
   chains: { title: "Chains!", text: "Hit a chained bubble twice with its colour to free it." },
   rocks: { title: "Rocks!", text: "Nothing pops a rock. Pop what holds it up to drop it." },
 };
@@ -36,8 +36,8 @@ function TopBar() {
   useStore(save);
   return html`<header class="game-top">
     <${IconButton} icon="pause" label="Pause" onClick=${pause} />
-    <h1 class="lvl t-extrabold-24">Level ${game.level.n}${game.level.hard && html` <b class="hard t-bold-11">HARD</b>`}</h1>
-    <${CoinCapsule} coins=${save.coins} pill />
+    <h1 class="lvl t-extrabold-20">Level ${game.level.n}${game.level.hard && html` <b class="hard t-bold-11">HARD</b>`}</h1>
+    <${CoinCapsule} coins=${save.coins} pill=${false} />
   </header>`;
 }
 
@@ -45,11 +45,9 @@ function TopBar() {
     one pops and sparkles */
 function EggBar() {
   const at = config.get().eggRescue;
-  const target = game.eggsInReach;
-  const need = target ? game.shotsForEgg(target - 1) : 0;
   const progress = Math.round(game.cleared * 100);
   return html`<div class="egg-hud" role="img" aria-label=${`${progress}% cleared, ${game.eggsInReach} eggs in reach`}>
-    <div class="egg-hud-label t-bold-14"><span>${need ? `Finish with ${need}+ shots for ${target} eggs` : "Clear the board to rescue an egg"}</span><span>${progress}%</span></div>
+    <div class="egg-hud-label t-bold-14"><span>Egg rescue</span><span>${progress}%</span></div>
     <div class="egg-bar">
       <span class="bar"><i style=${`width:${game.cleared * 100}%`}></i></span>
       ${at.map((x, i) => html`<span class=${"bar-egg" + (game.rescued > i ? " got" : "")} style=${`left:${x * 100}%`}><${Egg} state=${game.inReach(i) ? "lit" : "grey"} tint=${["r", "y", "b"][i]} />${game.rescued > i && html`<i class="glint" aria-hidden="true"></i>`}</span>`)}
@@ -61,12 +59,9 @@ function Guide() {
   if (!game.guide) return null;
   const pts = game.guide.pts.map((p) => `${p.x},${p.y}`).join(" ");
   const fire = game.armed === "fire", end = game.guide.cell;
-  const colour = end && game.armed === "rainbow" ? B.rainbowColor(game.board, end.r, end.c) : game.current;
-  const match = end && colour && game.armed !== "mega" && B.cluster(game.board, end.r, end.c, colour).length >= 3;
   return html`<svg class=${"guide" + (fire ? " fire" : "")} width=${B.BOARD_W} height="100%" aria-hidden="true">
     <polyline points=${pts} />
-    ${game.guide.pts.slice(1, -1).map((point) => html`<circle class="bank" cx=${point.x} cy=${point.y} r="6" />`)}
-    ${end && !fire && html`<circle class=${`ghost b-${colour}${match ? " match" : ""}`} cx=${B.cx(end.r, end.c)} cy=${B.cy(end.r)} r=${B.R - 2} />`}
+    ${end && !fire && html`<circle class="ghost" cx=${B.cx(end.r, end.c)} cy=${B.cy(end.r)} r=${B.R - 2} />`}
   </svg>`;
 }
 
@@ -75,12 +70,7 @@ function Fx() {
     if (f.kind === "beam") return html`<svg key=${f.id} class="fx-beam" width=${B.BOARD_W} height="100%" aria-hidden="true"><polyline points=${f.pts.map((p) => `${p.x},${p.y}`).join(" ")} /></svg>`;
     if (f.kind === "blast") return html`<i key=${f.id} class="fx-blast" style=${`left:${f.x}px;top:${f.y}px`}></i>`;
     if (f.kind === "crack" || f.kind === "unchain") return html`<i key=${f.id} class=${"fx-" + f.kind} style=${`left:${f.x}px;top:${f.y}px`}></i>`;
-    const drift = Math.sin(f.x + f.y) * 45;
-    const style = `left:${f.x - B.R}px;top:${f.y - B.R}px;--delay:${f.delay}ms;--dx:${drift}px`;
-    return html`<span key=${f.id} class=${`impact b-${f.color}`} style=${style}>
-      <i class=${`bubble b-${f.color} fx-${f.kind}`}></i>
-      ${f.kind === "pop" && html`<i class="spray"></i>`}
-    </span>`;
+    return html`<i key=${f.id} class=${`bubble b-${f.color} fx-${f.kind}`} style=${`left:${f.x - B.R}px;top:${f.y - B.R}px;animation-delay:${f.delay}ms;--dx:${((f.x * 7) % 40) - 20}px`}></i>`;
   });
 }
 
@@ -108,7 +98,7 @@ function Shooter({ onSwap }) {
       ${game.armed === "fire" && html`<i class="flame-ball" aria-hidden="true"></i>`}
     </div>
     ${game.next && html`<button class="next-bubble" aria-label="Swap the loaded and next bubble" onClick=${onSwap} disabled=${!canSwap}>
-      <${Bubble} v=${game.next} x=${27} y=${19} cls="mini" />
+      <${Bubble} v=${game.next} x=${0} y=${0} cls="mini" />
       <span class="next-label t-bold-11"><${Icon} name="swap" />Swap</span>
     </button>`}
     <div class=${"counter" + (low ? " low" : "")}><b class="t-extrabold-24 outlined-soft">${game.shots}</b><span class="t-bold-11">Shots left</span></div>
@@ -118,9 +108,8 @@ function Shooter({ onSwap }) {
 function ColorPicker() {
   if (!game.picker) return null;
   const on = B.colorsOn(game.board);
-  const names = { r: "Red", b: "Blue", g: "Green", y: "Yellow", p: "Purple", o: "Orange" };
-  return html`<div class="picker" role="dialog" aria-label="Pick a colour" style=${`left:${game.launcher.x}px;top:${game.launcher.y - 156}px`}>
-    ${on.map((c) => html`<button class="pick" aria-label=${names[c]} aria-pressed=${c === game.current} onClick=${() => game.pickColor(c)}><${Bubble} v=${c} x=${22} y=${22} /></button>`)}
+  return html`<div class="picker" role="dialog" aria-label="Pick a colour" style=${`left:${game.launcher.x}px;top:${game.launcher.y - 86}px`}>
+    ${on.map((c) => html`<button class="pick" aria-label=${"Colour " + c} onClick=${() => game.pickColor(c)}><${Bubble} v=${c} x=${0} y=${0} /></button>`)}
   </div>`;
 }
 
@@ -140,9 +129,9 @@ function PowerupBar() {
         aria-label=${`${p.name}, ${detail}`} aria-pressed=${owned && p.id !== "plus10" && p.id !== "swap" ? armed : undefined}
         aria-expanded=${p.id === "swap" && owned ? armed : undefined}>
       <${PowerupIcon} kind=${p.id} />
-      ${locked ? html`<span class="unlock-at t-bold-11">Lv. ${pu[p.id].unlock}</span>` : capped ? html`<${Badge} cls="pu-badge lock"><${Icon} name="lock" /></${Badge}>` :
+      ${locked || capped ? html`<${Badge} cls="pu-badge lock"><${Icon} name="lock" /></${Badge}>` :
         armed ? html`<${Badge} cls="pu-badge ready"><${Icon} name="check" /></${Badge}>` :
-        html`<${Badge} cls="pu-badge">${owned || "+"}</${Badge}>`}
+        html`<${Badge} cls="pu-badge">${owned}</${Badge}>`}
     </button>`;
   })}</nav>`;
 }
@@ -150,10 +139,8 @@ function PowerupBar() {
 /** Level 1: matching and aiming basics until the first shot */
 function Tutorial() {
   return html`<div class="tutorial" aria-live="polite">
-    <div class="tip">
-      <span class="example" aria-hidden="true">${[0, 1, 2].map((i) => html`<${Bubble} v=${game.current} x=${20 + i * 40} y=${20} />`)}</span>
-      <div><b class="t-extrabold-20">Match 3 to pop</b><p class="t-bold-14">Drag to aim. Release to shoot.</p></div>
-    </div>
+    <div class="hand" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M18 44c-4-4-9-10-10-14-1-3 2-5 5-3l4 4V10a3 3 0 0 1 6 0v12l1-4a3 3 0 0 1 6 1l1-1a3 3 0 0 1 5 2l1 1a3 3 0 0 1 5 2v9c0 6-3 10-6 12z" /></svg></div>
+    <p class="tip"><b class="t-extrabold-16">Match 3 bubbles of the same colour</b><span class="t-bold-14">Drag to aim. Release to shoot.</span></p>
   </div>`;
 }
 
@@ -286,19 +273,20 @@ export function Game({ params, nav }) {
     <div class="arena" ref=${arena}>
       <div class="playfield" ref=${field} tabIndex="0" role="group" aria-label="Left and right to aim, Space to shoot, S to swap" style=${`height:${100 / game.zoom}%;transform:scale(${game.zoom})`} onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerLeave=${leave}
           onPointerCancel=${cancel} onLostPointerCapture=${cancel}>
-        <div class=${"board" + (shake ? " shake-" + (shake % 2) : "")}>
-          ${B.cells(game.board).map((q) => html`<${Bubble} key=${q.r + "," + q.c} v=${q.v} x=${q.x} y=${q.y} style=${`--arrival:${game.fired ? 0 : q.r * 24}ms`} />`)}
+        <div class=${"board" + (shake ? " shake-" + (shake % 2) : "")} key=${"b" + shake}>
+          ${B.cells(game.board).map((q) => html`<${Bubble} key=${q.r + "," + q.c} v=${q.v} x=${q.x} y=${q.y} />`)}
         </div>
-
+        <i class="board-edge" style=${`top:${(game.maxRow || B.MAX_ROW) * B.ROW_H + B.D + 4}px`} aria-hidden="true"></i>
         <${Guide} />
         <${Fx} />
         <${Shot} />
         <${Shooter} onSwap=${() => game.swap()} />
         <${ColorPicker} />
         ${tutorial && html`<${Tutorial} />`}
-        ${hint && game.angle == null && !game.picker && !game.armed && html`<${Hint} ...${hint} onClose=${() => setHint(null)} />`}
+        ${hint && html`<${Hint} ...${hint} onClose=${() => setHint(null)} />`}
       </div>
     </div>
     <${PowerupBar} />
+    <${BannerAd} />
   </div>`;
 }

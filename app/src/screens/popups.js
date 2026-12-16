@@ -48,7 +48,6 @@ function LevelComplete() {
   const [coins, setCoins] = useState(game.coinsWon * (doubled ? 2 : 1)), [landed, setLanded] = useState(0);
   const won = game.eggsWon, [eggs, setEggs] = useState(still || reducedMotion() ? won : 0), [eggLanded, setEggLanded] = useState(0);
   const n = game.level.n;
-  const showDouble = config.get().simulateServices && config.get().doubleCoins && !doubled;
   // as it opens, the eggs the level gave lift off the Egg rescue bar behind it and fly into its egg, which counts up as they land
   useEffect(() => {
     if (!won || eggs >= won) return;
@@ -83,15 +82,15 @@ function LevelComplete() {
       <${Reward} icon=${html`<${Coin} />`} amount=${"+" + coins} cls=${"coins-won" + (landed ? " land-" + (landed % 2) : "")} />
     </div>
     <div class="popup-actions">
-      ${showDouble && html`<${Button} kind="primary" ad onClick=${double}>x2 coins</${Button}>`}
-      <${Button} kind=${showDouble ? "secondary" : "primary"} size=${showDouble ? "small" : "large"} onClick=${leave}>Continue</${Button}>
+      ${config.get().doubleCoins && !doubled && html`<${Button} kind="primary" ad onClick=${double}>x2 coins</${Button}>`}
+      <${Button} kind=${doubled ? "primary" : "secondary"} size=${doubled ? "large" : "small"} onClick=${leave}>Continue</${Button}>
     </div>
   </${Popup}>`;
 }
 
 /** You failed!: the sad dragon; the buttons below are the popup's own */
 function Failed({ text, children }) {
-  return html`<${Popup} title="Out of shots" plain cls="lost">
+  return html`<${Popup} title="YOU FAILED!" plain cls="lost">
     <div class="lost-art">
       <${Dragon} mood="sad" />
     </div>
@@ -114,10 +113,10 @@ function Continue() {
     track("level_failed_action", { level: game.level.n, choice: "coins" }); track("resource_sink", { resource: "coins", amount: price, sink: "continue" });
     game.addShots(k, "continue");
   };
-  return html`<${Failed} text=${`Keep playing with ${k} more shots?`}>
-    ${cfg.simulateServices && html`<${Button} kind="primary" ad wide onClick=${byAd} label=${`Continue: ${k} more bubbles for an ad`}
-      lead=${html`<span class="more-lead"><${PowerupIcon} kind="plus10" /><b class="t-bold-20 outlined">+${k}</b></span>`}>Continue</${Button}>`}
-    <${Button} kind=${cfg.simulateServices ? "secondary" : "primary"} size=${cfg.simulateServices ? "small" : "large"} disabled=${save.coins < price} onClick=${byCoins} label=${`Continue: ${k} more bubbles for ${price} coins`}
+  return html`<${Failed} text=${`Out of bubbles! Get ${k} more?`}>
+    <${Button} kind="primary" ad wide onClick=${byAd} label=${`Continue: ${k} more bubbles for an ad`}
+      lead=${html`<span class="more-lead"><${PowerupIcon} kind="plus10" /><b class="t-bold-20 outlined">+${k}</b></span>`}>Continue</${Button}>
+    <${Button} kind="secondary" size="small" disabled=${save.coins < price} onClick=${byCoins} label=${`Continue: ${k} more bubbles for ${price} coins`}
       lead=${html`<${Coin} />`}>${price}</${Button}>
     <div class="action-row">
       <${Button} kind="secondary" size="small" icon="home" label="Give up and go to the journey map" onClick=${() => giveUp("home")} />
@@ -130,7 +129,7 @@ function Continue() {
 function LevelFailed() {
   const again = () => onward("afterFail", game.restart);
   const home = () => onward("afterFail", returnToMap);
-  return html`<${Failed} text="Try a bank shot to reach the bubbles at the top.">
+  return html`<${Failed} text="Try again: no lives needed.">
     <${Button} kind="primary" wide icon="restart" onClick=${again}>Restart</${Button}>
     <${Button} kind="secondary" size="small" icon="home" onClick=${home}>Home</${Button}>
   </${Failed}>`;
@@ -150,20 +149,20 @@ function Toggles({ shapes }) {
 /** the version and build at a popup's foot; in Settings it is the way to the debug panel (tap it 5 times), elsewhere only words */
 const Version = ({ onClick, taps = 0 }) => {
   const text = "0.1 · " + build.id + (taps ? " · " + (5 - taps) : "");
-  return onClick ? html`<button class="version t-bold-14" onClick=${onClick}>${text}</button>` : html`<p class="version t-bold-14">${text}</p>`;
+  return onClick ? html`<button class="version t-bold-20" onClick=${onClick}>${text}</button>` : html`<p class="version t-bold-20">${text}</p>`;
 };
 
 // ---- Pause: the toggles, Restart, Home (asks first: Exit?); X keeps playing ----
 function Pause() {
   const restart = () => { sound.tap(); failLevel("quit"); close(); game.restart(); };
   return html`<${Popup} title="Pause" onClose=${close}>
-    <${Toggles} shapes />
+    <${Toggles} />
     <${Divider} />
     <div class="popup-actions roomy">
-      <${Button} onClick=${close}>Resume</${Button}>
       <${Button} kind="secondary" icon="restart" wide onClick=${restart}>Restart</${Button}>
       <${Button} kind="secondary" icon="home" wide onClick=${() => { sound.tap(); popups.open("exit"); }}>Home</${Button}>
     </div>
+    <${Version} />
   </${Popup}>`;
 }
 
@@ -192,7 +191,7 @@ function BuyPowerup() {
     if (game.powerupAdsLeft <= 0 || !(await ads.rewarded("powerup"))) return;
     game.powerupAds++; save.give(id); track("resource_source", { resource: id, amount: 1, source: "ad" }); close();
   };
-  const short = save.coins < price, videos = config.get().simulateServices ? game.powerupAdsLeft : 0;
+  const short = save.coins < price, videos = game.powerupAdsLeft;
   return html`<${Popup} title=${p.name} onClose=${close} top=${html`<${Dragon} mood="idle" />`} cls="has-top">
     <${Reward} icon=${html`<${PowerupIcon} kind=${id} />`} amount="+1" cls="big" />
     <p class="popup-text t-bold-20">${p.hint}</p>
@@ -200,7 +199,7 @@ function BuyPowerup() {
       <${Button} kind="primary" disabled=${short} onClick=${buy} label=${`Buy ${p.name} for ${price} coins`} lead=${html`<${Coin} />`}>${price}</${Button}>
       ${short && videos > 0 && html`<${Button} kind="secondary" size="small" ad onClick=${byAd}>Get 1 free</${Button}>
         <p class="popup-note t-bold-14">${videos} free ${videos === 1 ? "video" : "videos"} left this level</p>`}
-      ${short && videos <= 0 && html`<p class="popup-note t-bold-14">Earn ${price - save.coins} more coins by clearing levels.</p>`}
+      ${short && videos <= 0 && html`<p class="popup-note t-bold-14">No free videos left this level. Win coins to buy more.</p>`}
     </div>
   </${Popup}>`;
 }
@@ -245,8 +244,8 @@ function ChestOpen() {
         </div>`)}</div>
         <${Chest} open cls="chest-hero" />
         <div class="popup-actions">
-          ${config.get().simulateServices && !twice && html`<${Button} kind="primary" ad onClick=${double}>Double</${Button}>`}
-          <${Button} kind=${config.get().simulateServices ? "secondary" : "primary"} size=${config.get().simulateServices ? "small" : "large"} onClick=${() => claim(twice ? 2 : 1)}>Collect</${Button}>
+          ${!twice && html`<${Button} kind="primary" ad onClick=${double}>Double</${Button}>`}
+          <${Button} kind="secondary" size="small" onClick=${() => claim(twice ? 2 : 1)}>Continue</${Button}>
         </div>`}
   </${Popup}>`;
 }
@@ -280,37 +279,25 @@ function Settings() {
     <${Toggles} shapes />
     <${Divider} />
     <div class="popup-actions legal">
-      <${Button} kind="primary" size="long" onClick=${() => legal("rules")}>How to play</${Button}>
-      <${Button} kind="secondary" size="long" onClick=${() => legal("storage")}>Saved progress</${Button}>
-      ${Object.keys(config.get().legal).filter((key) => config.get().legal[key]).map((key) =>
-        html`<${Button} kind="secondary" size="long" onClick=${() => legal(key)}>${LEGAL[key].title}</${Button}>`)}
+      <${Button} kind="secondary" size="long" onClick=${() => legal("terms")}>Terms and conditions</${Button}>
+      <${Button} kind="secondary" size="long" onClick=${() => legal("privacy")}>Privacy policy</${Button}>
+      <${Button} kind="secondary" size="long" onClick=${() => legal("consent")}>Consent form</${Button}>
     </div>
     <${Version} onClick=${tapVersion} taps=${taps} />
   </${Popup}>`;
 }
 
-// Locally available help. Legal links appear only when the publisher supplies a URL.
+// ---- the legal pages and the consent form: the store build links them (config.legal) or shows the ad partner's consent form ----
 const LEGAL = {
-  terms: { title: "Terms and conditions" },
-  privacy: { title: "Privacy policy" },
-  consent: { title: "Consent form" },
-  rules: { title: "How to play", text: [
-    "Drag to aim and release to shoot. Drag back down to cancel. Tap Swap to switch colours for free.",
-    "Match 3 or more of one colour. Aim off the walls to cut groups loose from above.",
-    "Use the arrow keys to aim, Space to shoot and S to swap. Hold Shift for fine aim.",
-    "Hit chains twice with their colour. Drop rocks by clearing their supports.",
-    "Clear the board for one egg. Save shots to earn up to three. Extra shots don’t count towards eggs.",
-  ] },
-  storage: { title: "Saved progress", text: [
-    "This browser saves your levels, coins, boosters and settings on this device.",
-    "Clearing site data removes your progress. Private browsing can erase it when you close the window.",
-  ] },
+  terms: { title: "Terms and conditions", text: "The terms of use will be linked here before the game launches." },
+  privacy: { title: "Privacy policy", text: "The privacy policy will be linked here before the game launches." },
+  consent: { title: "Consent form", text: "The ad partner’s consent form opens here, where you choose how your data is used for ads." },
 };
 function Legal() {
-  const page = LEGAL[popups.data.kind];
+  const page = LEGAL[popups.data.kind] || LEGAL.terms;
   const back = () => popups.open("settings");
   return html`<${Popup} title=${page.title} small onClose=${back}>
-    ${page.text.map((line) => html`<p class="popup-text t-extrabold-16">${line}</p>`)}
+    <p class="popup-text t-bold-20">${page.text}</p>
     <div class="popup-actions"><${Button} kind="primary" onClick=${back}>OK</${Button}></div>
   </${Popup}>`;
 }

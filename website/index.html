@@ -153,7 +153,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
     <ol class="steps">
       <li><b>1</b><h3>Aim and shoot</h3><p>Drag to aim: the dotted line bounces off the walls. Let go to shoot. Tap Swap to switch the two bubbles.</p></li>
       <li><b>2</b><h3>Match three</h3><p>Three or more of a colour touching pop. Bubbles left hanging fall and count as cleared.</p></li>
-      <li><b>3</b><h3>Rescue the eggs</h3><p>Clear the board with shots to spare to rescue all three eggs. After level 5, collect 25 eggs to open the Egg Chest.</p></li>
+      <li><b>3</b><h3>Rescue the eggs</h3><p>Clear the board with shots to spare to rescue all three eggs. They fill the Egg Chest; every 10 wins in a row earn a powerup.</p></li>
       <li><b>4</b><h3>Powerups</h3><p>Swap colour, Rainbow bubble, Fire breath, Mega bubble and +10 bubbles unlock as you go. Chains and rocks come later.</p></li>
     </ol>
   </div></section>
@@ -170,9 +170,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
 <li><a href="app/?frame=home-first"><b>Journey map - First time</b><span>The journey map on a first launch: level 1, no coins yet, the Egg Chest still locked.</span></a></li>
 <li><a href="app/?frame=home"><b>Journey map</b><span>The journey map on level 12: the gold bubble, the Egg Chest filling.</span></a></li>
 <li><a href="app/?frame=home-end"><b>Journey map - Last level</b><span>The top of the map: the last level, with the levels won below it, each with its eggs.</span></a></li>
-<li><a href="app/?frame=home-done"><b>Journey map - All levels won</b><span>The total eggs rescued and a shortcut to replay the first level with missing eggs.</span></a></li>
-<li><a href="app/?frame=settings"><b>Popup - Settings</b><span>Controls for sound, music, vibration and shapes, plus instructions and saved progress.</span></a></li>
-<li><a href="app/?frame=legal"><b>Popup - How to play</b><span>The rules and keyboard controls. OK and Close return to Settings.</span></a></li>
+<li><a href="app/?frame=home-done"><b>Journey map - All levels won</b><span>Every level won, each with its eggs: no gold bubble and no dragon; PLAY plays the last level again.</span></a></li>
+<li><a href="app/?frame=settings"><b>Popup - Settings</b><span>Sound, music, vibration, shapes on bubbles, the legal pages, and the version (tap it for the debug panel).</span></a></li>
+<li><a href="app/?frame=legal"><b>Popup - Legal page</b><span>From Settings: Terms and conditions, Privacy policy or the Consent form, until the store build links them. One layout where only the title and text change; the frame shows Terms and conditions. OK and X go back to Settings.</span></a></li>
 </ul>
 <h3>Gameplay</h3>
 <ul class="frames">
@@ -190,11 +190,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
 </ul>
 <h3>Popups</h3>
 <ul class="frames">
-<li><a href="app/?frame=complete"><b>Popup - You won!</b><span>The dragon cheers above the pink ribbon. Eggs and coins appear beneath the level number. Continue returns to the map. The design preview also shows the double-coin option.</span></a></li>
-<li><a href="app/?frame=complete-doubled"><b>Popup - You won! - Coins doubled</b><span>After the simulated video, the coins double and the yellow Continue button returns to the map.</span></a></li>
-<li><a href="app/?frame=continue"><b>Popup - Out of shots</b><span>Spend coins for five more shots, restart or go home. The design preview also shows the video option.</span></a></li>
-<li><a href="app/?frame=failed"><b>Popup - Try again</b><span>Restart the level or return to the map.</span></a></li>
-<li><a href="app/?frame=leave"><b>Popup - Pause</b><span>Change preferences, resume, restart or return home.</span></a></li>
+<li><a href="app/?frame=complete"><b>Popup - You won!</b><span>The dragon cheers on the ribbon: the eggs and the coins won; x2 coins with an ad, then Continue: back to the journey map, where the next level opens.</span></a></li>
+<li><a href="app/?frame=complete-doubled"><b>Popup - You won! - Coins doubled</b><span>After the x2 coins ad: the coins twice, and Continue is the only button, now the yellow one.</span></a></li>
+<li><a href="app/?frame=continue"><b>Popup - You failed! - Continue</b><span>Out of bubbles: +5 bubbles by ad or for coins; Home or Restart give up.</span></a></li>
+<li><a href="app/?frame=failed"><b>Popup - You failed!</b><span>Given up: Restart (free) or Home.</span></a></li>
+<li><a href="app/?frame=leave"><b>Popup - Pause</b><span>Sound, music and vibration; Restart or Home; X keeps playing.</span></a></li>
 <li><a href="app/?frame=exit"><b>Popup - Exit?</b><span>Home from Pause asks first: leaving counts as a fail. Cancel or Leave game.</span></a></li>
 <li><a href="app/?frame=buy"><b>Popup - Buy powerup</b><span>A powerup with none left: buy one for coins.</span></a></li>
 <li><a href="app/?frame=buy-short"><b>Popup - Buy powerup - Short of coins</b><span>Too few coins to buy it: the price is greyed, and Get 1 free gives one for a video, two a level (how many are left shows under it).</span></a></li>
@@ -209,7 +209,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: 
 </ul>
 <h3>Shop</h3>
 <ul class="frames">
-<li><a href="app/?frame=shop"><b>Shop - Store preview</b><span>The design preview includes simulated bundles and video rewards. Regular play uses a daily gift and booster packs for coins.</span></a></li>
+<li><a href="app/?frame=shop"><b>Shop</b><span>One list, as Royal Match&#x27;s: the one-time Starter pack, the free video, the bundles, the coin packs, the boosters. Opened from the plus on the map&#x27;s coins.</span></a></li>
 <li><a href="app/?frame=shop-coins"><b>Shop - Coins</b><span>Further down: the six coin packs as rows, each with its bonus over the first, then the boosters for coins.</span></a></li>
 </ul>
 <!-- @/frames -->

@@ -19,42 +19,40 @@
 
    tools/build.py --check checks every level: rows of 9 and 8, known cells, colours from its own, nothing hanging loose at the start, and no
    rock in the top row (the ceiling would hold it for ever, and the board could never be cleared). */
+const F9 = "*********", F8 = "********";
+const full = (n) => Array.from({ length: n }, (_, i) => (i % 2 ? F8 : F9));
 
 export const LEVELS = [
-  // Broad groups, two hanging wings, then a new colour separating the supports.
-  { colors: "rgb", shots: 14, teach: "aim", rows: ["rrrgggrrr", "rrggggrr", "bbggrggbb", "bbgrrgbb", ".bbrrrbb.", "...rr..."] },
-  { colors: "rgb", shots: 15, rows: ["gggbbbggg", "ggb..bgg", "rrb...brr", "brr..rrb", "bbb...bbb", ".gg..gg."] },
-  { colors: "rgby", shots: 15, teach: "swap", rows: ["rrrbbbggg", "rrybbygg", ".yy...yy.", ".gg..rr.", "..gbbbr..", "...bb..."] },
-  { colors: "rgby", shots: 17, rows: ["bbbyyyrrr", "byyggyyr", "ygygggyby", "gg.rr.bb", "rrg...gbb", "rrg..gbb"] },
-  { colors: "rgby", shots: 19, rows: ["rrygggyrr", "ryyggyyr", ".bbryrbb.", ".bbrrbb.", "..gyyyg..", "..gggg..", "....b...."] },
-  // Cut narrow bridges, use the side walls and open the central channel.
-  { colors: "rgby", shots: 18, teach: "rainbow", rows: ["ggbrrrbgg", "gbbyybbg", ".rryyyrr.", ".grbbrg.", "..gbbbg..", "..gyyg..", "...rrr..."] },
-  { colors: "rgbyo", shots: 22, rows: ["yyggrbboo", "oyg..bro", "oo.....rr", "gg....bb", ".gg...bb.", ".ry..yo.", ".rryyyoo."] },
-  { colors: "rgbyo", shots: 20, teach: "plus10", rows: ["rr.bb.yy.", "r.bb.yy.", "gg.oo.rr.", "g.oo.rr.", "oo.gg.bb.", "o.gg.bb.", "yy.rr.gg."] },
-  { colors: "rgbyo", shots: 22, rows: ["..brrrb..", ".bbggbb.", "yyggoggyy", "yyooooyy", ".rrbgbrr.", "..bbgb..", "...ggg..."] },
-  { colors: "rgbyo", shots: 26, teach: "fire", rows: ["bbogggobb", "booyyoob", "ggyyryygg", "grrbbrrg", "oobbybboo", "ooryyroo", ".rrgggrr."] },
-  { colors: "rgbyo", shots: 22, hard: true, rows: ["rbbgrgooy", "ryggooyy", ".yyborbb.", ".rboogr.", "rrg...goo", "bgg..gyo", "bb.....yy"] },
-  { colors: "rgbyo", shots: 23, rows: ["rr.gg.bb.", "rygggybb", "yyborobyy", "ybboobby", ".ggrrrgg.", "..grrg..", "...ooo..."] },
-  { colors: "rgbyo", shots: 23, rows: ["bbrr.yygg", "boorybbg", "goo...bbr", "gg....rr", "yyg...orr", "bygooorb", ".bbgggbb."] },
-  { colors: "rgbyo", shots: 33, eggs: [0, 0.1, 0.25], teach: "mega", rows: ["yybogobyy", "ybbggbby", "rrogygorr", "rboyyobr", "gbooroobg", "ggyrrygg", ".yybbbyy.", "...bb..."] },
-  // Chains anchor hanging islands. Break them in pairs or bypass the outer groups.
-  { colors: "rgbyo", shots: 23, teach: "chains", rows: ["gggoooggg", "gyyooyyg", ".yyrrryy.", ".bbrrbb.", "..b.R.b..", "..orro..", "..oo.oo.."] },
-  { colors: "rgbyo", shots: 34, eggs: [0, 0.1, 0.25], rows: ["yyggoggyy", "ybroorby", "bbrr.rrbb", "bYg..gYb", "gyg...gyg", "oog..goo", ".rr...rr."] },
-  { colors: "rgbyop", shots: 26, rows: ["ppyygyypp", "pggooggp", "bbgo.ogbb", "brg..grb", ".rrppprr.", ".ybppby.", "..bbobb..", "...oo..."] },
-  { colors: "rgbyop", shots: 25, rows: ["rrryyybbb", "rRyyYbbB", "ggg...ppp", "gg....pp", "ooo...rrr", "yob..pgy", "yybb.ppgg"] },
-  { colors: "rgbyop", shots: 33, eggs: [0, 0.1, 0.25], hard: true, rows: ["pggoboyyr", "ppobbror", "yrPo.oGbb", "yrr..ggb", ".bbyoypp.", ".gbyyop.", ".ggR.ooy.", "..rr.yy."] },
-  { colors: "rgbyop", shots: 32, eggs: [0, 0.1, 0.25], rows: ["gg.rrr.gg", "gyyppyyg", "bbyP.Pybb", ".roogor.", "..rooor..", ".bbggbb.", ".yyrpryy.", "...rr..."] },
-  { colors: "rgbyop", shots: 29, rows: ["yggpprrbb", "yypproob", "..bbrryoo", "..gbbryy", ".ggoyyp..", "ppoogg..", "brPgg....", "brr....."] },
-  { colors: "rgbyop", shots: 36, eggs: [0, 0.1, 0.25], rows: ["boppgppob", "booyyoob", ".rrybyrr.", "..RbbR..", ".ggpypgg.", "ggppyybb", "rryo.orbb", "yyoo.orr"] },
-  { colors: "rgbyop", shots: 38, eggs: [0, 0.1, 0.25], rows: ["ggrrooyyb", "gBppbbYb", ".bpyybgg.", ".roYYog.", "rrogggopp", "bpGooGrb", "bbp...rrb"] },
-  { colors: "rgbyop", shots: 32, eggs: [0, 0.1, 0.25], hard: true, rows: ["ppyygborr", "porggbbr", "ooryPyggo", ".ryppog.", ".bbRrooy.", "ggbrrbyy", "gppoobyrr", "pyo..yyr"] },
-  // Rocks fall only when their supports disappear. Cut above the stone shelves.
-  { colors: "rgbyop", shots: 30, teach: "rocks", rows: ["gggpppyyy", "gbbppbby", ".bbrrrbb.", ".xr..rx.", ".oo...oo.", ".gy..yg.", ".ggy.yygg"] },
-  { colors: "rgbyop", shots: 39, eggs: [0, 0.1, 0.25], rows: ["rrggpggrr", "ryyppyyr", "oyxxbxxyo", "oobbbboo", ".ppgggpp.", ".rgoogr.", ".rrooorr.", "..yyyy.."] },
-  { colors: "rgbyop", shots: 34, eggs: [0, 0.1, 0.25], rows: ["bbryyyrgg", "brRxxRrg", ".oogpgoo.", ".ggppgg.", "rrxbybxrr", "rybbbyyr", ".yyooopp.", "..goog.."] },
-  { colors: "rgbyop", shots: 41, eggs: [0, 0.1, 0.25], rows: ["rr.bb.oyy", "pprbgooy", "pxrgggyxb", "ggR..Ybb", ".ggy.yyoo", ".boxxop.", "bboppporr", "byy..yyr"] },
-  { colors: "rgbyop", shots: 35, eggs: [0, 0.1, 0.25], hard: true, rows: ["ogpprggby", "oYppogBy", "yyxrroxbb", "gbrryopp", ".bgYyBpg.", "bggxxbgg", "rrpo.obyy", "rpp..ooy"] },
-  { colors: "rgbyop", shots: 48, eggs: [0, 0.1, 0.25], hard: true, rows: ["rrpygypbb", "rgPxxPgb", "oggypybbo", "oYbppbRo", "yyxgggxrr", "bpgoogpy", "bbroooyyp", ".rrbbpp."] },
+  { colors: "rgb", shots: 34, teach: "aim", rows: ["rrrgggbbb", "rrgggbbb", "bbbrrrggg", "bbrrrggg"] },
+  { colors: "rgb", shots: 36, rows: full(4) },
+  { colors: "rgby", shots: 42, teach: "swap", rows: full(4) },
+  { colors: "rgby", shots: 42, rows: ["****.****", "***..***", "***...***", "**...***", "***...***"] },
+  { colors: "rgby", shots: 44, rows: full(5) },
+  { colors: "rgby", shots: 44, teach: "rainbow", rows: [F9, F8, ".*******.", ".******.", "..*****..", "..****.."] },
+  { colors: "rgbyo", shots: 48, rows: full(5) },
+  { colors: "rgbyo", shots: 48, teach: "plus10", rows: ["rr.bb.yy.", "r.bb.yy.", "rr.bb.yy.", "r.bb.yy.", "oo.gg.rr.", "o.gg.rr."] },
+  { colors: "rgbyo", shots: 50, rows: full(6) },
+  { colors: "rgbyo", shots: 50, teach: "fire", rows: ["rbrbrbrbr", "yoyoyoyo", "gogogogog", "brbrbrbr", "yryryryry"] },
+  { colors: "rgbyo", shots: 54, hard: true, rows: full(6) },
+  { colors: "rgbyo", shots: 50, rows: ["*.*.*.*.*", "********", F9, ".******.", "..*****..", "...**..."] },
+  { colors: "rgbyo", shots: 54, rows: full(6) },
+  { colors: "rgbyo", shots: 56, teach: "mega", rows: full(7) },
+  { colors: "rgbyo", shots: 54, teach: "chains", rows: [F9, "***RR***", "****B****", "**G..G**", F9] },
+  { colors: "rgbyo", shots: 56, rows: [F9, "*Y****Y*", F9, "**O**O**", F9, F8] },
+  { colors: "rgbyop", shots: 58, rows: full(6) },
+  { colors: "rgbyop", shots: 58, rows: ["rrryyybbb", "rRyyYbbB", "ggg...ppp", "gG....pP", "ooo...rrr"] },
+  { colors: "rgbyop", shots: 62, hard: true, rows: full(7) },
+  { colors: "rgbyop", shots: 62, rows: [F9, "**P**P**", "*G*****G*", F8, "**R***R**", F8, F9] },
+  { colors: "rgbyop", shots: 62, rows: full(7) },
+  { colors: "rgbyop", shots: 62, rows: ["*********", ".*******", "..*****..", ".*******", F9, F8] },
+  { colors: "rgbyop", shots: 64, rows: [F9, "*B*Y*R*G", F9, "*O*P*B*Y", F9, F8] },
+  { colors: "rgbyop", shots: 64, hard: true, rows: full(8) },
+  { colors: "rgbyop", shots: 62, teach: "rocks", rows: [F9, F8, "***x*x***", F8, "**x***x**", F8] },
+  { colors: "rgbyop", shots: 64, rows: [F9, "*x****x*", F9, "**x**x**", F9, F8, F9] },
+  { colors: "rgbyop", shots: 68, rows: [F9, "**RxxB**", F9, "*G*xx*Y*", F9, F8] },
+  { colors: "rgbyop", shots: 68, rows: full(8) },
+  { colors: "rgbyop", shots: 70, hard: true, rows: [F9, "xR****Bx", "***x*x***", "*Y****G*", F9, F8, F9, F8] },
+  { colors: "rgbyop", shots: 72, hard: true, rows: [F9, "*P*xx*O*", "**R***B**", "*x*YG*x*", F9, F8, F9, F8] },
 ].map((l, i) => ({ ...l, n: i + 1, seed: 7919 * (i + 1) }));
 
 export const level = (n) => LEVELS[Math.min(Math.max(1, n | 0), LEVELS.length) - 1];

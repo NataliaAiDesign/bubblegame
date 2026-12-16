@@ -1,5 +1,5 @@
 /* The components of ui/kit.js and ui/art.js: Bubble, Icon, Button, AdTag, IconButton, Close, CoinCapsule, Toggle, Divider, Badge,
-   and the sizes of the art. */
+   BannerAd, and the sizes of the art. */
 
 /* ---------- Bubble: a glossy sphere in three shades of its colour, a shine and a glint ---------- */
 .b-r { --l: var(--bubble-r-light); --m: var(--bubble-r-base); --d: var(--bubble-r-dark); }
@@ -11,22 +11,22 @@
 .bubble {
   position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%;
   background:
-    radial-gradient(ellipse 45% 23% at 57% 88%, var(--l), transparent 87%),
-    radial-gradient(circle at 40% 28%, var(--l), var(--m) 38%, var(--d) 74%, var(--m) 88%);
-  box-shadow: inset 0 1px 1px var(--p-alpha-white-70), inset 0 -1px 1px var(--l), inset 1px -3px 5px var(--p-alpha-black-25), 0 3px 5px var(--p-alpha-black-50);
+    radial-gradient(ellipse at 75% 86%, color-mix(in srgb, var(--l) 62%, transparent) 0%, transparent 40%),
+    radial-gradient(circle at 32% 24%, var(--l) 0 8%, var(--m) 52%, var(--d) 100%);
+  box-shadow: inset 0 0 0 1px var(--p-alpha-white-30), inset 0 -4px 6px var(--p-alpha-black-25), 0 3px 4px var(--p-alpha-black-25);
 }
 .bubble::before {
-  content: ""; position: absolute; left: 6px; top: 5px; width: 16px; height: 8px; border-radius: 50%;
-  background: linear-gradient(var(--p-white), var(--p-alpha-white-30));
-  transform: rotate(-34deg);
+  content: ""; position: absolute; left: 7px; top: 5px; width: 17px; height: 10px; border-radius: 50%;
+  background: linear-gradient(160deg, var(--p-alpha-white-70), var(--p-alpha-white-15));
+  transform: rotate(-32deg);
 }
 .bubble::after {
-  content: ""; position: absolute; right: 10px; top: 6px; width: 4px; height: 4px; border-radius: 50%;
+  content: ""; position: absolute; right: 8px; top: 9px; width: 5px; height: 5px; border-radius: 50%;
   background: var(--p-alpha-white-70);
 }
 /* rainbow: every colour, turning */
-.bubble.b-w { background: conic-gradient(from 0deg, var(--p-red-500), var(--p-orange-500), var(--p-yellow-500), var(--p-green-500), var(--p-blue-500), var(--p-purple-500), var(--p-red-500)); animation: rainbow-spin 2.4s linear infinite; }
-.bubble.b-w::before { animation: rainbow-spin 2.4s linear infinite reverse; }
+.bubble.b-w { background: conic-gradient(from 0deg, var(--p-red-500), var(--p-orange-500), var(--p-yellow-500), var(--p-green-500), var(--p-blue-500), var(--p-purple-500), var(--p-red-500)); animation: spin 2.4s linear infinite; }
+.bubble.b-w::before { animation: spin 2.4s linear infinite reverse; }
 /* mega: a big glowing one */
 .bubble.b-m { --l: var(--p-purple-300); --m: var(--p-purple-500); --d: var(--p-purple-700); box-shadow: 0 0 0 3px var(--p-yellow-300), 0 0 18px 6px var(--p-yellow-500), inset 0 -4px 6px var(--p-alpha-black-25); animation: throb .8s ease-in-out infinite; }
 /* rock */
@@ -44,7 +44,6 @@
 .shapes .b-g::after { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 .shapes .b-b::after { clip-path: circle(46%); }
 .shapes .b-p::after { clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); }
-@keyframes rainbow-spin { to { rotate: 360deg; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes throb { 50% { box-shadow: 0 0 0 3px var(--p-yellow-300), 0 0 26px 10px var(--p-yellow-500), inset 0 -4px 6px var(--p-alpha-black-25); } }
 
@@ -167,13 +166,13 @@ button.coins:active { transform: scale(.96); }
 .toggle-icon { width: 36px; height: 36px; stroke-width: 2.1; filter: drop-shadow(0 1.5px 1px var(--p-alpha-black-50)); }
 .toggle .track { position: relative; display: block; width: 56px; height: 28px; border-radius: 999px; background: var(--p-night-700); box-shadow: inset 0 1px 3.6px var(--p-alpha-black-50); transition: background var(--dur-base); }
 .toggle .track i {
-  position: absolute; top: 0; left: 0; width: 29px; height: 29px; border-radius: 50%; transform: translateX(-1px);
+  position: absolute; top: 0; left: 0; width: 29px; height: 29px; border-radius: 50%; transform: translateX(28px);
   background: linear-gradient(180deg, var(--p-red-500), var(--p-red-700));
   box-shadow: inset 0 -2px 1px var(--p-alpha-black-25), inset 0 1.5px 1px color-mix(in srgb, var(--p-white) 50%, transparent), 0 2px 3.6px var(--p-alpha-black-50);
   transition: transform var(--dur-base) var(--ease-spring);
 }
 .toggle.on .track { background: var(--p-purple-500); }
-.toggle.on .track i { transform: translateX(28px); background: linear-gradient(180deg, var(--p-lime-400), var(--p-lime-600)); }
+.toggle.on .track i { transform: translateX(-1px); background: linear-gradient(180deg, var(--p-lime-400), var(--p-lime-600)); }
 .toggle:active .track i { width: 32px; }
 
 /* ---------- Divider and Badge ---------- */
@@ -246,6 +245,9 @@ img.art.painted { display: block; object-fit: contain; -webkit-user-drag: none; 
 @keyframes dragon-sway { from { rotate: calc(var(--sway) * -1); } to { rotate: var(--sway); } }
 @keyframes blink { 0% { opacity: 0; } 44% { opacity: 1; } 46% { opacity: 0; } 89% { opacity: 1; } 91% { opacity: 0; } 93.5% { opacity: 1; } 95.5% { opacity: 0; } }
 .frame .dragon.alive > .painted, .frame .dragon .eyes-shut { animation: none; }
+
+/* ---------- BannerAd ---------- */
+.banner-ad { flex: none; display: grid; place-items: center; height: calc(50px + var(--safe-b)); padding-bottom: var(--safe-b); background: var(--p-glass-950); border-top: 1px solid var(--p-alpha-white-15); color: var(--p-ice-200); }
 
 /* ---------- the simulated ad ---------- */
 .ad-layer { position: absolute; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: var(--p-night-950); color: var(--p-white); }

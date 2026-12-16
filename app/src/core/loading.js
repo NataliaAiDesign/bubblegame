@@ -11,7 +11,7 @@ let markLaunched;
 export const launched = new Promise((resolve) => { markLaunched = resolve; });
 export const launchDone = () => markLaunched();
 
-const MIN_MS = 850, MAX_MS = 6000, HOLD_MS = 100, REDUCED_MS = 0;
+const MIN_MS = 1800, MAX_MS = 8000, HOLD_MS = 280, REDUCED_MS = 500;
 /* The pace: the share of the bar it may reach at a share of MIN_MS. Bursts, then holds, then the last stretch. */
 const PACE = [[0, 0.04], [0.1, 0.26], [0.2, 0.31], [0.34, 0.55], [0.48, 0.6], [0.64, 0.82], [0.78, 0.86], [0.9, 0.97], [1, 1]];
 

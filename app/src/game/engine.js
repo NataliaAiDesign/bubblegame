@@ -59,11 +59,7 @@ export const game = {
   get shots() { return game.own + game.extra; },
   get cleared() { return game.total ? Math.max(0, 1 - B.count(game.board) / game.total) : 0; },
   /** egg i (0-2) still in reach: enough of the level's own shots left */
-  inReach(i) { return game.own >= game.shotsForEgg(i); },
-  shotsForEgg(i) {
-    const threshold = (game.level.eggs || config.get().eggThresholds)[i];
-    return Math.ceil(game.level.shots * threshold - 1e-9);
-  },
+  inReach(i) { const th = (game.level.eggs || config.get().eggThresholds)[i]; return game.own / game.level.shots >= th - 1e-9; },
   get eggsInReach() { return [0, 1, 2].filter((i) => game.inReach(i)).length; },
 
   start(n) {
@@ -79,7 +75,7 @@ export const game = {
     });
     game.board.maxRow = game.maxRow || B.MAX_ROW;
     game.total = B.count(game.board);
-    game.current = shotColor(); game.next = shotColor(game.current);
+    game.current = shotColor(); game.next = shotColor();
     popups.close();
     track("game_start", { level: n, attempt: attempt[n], bubbles: lv.shots, colours: lv.colors.length, obstacles: /[A-Zx]/.test(lv.rows.join("")), coins: save.coins });
     store.emit();
@@ -91,10 +87,10 @@ export const game = {
   fit(h) {
     // Allow one more shot even on a compact screen. Zoom out by rows only as needed.
     if (!game.board || h <= 0) return;
-    const required = game.board.rows.length * B.ROW_H + B.D + 142;
+    const required = game.board.rows.length * B.ROW_H + B.D + 130;
     const zoom = Math.min(1, h / required);
-    const y = h / zoom - 74;
-    const maxRow = Math.max(game.board.rows.length, Math.floor((y - 68 - B.D) / B.ROW_H));
+    const y = h / zoom - 62;
+    const maxRow = Math.max(game.board.rows.length, Math.floor((y - 64 - B.D) / B.ROW_H));
     if (zoom === game.zoom && game.launcher.y === y && game.maxRow === maxRow && game.board.maxRow === maxRow) return;
     game.zoom = zoom;
     game.launcher = { x: B.BOARD_W / 2, y }; game.maxRow = maxRow;
@@ -120,7 +116,7 @@ export const game = {
     game.armed = null;
     if (kind === "fire") { breathe(a); return; }
     const color = kind === "rainbow" ? "w" : kind === "mega" ? "m" : game.current;
-    if (!kind) { game.current = game.next; game.next = shotColor(game.current); }
+    if (!kind) { game.current = game.next; game.next = shotColor(); }
     game.shot = { x: game.launcher.x, y: game.launcher.y, color, dx: Math.sin(a), dy: -Math.cos(a) };
     game.phase = "flying";
     store.emit();
@@ -152,7 +148,7 @@ export const game = {
     if (c === game.current) { game.picker = false; store.emit(); return; }
     if (!save.use("swap")) return;
     track("powerup_used", { powerup: "swap", how: "owned", bubbles_left: game.shots });
-    game.current = c; game.picker = false; fixColors(); sound.tap();
+    game.current = c; game.picker = false; sound.tap();
     store.emit();
   },
   addShots(k, how) {
@@ -190,16 +186,15 @@ function spendShot() { if (game.own > 0) game.own--; else game.extra--; }
 // Fire breath's beam: straight to the top, or off the walls as the aim line does where remote config lets it bounce
 const beamBounces = () => (config.get().fireBounce ? config.get().aimBounces * 2 : 0);
 
-function shotColor(other) {
+function shotColor() {
   const on = game.board ? B.colorsOn(game.board) : [];
-  // The free swap should offer a real choice whenever two colours remain.
-  return on.length > 1 ? pick(rng, on.filter((c) => c !== other)) : on[0] || null;
+  return on.length ? pick(rng, on) : null;
 }
 // a colour no longer on the board is not shot: the loaded bubble and the next one are chosen again
 function fixColors() {
   const on = B.colorsOn(game.board);
-  if (!on.includes(game.current)) game.current = shotColor(game.next);
-  if (!on.includes(game.next) || (game.current === game.next && on.length > 1)) game.next = shotColor(game.current);
+  if (!on.includes(game.current)) game.current = on.length ? pick(rng, on) : null;
+  if (!on.includes(game.next)) game.next = on.length ? pick(rng, on) : null;
 }
 
 function stop() { cancelAnimationFrame(raf); raf = 0; }
@@ -310,7 +305,7 @@ function after() {
 // eggs are rescued as the board clears
 function rescue(quiet) {
   const at = config.get().eggRescue, before = game.rescued;
-  game.rescued = at.filter((x, i) => game.inReach(i) && game.cleared >= x - 1e-9).length;
+  game.rescued = at.filter((x) => game.cleared >= x - 1e-9).length;
   if (game.rescued > before && !quiet) {
     setTimeout(sound.egg, 300);
     for (let i = before; i < game.rescued; i++) track("egg_rescued", { egg: i + 1, cleared: Math.round(game.cleared * 100), shots_left: game.own });
@@ -331,7 +326,7 @@ function check(now) {
   if (ended) return;
   if (B.count(game.board) === 0) {
     game.phase = "won";
-    game.rescued = game.eggsInReach;
+    game.rescued = 3;
     game.eggsWon = game.eggsInReach;
     game.coinsWon = config.get().coinsPerWin;
     save.won(game.level.n, game.eggsWon, game.coinsWon);
@@ -344,9 +339,7 @@ function check(now) {
     endTimer = setTimeout(() => {
       if (game.phase !== "lost") return;
       sound.lose();
-      const cfg = config.get();
-      const price = cfg.continuePrice[Math.min(game.continues, cfg.continuePrice.length - 1)];
-      if (game.continues < cfg.maxContinues && (cfg.simulateServices || save.coins >= price)) popups.open("continue");
+      if (game.continues < config.get().maxContinues) popups.open("continue");
       else { failLevel("lose"); popups.open("failed"); }   // no continue left: the level is over
     }, wait);
   }

@@ -42,7 +42,7 @@ export const shop = {
   price: (item) => money.format(item.price),
 
   async buy(item) {
-    if (!config.get().simulateServices || (item.once && save.bought(item.id))) return false;
+    if (item.once && save.bought(item.id)) return false;
     const b = { id: item.id, coins: item.coins, items: item.items || {}, once: item.once };
     save.addBundle(b);
     track("resource_source", { resource: "coins", amount: b.coins, source: "shop" });
