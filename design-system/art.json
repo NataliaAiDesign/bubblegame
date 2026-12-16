@@ -82,27 +82,27 @@
     },
     {
       "id": "coins-1", "replaces": "CoinPack size=1: the shop's first coin pack", "size": [96, 96], "gen": "1024x1024",
-      "prompt": "Three shiny gold game coins, two lying and one leaning on them. The coins are the same as the coin picture: thick rim, embossed dollar sign, bright specular highlight."
+      "prompt": "Two flat coins supporting a single leaning gold coin. Match the currency icon's embossed dollar sign and thick gold rim. Use a three-quarter view and a clean silhouette."
     },
     {
       "id": "coins-2", "replaces": "CoinPack size=2: the shop's second coin pack", "size": [96, 96], "gen": "1024x1024",
-      "prompt": "A small stack of five shiny gold game coins with one leaning against it. The coins are the same as the coin picture: thick rim, embossed dollar sign, bright specular highlight."
+      "prompt": "One squat stack of thick gold coins and a loose coin leaning against it, with its embossed dollar sign visible. Use rounded bevels and warm shadows between the layers."
     },
     {
       "id": "coins-3", "replaces": "CoinPack size=3: the shop's third coin pack", "size": [96, 96], "gen": "1024x1024",
-      "prompt": "A neat pile of about ten shiny gold game coins, a few standing on edge. The coins are the same as the coin picture: thick rim, embossed dollar sign, bright specular highlight."
+      "prompt": "Two offset stacks of different heights and a large embossed coin resting against them. Match the currency icon's thick gold rim and simple relief."
     },
     {
       "id": "coins-4", "replaces": "CoinPack size=4: the shop's fourth coin pack", "size": [96, 96], "gen": "1024x1024",
-      "prompt": "A heap of about twenty shiny gold game coins, glinting. The coins are the same as the coin picture: thick rim, embossed dollar sign, bright specular highlight."
+      "prompt": "Three staggered stacks of thick gold coins, with one face-visible embossed coin and a few flat coins in front. Use the same high three-quarter view and gold finish as the smaller packs."
     },
     {
       "id": "coins-5", "replaces": "CoinPack size=5: the shop's fifth coin pack", "size": [96, 96], "gen": "1024x1024",
-      "prompt": "A large heap of gold game coins spilling forward, warm golden glow behind it. The coins are the same as the coin picture: thick rim, embossed dollar sign, bright specular highlight."
+      "prompt": "A broad grouping of staggered gold coin stacks. Keep the larger stacks at the back, with a short row of loose coins on the ground in front. Use defined gold edges and warm contact shadows."
     },
     {
       "id": "coins-6", "replaces": "CoinPack size=6: the shop's sixth coin pack", "size": [96, 96], "gen": "1024x1024",
-      "prompt": "A huge mountain of gold game coins with a few sparkling gems among them, strong golden glow and sparkles. The coins are the same as the coin picture: thick rim, embossed dollar sign, bright specular highlight."
+      "prompt": "The broadest pack, with a tall stack framed by short stacks and a large leaning coin in front. Use a restrained trail of flat coins, thick gold rims and clearly separated silhouettes."
     },
     {
       "id": "star", "replaces": "Star", "size": [40, 40], "gen": "1024x1024",

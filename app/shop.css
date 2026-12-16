@@ -57,14 +57,15 @@
 .shop-items li { display: flex; align-items: center; gap: 1px; }
 .shop-items .pu-icon { width: 30px; height: 30px; filter: drop-shadow(0 1px 1px var(--p-alpha-black-25)); }
 
-/* CoinPack (art): the coins piled up (its stand-in), a glow behind the big ones */
+/* CoinPack artwork, with smaller silhouettes for the first two tiers. */
 .coin-pack { position: relative; display: block; aspect-ratio: 1; }
 .coin-pack > i { position: absolute; display: block; aspect-ratio: 1; }
 /* a bigger pack, a bigger heap: the smaller ones take less of their place */
 .coin-pack { width: 100%; margin: 0 auto; }
+.coin-pack.painted { align-self: center; object-fit: contain; filter: drop-shadow(0 3px 2px var(--p-alpha-black-25)); }
 .coin-pack.s1 { width: 60%; } .coin-pack.s2, .coin-pack.s3 { width: 76%; } .coin-pack.s4, .coin-pack.s5 { width: 90%; }
 .coin-pack > i .coin { display: block; width: 100%; height: 100%; filter: drop-shadow(0 1.5px 1px var(--p-alpha-black-25)); }
-.coin-pack.s5::before, .coin-pack.s6::before {
+.coin-pack:not(.painted).s5::before, .coin-pack:not(.painted).s6::before {
   content: ""; position: absolute; inset: 0 -10% 6%; border-radius: 50%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--p-gold-100) 75%, transparent), transparent);
 }
