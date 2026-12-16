@@ -46,6 +46,9 @@
 .node.unlock .node-float { animation: lvl-unlock .6s var(--ease-spring); }
 .node .glint.big { width: 130px; height: 130px; margin: -65px 0 0 -65px; }
 @keyframes lvl-unlock { from { transform: scale(.7); } 55% { transform: scale(1.16); } }
+/* the frame of that moment (home-tap): the pop near its biggest, the flash at its brightest */
+.frame .node.unlock .node-float { animation: none; transform: scale(1.12); }
+.frame .node.unlock .glint.big { animation: none; transform: scale(.85) rotate(18deg); opacity: .9; }
 
 /* the golden lights between levels */
 .map-light { position: absolute; z-index: -1; width: 22px; height: 22px; margin: -11px 0 0 -11px; pointer-events: none; }

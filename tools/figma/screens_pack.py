@@ -21,6 +21,9 @@ W, H, GAP, TITLE, ROW = 393, 873, 80, 100, 240   # a screen (a long one is talle
                                                   # title above it, between two rows
 ART_TOP = -1800                                   # the Art row's pictures (the image fills' sources) sit above, from here down
 ROWS = [("Main screens", ["loading", "home-first", "home", "home-done", "home-end", "settings", "legal"]),
+        ("First launch: the baby dragon freed from its bubble", ["intro-bubble", "intro-pop", "intro-hatch", "intro-freed", "intro-rescue",
+                                                                 "intro-level"]),
+        ("After a win: the dragon opens the next level", ["home-arrive", "home-tap", "home-wave"]),
         ("Gameplay", ["game-tutorial", "game-start", "game-aim", "game-eggs", "game-low", "game-picker", "game-fire", "game-rainbow",
                       "game-mega", "game-obstacles", "game-hint"]),
         ("Popups", ["complete", "complete-doubled", "continue", "failed", "leave", "exit", "buy", "buy-short", "buy-no-videos",

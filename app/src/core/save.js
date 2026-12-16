@@ -11,7 +11,8 @@
      save.shopVideosLeft / save.watchedShopVideo()   the shop's free coins for a video, so many a day
      save.bought(id) / save.addBundle(bundle)        what the shop sold: a bundle's coins and boosters (and a one-time one, once)
      save.sample(state)     show made-up progress (a frame, the debug panel) without writing anything until reload
-   A frame (?frame=<id>) never writes the phone's save, not even the debug panel's Start over. */
+     save.reset()           progress back to a new game's (the debug panel's Reset progress); the settings stay
+   A frame (?frame=<id>) never writes the phone's save, not even the debug panel's Reset progress. */
 import { createStore } from "./store.js";
 import { config } from "./config.js";
 import { still } from "./platform.js";
@@ -131,5 +132,5 @@ export const save = {
       seen: isNew ? {} : Object.fromEntries(["aim", "chains", "rocks"].map((k) => [k, true])), settings: data.settings };
     store.emit();
   },
-  reset() { data = fresh(); sampled = false; keep(); },
+  reset() { data = { ...fresh(), settings: data.settings }; sampled = false; keep(); },
 };

@@ -6,21 +6,6 @@ export const FRAMES = [
     "group": "Main screens"
   },
   {
-    "id": "intro-bubble",
-    "name": "Journey map - Story - Trapped dragon",
-    "group": "Main screens"
-  },
-  {
-    "id": "intro-freed",
-    "name": "Journey map - Story - Dragon freed",
-    "group": "Main screens"
-  },
-  {
-    "id": "intro-level",
-    "name": "Journey map - Story - Level 1 opens",
-    "group": "Main screens"
-  },
-  {
     "id": "home-first",
     "name": "Journey map - First time",
     "group": "Main screens"
@@ -49,6 +34,51 @@ export const FRAMES = [
     "id": "legal",
     "name": "Popup - Legal page",
     "group": "Main screens"
+  },
+  {
+    "id": "intro-bubble",
+    "name": "Journey map - Story - Trapped dragon",
+    "group": "First launch"
+  },
+  {
+    "id": "intro-pop",
+    "name": "Journey map - Story - Bubble pops",
+    "group": "First launch"
+  },
+  {
+    "id": "intro-hatch",
+    "name": "Journey map - Story - Dragon hatches",
+    "group": "First launch"
+  },
+  {
+    "id": "intro-freed",
+    "name": "Journey map - Story - Dragon freed",
+    "group": "First launch"
+  },
+  {
+    "id": "intro-rescue",
+    "name": "Journey map - Story - Let's rescue them",
+    "group": "First launch"
+  },
+  {
+    "id": "intro-level",
+    "name": "Journey map - Story - Level 1 opens",
+    "group": "First launch"
+  },
+  {
+    "id": "home-arrive",
+    "name": "Journey map - After a win - Dragon flies in",
+    "group": "After a win"
+  },
+  {
+    "id": "home-tap",
+    "name": "Journey map - After a win - Dragon opens the level",
+    "group": "After a win"
+  },
+  {
+    "id": "home-wave",
+    "name": "Journey map - After a win - Dragon waves",
+    "group": "After a win"
   },
   {
     "id": "game-tutorial",

@@ -212,6 +212,21 @@
     return {x:round(cx-width/2),y:round(cy-height/2),w:round(width),h:round(height),matrix:[a,b,c,d]};
   }
 
+  /* A picture turned by its own transform or a parent's (the egg's cap flipping off, the dragon leaning as it flies): the turn of all
+     of them together (the 2 x 2 part, which no transform-origin changes), its scale taken into the size so the matrix is a turn only,
+     centred where the turned picture is. Pictures only: a turned frame's children are placed from boxes already turned. */
+  function turnedPicture(box,e) {
+    let m=new DOMMatrix();
+    for (let n=e;n && n.nodeType===1 && n!==document.body;n=n.parentElement) {
+      const t=getComputedStyle(n).transform;
+      if (t && t!=="none") { const k=new DOMMatrix(t); m=new DOMMatrix([k.a,k.b,k.c,k.d,0,0]).multiply(m); }
+    }
+    if (Math.abs(m.b)<1e-4 && Math.abs(m.c)<1e-4) return {};
+    const sx=Math.hypot(m.a,m.b), sy=Math.hypot(m.c,m.d), w=e.offsetWidth*sx, h=e.offsetHeight*sy;
+    const cx=box.x+box.w/2, cy=box.y+box.h/2;
+    return {x:round(cx-w/2),y:round(cy-h/2),w:round(w),h:round(h),matrix:[m.a/sx,m.b/sx,m.c/sy,m.d/sy]};
+  }
+
   function pseudo(e, pseudoName, clip) {
     const source = getComputedStyle(e,pseudoName);
     if (["none","normal"].includes(source.content) || source.display==="none" || source.visibility==="hidden" || Number(source.opacity)===0) return null;
@@ -247,6 +262,7 @@
     const node={kind,name:sourceName(e,role,kind),role,roleVariants:variants,...r,css};
     if (kind==="image") {
       if (!usable || !e.complete || !e.naturalWidth) return null;
+      Object.assign(node,turnedPicture(r,e));
       node.asset=srcUrl(e);
       node.intrinsicWidth=e.naturalWidth;
       node.intrinsicHeight=e.naturalHeight;

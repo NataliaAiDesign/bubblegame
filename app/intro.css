@@ -13,7 +13,7 @@
   position: absolute; left: 16px; right: 16px; top: max(132px, calc(var(--safe-t) + 76px));
   display: grid; gap: 6px; justify-items: center; text-align: center;
 }
-.intro-caption h2 { max-width: 320px; text-wrap: balance; }
+.intro-caption h2 { max-width: 250px; text-wrap: balance; }   /* "A baby dragon / is trapped!" in the app and in Figma (which has no balance) */
 .intro:not(.up) .intro-caption { visibility: hidden; }
 .intro.up .intro-caption { animation: caption-in .5s var(--ease-spring) .1s backwards; }
 .intro.beat-pop .intro-caption { animation: caption-out .25s ease-in both; }
@@ -129,3 +129,16 @@
 /* frames hold a beat still: the whole hatchling (ui.css), and nothing moving */
 .frame .intro, .frame .intro *, .frame .intro *::before, .frame .home.story .map-hud, .frame .home.story .chest-bar, .frame .home.story .home-foot,
 .frame .home.story .map-guide .dragon { animation: none !important; }
+/* the burst and the hatch held at their moment: the hatchling as its parts (in motion it is too), the bubble's film swelling away in a
+   flash of its rim and a spray of droplets as the egg shakes; then the dragon halfway out (home.js), its shell falling, the cap flipping */
+.frame .intro:is(.beat-pop, .beat-hatch) .hatchling.parts > .whole { visibility: hidden; }
+.frame .intro:is(.beat-pop, .beat-hatch) .hatchling.parts > .part { display: block; }
+.frame .intro.beat-pop .intro-caption { visibility: hidden; }
+.frame .intro.beat-pop .h-film { transform: scale(1.1); opacity: .6; }
+.frame .intro.beat-pop .h-egg { transform: translateY(11px) rotate(-8deg); }
+.frame .intro.beat-pop .intro-burst::before { transform: scale(1.12); opacity: .8; border-width: 4px; }
+.frame .intro.beat-pop .intro-burst > i { opacity: 1; transform: rotate(var(--a)) translateX(calc(118px + var(--d) * .6)) translateY(8px); }
+.frame .intro.beat-hatch .hatchling > .h-film, .frame .intro.beat-hatch .intro-burst { visibility: hidden; }
+.frame .intro.beat-hatch .h-shell { opacity: 1; transform: translateY(46px) rotate(-5deg); }
+.frame .intro.beat-hatch .h-cap { opacity: 1; transform: translate(34px, -64px) rotate(40deg); }
+.frame .intro.beat-hatch .glint.big { transform: scale(.5) rotate(18deg); opacity: .85; }

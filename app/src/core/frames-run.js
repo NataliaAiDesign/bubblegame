@@ -5,6 +5,7 @@ import { save } from "./save.js";
 import { popups } from "./popups.js";
 import { game, failLevel } from "../game/engine.js";
 import { config } from "./config.js";
+import { swoopFrame } from "../screens/home.js";
 import { story } from "../screens/intro.js";
 
 const later = (f, ms = 120) => new Promise((r) => setTimeout(() => { f(); r(); }, ms));
@@ -17,16 +18,24 @@ const MID = { level: 12, coins: 650, chestEggs: 17 };   // a player some way in:
 const level = (n, more) => ({ ...MID, level: n, ...more });
 // the shop, with the sample progress's coins
 const shop = (nav) => { save.sample(MID); nav.replace("/shop"); };
+// level 12 just won (MID, and its 20 coins and 2 eggs): the map on level 13, at one moment of the dragon opening it (home.js)
+const swoop = (nav, step) => { swoopFrame.step = step; home(nav, level(13, { coins: 670, chestEggs: 19 })); };
 
 export const SETUPS = {
   "loading": () => { document.getElementById("app").classList.add("hold-splash"); },
   "intro-bubble": (nav) => told(nav, "bubble"),
+  "intro-pop": (nav) => told(nav, "pop"),
+  "intro-hatch": (nav) => told(nav, "hatch"),
   "intro-freed": (nav) => told(nav, "thanks"),
+  "intro-rescue": (nav) => told(nav, "rescue"),
   "intro-level": (nav) => told(nav, "open"),
   "home-first": (nav) => home(nav, FIRST),
   "home": (nav) => home(nav, MID),
   "home-end": (nav) => home(nav, level(30, { coins: 2480, chestEggs: 22 })),
   "home-done": (nav) => home(nav, level(31, { coins: 2730, chestEggs: 24 })),
+  "home-arrive": (nav) => swoop(nav, "arrive"),
+  "home-tap": (nav) => swoop(nav, "tap"),
+  "home-wave": (nav) => swoop(nav, "wave"),
   "settings": (nav) => { home(nav, MID); popups.open("settings"); },
   "legal": (nav) => { home(nav, MID); popups.open("legal", { kind: "terms" }); },
   "game-tutorial": async (nav) => { save.sample(FIRST); await play(nav, 1); },

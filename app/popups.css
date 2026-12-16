@@ -139,6 +139,7 @@
 .dbg-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .dbg-b { min-height: 34px; padding: 0 12px; border: 1px solid var(--p-royal-300); border-radius: 999px; background: var(--p-white); color: var(--p-royal-900); }
 .dbg-b:active { background: var(--p-ice-200); }
+.dbg-b.warn { border-color: var(--p-red-700); background: var(--p-red-500); color: var(--p-white); }   /* Reset progress, waiting for its second tap */
 .dbg-num input { width: 64px; height: 34px; padding: 0 8px; border: 1px solid var(--p-royal-300); border-radius: 10px; color: var(--p-royal-900); }
 .dbg-note { margin-top: 6px; color: var(--p-ice-200); }
 .dbg-log { display: flex; flex-direction: column; gap: 4px; color: var(--p-ice-200); word-break: break-all; }

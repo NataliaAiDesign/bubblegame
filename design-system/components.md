@@ -37,7 +37,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Ripple` | — | `Ripple` (the rings under the current level, and under the loading screen's hatchling) |
 | `Confetti` | — | `Confetti` |
 | `Ribbon` | — | `Ribbon` (the pink ribbon behind the "You won!" title) |
-| `Hatchling` | — | the dragon peeking out of its egg in a bubble: `.hatchling` in app/index.html on the loading screen (it shows before any script), and `Hatchling` on the first launch's story. In motion it is four pictures cut from it (`tools/cut_hatchling.py`, motion only; Figma keeps the whole one): the bubble's film, which wobbles, then bursts at a tap into droplets; the egg, which drops a little and shakes three times; then its shell and cap, which fall away as the dragon flies out |
+| `Hatchling` | — | the dragon peeking out of its egg in a bubble: `.hatchling` in app/index.html on the loading screen (it shows before any script), and `Hatchling` on the first launch's story. In motion it is four pictures cut from it (`tools/cut_hatchling.py`, motion only; Figma keeps the whole one): the bubble's film, which wobbles, then bursts at a tap into droplets; the egg, which drops a little and shakes three times; then its shell and cap, which fall away as the dragon flies out. The story's frames `intro-pop` and `intro-hatch` hold the burst and the hatch, so those two draw the parts (the egg, the film; the shell and the cap), each a picture of its own |
 | `Logo` | — | the Bubble Burst wordmark: `.game-name` in app/index.html |
 | `Studio logo` | — | `.studio-logo` in app/index.html |
 | `Chains` | Cracked (boolean) | `Chains` |
@@ -47,14 +47,15 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Map/Level` | State = Done (glass, played again on a tap), Current (gold), Next (glass, the three after the current), Locked (dim); Level (text); Hard (boolean: the HARD tag under the current level, when it is a hard one); Egg 1–3 = Lit, Grey (Done: the eggs won, the game's stars, along the bubble's foot; an `Egg` each). In motion: after a win the map opens on the level just won, its eggs already there; the coins won fly up into the capsule first, then the eggs into the chest bar, then the map climbs to the next level, still glass; the map's dragon flies in and taps it with its raised paw, and it turns gold with a pop and PLAY bounces, the dragon waving, then flying off the screen; as the game opens, the eggs pop in, the nearest level first. In the first launch's story the levels appear one after another, level 1 first, each with its trail of lights after it, and the dragon taps level 1 open | `MapNode` |
+| `Map/Level` | State = Done (glass, played again on a tap), Current (gold), Next (glass, the three after the current), Locked (dim); Level (text); Hard (boolean: the HARD tag under the current level, when it is a hard one); Egg 1–3 = Lit, Grey (Done: the eggs won, the game's stars, along the bubble's foot; an `Egg` each); Opening (boolean: the gold flash as the dragon taps it open, the bubble mid-pop: frame `home-tap`). In motion: after a win the map opens on the level just won, its eggs already there; the coins won fly up into the capsule first, then the eggs into the chest bar, then the map climbs to the next level, still glass; the map's dragon flies in and taps it with its raised paw, and it turns gold with a pop and PLAY bounces, the dragon waving, then flying off the screen; as the game opens, the eggs pop in, the nearest level first. In the first launch's story the levels appear one after another, level 1 first, each with its trail of lights after it, and the dragon taps level 1 open | `MapNode` |
 | `Map/Chest bar` | Locked (boolean: before the chest unlocks; its text says when, and the chest has a lock `Badge`, as a locked powerup slot has); Eggs (text, "17/25"); Time (text). In motion, on the map: it fills up as the map comes into view (from empty at a launch), the count ticking up with a pop; after a level, once the coins have flown, the eggs won lift off the level's egg row and fly into the bar's egg one by one, each landing filling its share; its timer counts down as it shows | `ChestBar` (on the map and in the Egg Chest popup) |
 
 ## Story (`app/src/screens/intro.js`)
 
 A new player's first look at the journey map: the loading screen fades and its `Hatchling` floats on over the lake; the levels
 and the map's controls wait. A tap bursts the bubble, the dragon flies out of its shell and talks, then the levels appear and the
-dragon opens level 1. Frames: Story - Trapped dragon, Dragon freed, Level 1 opens.
+dragon opens level 1. Frames (group First launch): Story - Trapped dragon, Bubble pops, Dragon hatches, Dragon freed, Let's rescue
+them, Level 1 opens.
 
 | Figma name | Properties | App |
 |---|---|---|
