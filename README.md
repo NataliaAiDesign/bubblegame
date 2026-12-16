@@ -73,18 +73,23 @@ size the app draws it at. To make them:
 
 Then run `python3 tools/build.py`: the app uses each picture that exists and the SVG for the rest.
 
+A few pictures are parts cut out of another, so they lie over it exactly as it moves (`"from"` in `art.json`; `art.py` does not
+paint them). After a new `hatchling-bubble.png`, run `python3 tools/cut_hatchling.py` for the bubble, egg, shell and cap that the
+first launch's story pops and breaks.
+
 ## Layout
 
 ```
-app/                 the game (index.html, styles: styles.css, ui.css, home.css, game.css, popups.css, shop.css)
+app/                 the game (index.html, styles: styles.css, ui.css, home.css, intro.css, game.css, popups.css, shop.css)
   src/main.js        the stage, the routes (/ the journey map, /play/<n> a level, /shop the shop), the popups and the ad layer
   src/core/          stage scaling, navigation, save, config (remote config defaults), analytics, ads, the shop's catalogue and purchases, sound, music, frames
   src/game/          levels.js (the 30 levels), board.js (the hex grid), engine.js (the game's state and rules)
-  src/screens/       home.js (the journey map), game.js (gameplay), shop.js (the shop), popups.js (popups, Settings and Debug)
+  src/screens/       home.js (the journey map), intro.js (the first launch's story on it), game.js (gameplay), shop.js (the shop),
+                     popups.js (popups, Settings and Debug)
   src/ui/            kit.js (buttons, capsules, bubbles, toggles), art.js (the illustrations), popup.js, ad-layer.js
 design-system/       tokens.json, frames.json, components.md, art.json; tokens.css is generated
 website/index.html   the website
-tools/               build.py, art.py, make_icons.js (the app icons)
+tools/               build.py, art.py, cut_hatchling.py (the hatchling's moving parts), make_icons.js (the app icons)
 .claude/             skills, agents and commands for Claude Code (copied from the BestPlay design system)
 ```
 

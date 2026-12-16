@@ -7,6 +7,8 @@
     python3 tools/art.py --all               make them all again
 
 Options: --model (default gpt-image-1), --quality (low, medium, high; default high), --dry (print the prompts, send nothing).
+An asset with "from" is a part cut out of another picture (the hatchling's, by tools/cut_hatchling.py), so it lies over that one
+exactly: this script does not paint it.
 
 The key: OPENAI_API_KEY in the environment. In a Claude Code cloud session, add it to the environment's network secrets for the
 host api.openai.com instead (it is then added to every request to that host; the script sends a placeholder that the proxy replaces).
@@ -85,6 +87,9 @@ def main(args):
     if unknown: sys.exit('Not in design-system/art.json: ' + ', '.join(unknown))
     todo = ART['assets'] if '--all' in args else [a for a in ART['assets'] if not os.path.exists(path(a))] if '--missing' in args else [by[i] for i in ids]
     for a in todo:
+        if a.get('from'):   # a part cut from another picture, so it lies over it exactly: not painted on its own
+            print('%s is cut from %s: run python3 tools/cut_hatchling.py after painting that' % (a['id'], a['from']))
+            continue
         if '--dry' in args: print('--- %s (%s)\n%s\n' % (a['id'], a.get('gen', '1024x1024'), prompt(a)))
         else: make(a, model, quality)
 
