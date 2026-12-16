@@ -1,5 +1,6 @@
 /* The app starts here: the stage, the screens and their routes, the popups and the ad layer over them, the updates, and the end of the
-   loading screen. Navigation: loading -> journey map -> level -> journey map. No pre-level screen, no lives. ?frame=<id> opens the app on a frame of design-system/frames.json (core/frames-run.js). */
+   loading screen. Navigation: loading -> journey map -> level -> journey map; the first time, the journey map opens on its story
+   (screens/intro.js: the dragon freed from its bubble opens level 1). No pre-level screen, no lives. ?frame=<id> opens the app on a frame of design-system/frames.json (core/frames-run.js). */
 import { html, render, useEffect, useState } from "../vendor/htm-preact.js";
 import { createNav } from "./core/nav.js";
 import { startStage } from "./core/stage.js";
