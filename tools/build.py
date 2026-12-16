@@ -91,12 +91,13 @@ def art_made_js():
 def check_levels():
     """Every level in app/src/game/levels.js can be played to the end: rows of 9 and 8 cells, each cell one the level text knows, chained
     and plain colours from the level's own, nothing hanging loose at the start (joined, through other cells, to the top row or a chained
-    bubble), and no rock in the top row (the ceiling holds it for ever, so the board could never be cleared)."""
+    bubble), no rock or thorns in the top row (the ceiling would hold them until the last pop), a difficulty of 1 (Hard) or 2 (Super hard),
+    and an obstacle's hint (teach) on one level only."""
     src = read(P('app', 'src', 'game', 'levels.js'))
     body = src[src.index('export const LEVELS = ['):src.index('].map(')]
     named = {'F9': '*' * 9, 'F8': '*' * 8}
     lines = [l for l in body.splitlines() if l.strip().startswith('{')]
-    problems = []
+    problems, taught = [], {}
     for n, line in enumerate(lines, 1):
         colors = re.search(r'colors: "([a-z]+)"', line).group(1)
         m = re.search(r'rows: (full\((\d+)\)|\[(.*?)\])', line)
@@ -106,8 +107,13 @@ def check_levels():
         for r, row in enumerate(rows):
             if len(row) != (8 if r % 2 else 9): err('row %d has %d cells, not %d' % (r, len(row), 8 if r % 2 else 9))
             for ch in row:
-                if ch not in '.*x' and ch.lower() not in colors: err('row %d: %r is not a cell of this level (colours %s)' % (r, ch, colors))
-        if 'x' in rows[0]: err('a rock in the top row: the ceiling holds it, so the board can never be cleared')
+                if ch not in '.*xitsv' and ch.lower() not in colors: err('row %d: %r is not a cell of this level (colours %s)' % (r, ch, colors))
+        if 'x' in rows[0] or 't' in rows[0]: err('a rock or thorns in the top row: the ceiling would hold them until the last pop')
+        hard = re.search(r'hard: (\w+)', line)
+        if hard and hard.group(1) not in ('1', '2'): err('hard: %s is not 1 (Hard) or 2 (Super hard)' % hard.group(1))
+        teach = re.search(r'teach: "(\w+)"', line)
+        if teach and teach.group(1) in taught: err('teach: "%s" is level %d\'s already' % (teach.group(1), taught[teach.group(1)]))
+        if teach: taught[teach.group(1)] = n
         full_ = {(r, c) for r, row in enumerate(rows) for c, ch in enumerate(row) if ch != '.'}
         def near(r, c):
             sh = 0 if r % 2 else -1

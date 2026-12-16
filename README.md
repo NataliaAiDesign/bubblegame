@@ -4,8 +4,8 @@ A dragon-themed bubble shooter for phones, by Bluetile Games. This repository ho
 presents it, and the design system both are built from, ready to be turned into Figma frames.
 
 - **The game** (`app/`): match 3 or more bubbles of a colour to pop them; bubbles left hanging drop. Win with shots to spare to
-  rescue up to 3 dragon eggs. A journey map of 30 levels up a moonlit lake, five powerups,
-  chains and rocks, the Egg Chest, coins, rewarded and interstitial ads (simulated), music and sound (synthesised stand-ins), Settings and a debug panel. The rules come from the game design document
+  rescue up to 3 dragon eggs. A journey map of 80 levels up a moonlit lake (Normal, Hard and Super hard), five powerups,
+  six obstacles (chains, rocks, ice, thorns, shifting bubbles, vines), the Egg Chest, coins, rewarded and interstitial ads (simulated), music and sound (synthesised stand-ins), Settings and a debug panel. The rules come from the game design document
   (draft v0.1).
 - **The website** (`website/index.html`): what the game is, a playable phone, every screen as it will be in Figma, and the palette
   and type.
@@ -61,6 +61,23 @@ keeps the screen under it, then the scrim and the popup. `node tools/figma/scree
 running site, `python3 tools/figma/screens_pack.py` packs them with the renderer (`tools/figma/screens.js`) into files Claude
 uploads and runs in the Figma file, one batch of screens at a time (see the top of `screens_pack.py`).
 
+## Levels
+
+The levels are data in `app/src/game/levels.js`: a board drawn as text (the header lists the cells: colours, chains, rocks, ice,
+thorns, shifting bubbles, vines), the colours, the shots and the difficulty (`hard: 1` Hard, `hard: 2` Super hard). `tools/build.py`
+checks every board can be played. The level tester plays them with the game's own rules, a bot that aims every shot it can and
+takes the best one, many times over:
+
+```bash
+node tools/levels_sim.mjs 31 80
+```
+
+It prints the shots each level gives, the shots the bot needed (median and percentiles), its wins, its eggs, and how much of the
+board the luckiest first shot takes. The bot plays better than most people, so it compares levels rather than judging one: a
+level's shots are set from what the bot needs (about twice its median for a Normal level, between its 75th and 90th percentile for
+a Hard one, a little over its median for a Super hard one), and its seed (which colour each `*` gets) is picked so the boards'
+work grows from level to level.
+
 ## Artwork
 
 Until the painted art exists, the dragon, eggs, coin, chest, level bubbles and powerup icons are drawn as SVG in the palette's
@@ -83,13 +100,14 @@ first launch's story pops and breaks.
 app/                 the game (index.html, styles: styles.css, ui.css, home.css, intro.css, game.css, popups.css, shop.css)
   src/main.js        the stage, the routes (/ the journey map, /play/<n> a level, /shop the shop), the popups and the ad layer
   src/core/          stage scaling, navigation, save, config (remote config defaults), analytics, ads, the shop's catalogue and purchases, sound, music, frames
-  src/game/          levels.js (the 30 levels), board.js (the hex grid), engine.js (the game's state and rules)
+  src/game/          levels.js (the 80 levels), board.js (the hex grid and a shot's rules), engine.js (the game's state)
   src/screens/       home.js (the journey map), intro.js (the first launch's story on it), game.js (gameplay), shop.js (the shop),
                      popups.js (popups, Settings and Debug)
   src/ui/            kit.js (buttons, capsules, bubbles, toggles), art.js (the illustrations), popup.js, ad-layer.js
 design-system/       tokens.json, frames.json, components.md, art.json; tokens.css is generated
 website/index.html   the website
-tools/               build.py, art.py, cut_hatchling.py (the hatchling's moving parts), make_icons.js (the app icons)
+tools/               build.py, art.py, cut_hatchling.py (the hatchling's moving parts), make_icons.js (the app icons),
+                     levels_sim.mjs (the level tester: a bot plays the levels to see how hard each one is)
 .claude/             skills, agents and commands for Claude Code (copied from the BestPlay design system)
 ```
 

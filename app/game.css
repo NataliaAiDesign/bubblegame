@@ -14,7 +14,6 @@
 .game-top { flex: none; display: flex; align-items: center; justify-content: space-between; height: 48px; padding: calc(var(--safe-t) + 10px) 26px 0 12px; box-sizing: content-box; }
 .game-top .ibtn { width: 48px; height: 48px; }
 .game-top .lvl { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; color: var(--p-ice-50); text-shadow: 0 2px 0 var(--p-alpha-black-25); }
-.hard { padding: 1px 5px; border-radius: 5px; background: var(--p-red-500); color: var(--p-white); text-shadow: none; vertical-align: middle; }
 
 /* Game/Egg bar */
 .egg-hud { flex: none; margin-top: 8px; color: var(--p-ice-50); }
@@ -46,6 +45,8 @@
 .guide { position: absolute; left: 0; top: 0; height: 100%; pointer-events: none; overflow: visible; }
 .guide polyline { fill: none; stroke: var(--p-ice-200); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0 14; animation: march .5s linear infinite; filter: drop-shadow(0 0 3px var(--p-ice-400)); }
 .guide .ghost { fill: var(--p-alpha-white-15); stroke: var(--p-white); stroke-width: 2; stroke-dasharray: 5 5; }
+.guide .thorny circle { fill: var(--p-red-500); stroke: var(--p-white); stroke-width: 2.5; }
+.guide .thorny path { stroke: var(--p-white); stroke-width: 3; stroke-linecap: round; }
 .guide.fire polyline { stroke: var(--p-orange-500); stroke-width: 16; stroke-dasharray: none; opacity: .55; animation: none; filter: drop-shadow(0 0 10px var(--p-yellow-500)); }
 @keyframes march { to { stroke-dashoffset: -14; } }
 
@@ -161,8 +162,10 @@
 }
 .hint-card > span { display: flex; flex-direction: column; gap: 2px; } .hint-card .t-bold-14 { color: var(--p-ink-600); }
 .hint-icon .pu-icon { width: 52px; height: 52px; }
+.hint-icon .bubble { position: relative; display: block; margin: 6px; scale: 1.2; }
 
-/* effects: pop, drop, burn, the blast, the beam, chains cracking */
+/* effects: pop, drop, burn, the blast, the beam, chains cracking, ice thawing, the shifting bubbles turning, a vine growing, a bubble
+   bursting on thorns */
 .fx-pop, .fx-burn, .fx-drop { z-index: 4; pointer-events: none; }
 .fx-pop { animation: fx-pop .34s var(--ease-out) both; }
 .fx-burn { animation: fx-burn .4s ease-out both; }
@@ -176,6 +179,12 @@
 .fx-beam { position: absolute; z-index: 5; left: 0; top: 0; height: 100%; overflow: visible; pointer-events: none; animation: fade .6s ease-out both; }
 .fx-beam polyline { fill: none; stroke: var(--p-yellow-300); stroke-width: 26; stroke-linecap: round; filter: drop-shadow(0 0 14px var(--p-orange-500)); }
 @keyframes fade { to { opacity: 0; } }
-.fx-crack, .fx-unchain { position: absolute; z-index: 5; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 4px dashed var(--p-stone-300); pointer-events: none; animation: ring .45s ease-out both; }
+.fx-crack, .fx-unchain, .fx-thaw, .fx-shift, .fx-grow { position: absolute; z-index: 5; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 4px dashed var(--p-stone-300); pointer-events: none; animation: ring .45s ease-out both; }
 .fx-unchain { border-color: var(--p-yellow-300); }
+.fx-thaw { border: 5px dotted var(--p-ice-200); filter: drop-shadow(0 0 4px var(--p-ice-400)); }
+.fx-shift { border: 3px solid var(--p-white); animation-duration: .35s; }
+.fx-grow { border-color: var(--p-lime-300); }
+/* a bubble bursting on thorns */
+.fx-burst { z-index: 4; pointer-events: none; animation: fx-burst .3s ease-in both; }
+@keyframes fx-burst { 0% { transform: scale(1); } 35% { transform: scale(1.25, .8); } 100% { transform: scale(.2); opacity: 0; } }
 @keyframes ring { to { transform: scale(1.8) rotate(30deg); opacity: 0; } }

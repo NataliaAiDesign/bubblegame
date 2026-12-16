@@ -16,7 +16,8 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Toggle` | On (boolean); Icon (instance swap) | `Toggle` |
 | `Divider` | — | `Divider` (the rule under a popup's toggles) |
 | `Badge` | Kind = Tag (the white count on a powerup slot), Round (the blue count on a reward in the chest); Count (text) | `Badge` |
-| `Bubble` | Colour = Red, Orange, Yellow, Green, Blue, Purple, Rainbow, Mega, Rock; Chained (boolean); Cracked (boolean); Shape (boolean: the colour-blind shapes setting) | `Bubble` |
+| `Bubble` | Colour = Red, Orange, Yellow, Green, Blue, Purple, Rainbow, Mega, and the blocks Rock, Thorns (a dark bramble ball, pale spikes), Vine (a ball of leaves, a curling tendril); Chained (boolean, a `Chains`); Cracked (boolean); Frozen (boolean, an `Ice` over the colour); Shifting (boolean, a `Shift` round it); Next (the colour of Shifting's dot); Shape (boolean: the colour-blind shapes setting). In motion: Shifting's arrows turn | `Bubble` |
+| `Difficulty tag` | Kind = Hard (red), Super hard (purple); Size = Small (the level's top bar), Large (under the level's bubble on the journey map) | `DifficultyTag` |
 | `Banner ad` | — | `BannerAd` |
 | `Icon` | Name = pause, back, gear, home, restart, play, locate, lock, plus, close, check, sound, music, vibrate, shapes, clock, swap | `Icon` |
 | `Hand` | — (the white pointing hand; where it points and how it moves are its screen's: level 1's drag to aim, the first launch's tap on the bubble) | `Hand` |
@@ -41,13 +42,15 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Logo` | — | the Bubble Burst wordmark: `.game-name` in app/index.html |
 | `Studio logo` | — | `.studio-logo` in app/index.html |
 | `Chains` | Cracked (boolean) | `Chains` |
+| `Ice` | — (the faceted frost over a frozen bubble; its colour shows through) | `Ice` |
+| `Shift` | Next (colour: the dot at its foot) (the two turning arrows round a shifting bubble) | `Shift` |
 | `Sky` | — | the `.sky` background (`art/sky.png`) of the loading screen and the map |
 
 ## Journey map (`app/src/screens/home.js`)
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Map/Level` | State = Done (glass, played again on a tap), Current (gold), Next (glass, the three after the current), Locked (dim); Level (text); Hard (boolean: the HARD tag under the current level, when it is a hard one); Egg 1–3 = Lit, Grey (Done: the eggs won, the game's stars, along the bubble's foot; an `Egg` each). In motion: after a win the map opens on the level just won, its eggs already there; the coins won fly up into the capsule first, then the eggs into the chest bar, then the map climbs to the next level, still glass; the map's dragon flies in and taps it with its raised paw, and it turns gold with a pop and PLAY bounces, the dragon waving, then flying off the screen; as the game opens, the eggs pop in, the nearest level first. In the first launch's story the levels appear one after another, level 1 first, each with its trail of lights after it, and the dragon taps level 1 open | `MapNode` |
+| `Map/Level` | State = Done (glass, played again on a tap), Current (gold), Next (glass, the three after the current), Locked (dim); Level (text); Difficulty (boolean + `Difficulty tag`, Large: HARD or SUPER HARD under a level not yet won, the current one and the next ones); Egg 1–3 = Lit, Grey (Done: the eggs won, the game's stars, along the bubble's foot; an `Egg` each). In motion: after a win the map opens on the level just won, its eggs already there; the coins won fly up into the capsule first, then the eggs into the chest bar, then the map climbs to the next level, still glass; the map's dragon flies in and taps it with its raised paw, and it turns gold with a pop and PLAY bounces, the dragon waving, then flying off the screen; as the game opens, the eggs pop in, the nearest level first. In the first launch's story the levels appear one after another, level 1 first, each with its trail of lights after it, and the dragon taps level 1 open | `MapNode` |
 | `Map/Chest bar` | Locked (boolean: before the chest unlocks; its text says when, and the chest has a lock `Badge`, as a locked powerup slot has); Eggs (text, "17/25"); Time (text). In motion, on the map: it fills up as the map comes into view (from empty at a launch), the count ticking up with a pop; after a level, once the coins have flown, the eggs won lift off the level's egg row and fly into the bar's egg one by one, each landing filling its share; its timer counts down as it shows | `ChestBar` (on the map and in the Egg Chest popup) |
 
 ## Story (`app/src/screens/intro.js`)
@@ -65,13 +68,13 @@ dragon opens level 1. Frames: Story - Trapped dragon, Dragon freed, Level 1 open
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Game/Top bar` | Level (text); Hard (boolean); Coins (text) | `TopBar` |
+| `Game/Top bar` | Level (text); Difficulty (boolean + `Difficulty tag`, Small); Coins (text) | `TopBar` |
 | `Game/Egg bar` | Progress (percentage and fill width); Egg 1–3 = Lit, Grey, Rescued | `EggBar` |
 | `Game/Shooter` | Loaded (Bubble instance); Next (Bubble instance); Swap enabled (boolean); Shots left (text); Low (boolean). In motion: the dragon blinks now and then and hops after each shot, eyes shut (Dragon Eyes=Closed) | `Shooter` |
-| `Game/Aim line` | Kind = Dots, Fire | `Guide` |
+| `Game/Aim line` | Kind = Dots, Fire; End = Ghost (the dashed circle where the bubble lands), Thorns (a red cross: the bubble would burst there) | `Guide` |
 | `Game/Powerup slot` | Kind (as `Powerup icon`); State = Owned, Locked, Armed, Dim; Count (a `Badge`); Glow (boolean) | in `PowerupBar` |
 | `Game/Colour picker` | Colours (Bubble instances) | `ColorPicker` |
-| `Game/Hint` | Title (text); Text (text); Icon (instance swap) | `Hint` |
+| `Game/Hint` | Title (text); Text (text); Icon (instance swap: a `Powerup icon` for a powerup that unlocks, a `Bubble` for an obstacle's first level: Chained, Rock, Frozen, Thorns, Shifting, Vine) | `Hint` |
 | `Game/Tutorial` | Text (text) | `Tutorial` |
 
 ## Shop (`app/src/screens/shop.js`)

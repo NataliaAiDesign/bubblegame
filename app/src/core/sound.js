@@ -35,7 +35,12 @@ export const sound = {
   lose: () => [392, 330, 262].forEach((f, i) => setTimeout(() => blip(f, 0.25, "sine", 0.05), i * 140)),
   fire: () => blip(160, 0.4, "sawtooth", 0.05, 400),
   boom: () => blip(120, 0.35, "square", 0.06, -80),
-  // the first launch's story (screens/intro.js): the dragon's bubble bursting, its egg cracking, the dragon flying out, and its chirp as it talks
+  // the blockers (game/board.js): a bubble bursting on thorns (burst, below), ice thawing (crack, below), the shifting bubbles turning
+  // and the vines growing
+  shift: () => { blip(740, 0.07, "sine", 0.03, 300); setTimeout(() => blip(990, 0.08, "sine", 0.025, -200), 60); },
+  grow: () => blip(180, 0.18, "triangle", 0.04, 140),
+  // the first launch's story (screens/intro.js): the dragon's bubble bursting, its egg cracking, the dragon flying out, and its chirp as
+  // it talks; burst and crack are the thorns' and the ice's too
   burst: () => { blip(1250, 0.08, "sine", 0.08, -800); setTimeout(() => blip(1800, 0.1, "triangle", 0.035, 700), 35); },
   crack: () => blip(170, 0.05, "square", 0.035, -60),
   hatch: () => [659, 880, 1175, 1568].forEach((f, i) => setTimeout(() => blip(f, 0.16, "triangle", 0.045, 120), i * 70)),

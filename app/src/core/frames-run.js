@@ -6,6 +6,7 @@ import { popups } from "./popups.js";
 import { game, failLevel } from "../game/engine.js";
 import { config } from "./config.js";
 import { story } from "../screens/intro.js";
+import { LEVELS } from "../game/levels.js";
 
 const later = (f, ms = 120) => new Promise((r) => setTimeout(() => { f(); r(); }, ms));
 function play(nav, n) { game.start(n); game.prepared = n; nav.replace("/play/" + n); return later(() => {}); }
@@ -17,6 +18,7 @@ const MID = { level: 12, coins: 650, chestEggs: 17 };   // a player some way in:
 const level = (n, more) => ({ ...MID, level: n, ...more });
 // the shop, with the sample progress's coins
 const shop = (nav) => { save.sample(MID); nav.replace("/shop"); };
+const BLOCKERS_AIM = 0.36;   // at level 79's right-hand thorns, in its bottom row
 
 export const SETUPS = {
   "loading": () => { document.getElementById("app").classList.add("hold-splash"); },
@@ -25,8 +27,9 @@ export const SETUPS = {
   "intro-level": (nav) => told(nav, "open"),
   "home-first": (nav) => home(nav, FIRST),
   "home": (nav) => home(nav, MID),
-  "home-end": (nav) => home(nav, level(30, { coins: 2480, chestEggs: 22 })),
-  "home-done": (nav) => home(nav, level(31, { coins: 2730, chestEggs: 24 })),
+  "home-late": (nav) => home(nav, level(67, { coins: 1840, chestEggs: 14 })),
+  "home-end": (nav) => home(nav, level(LEVELS.length, { coins: 2480, chestEggs: 22 })),
+  "home-done": (nav) => home(nav, level(LEVELS.length + 1, { coins: 2730, chestEggs: 24 })),
   "settings": (nav) => { home(nav, MID); popups.open("settings"); },
   "legal": (nav) => { home(nav, MID); popups.open("legal", { kind: "terms" }); },
   "game-tutorial": async (nav) => { save.sample(FIRST); await play(nav, 1); },
@@ -40,6 +43,9 @@ export const SETUPS = {
   "game-mega": async (nav) => { save.sample(level(15, { owned: { mega: 1 } })); await play(nav, 15); game.arm("mega"); },
   "game-obstacles": async (nav) => { save.sample(level(27)); await play(nav, 27); },
   "game-hint": async (nav) => { save.sample(level(6, { coins: 480, chestEggs: 4 })); await play(nav, 6); },
+  // level 79 as it opens, aimed at thorns: the aim line ends in the red cross
+  "game-blockers": async (nav) => { save.sample(level(79, { coins: 1620 })); await play(nav, 79); game.aim(BLOCKERS_AIM); },
+  "game-blocker-hint": async (nav) => { save.sample(level(31, { coins: 1210, chestEggs: 6 })); await play(nav, 31); },
   "complete": async (nav) => { save.sample(MID); await play(nav, 12); game.thin(0, 26); game.end("win"); await later(() => popups.open("complete"), 50); },
   "complete-doubled": async (nav) => { save.sample(MID); await play(nav, 12); game.thin(0, 26); game.end("win"); await later(() => { save.addCoins(game.coinsWon); popups.open("complete", { doubled: true }); }, 50); },
   "continue": async (nav) => { save.sample(MID); await play(nav, 12); game.thin(0.6, 0); game.rescued = 1; game.end("lose"); await later(() => popups.open("continue"), 50); },

@@ -36,6 +36,11 @@ export const FRAMES = [
     "group": "Main screens"
   },
   {
+    "id": "home-late",
+    "name": "Journey map - Hard and Super hard levels",
+    "group": "Main screens"
+  },
+  {
     "id": "home-done",
     "name": "Journey map - All levels won",
     "group": "Main screens"
@@ -103,6 +108,16 @@ export const FRAMES = [
   {
     "id": "game-hint",
     "name": "Gameplay - New powerup",
+    "group": "Gameplay"
+  },
+  {
+    "id": "game-blockers",
+    "name": "Gameplay - Ice, thorns, shifting bubbles and vines",
+    "group": "Gameplay"
+  },
+  {
+    "id": "game-blocker-hint",
+    "name": "Gameplay - New obstacle",
     "group": "Gameplay"
   },
   {

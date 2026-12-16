@@ -30,7 +30,7 @@
 .node.nudge .node-float { animation: node-nudge var(--dur-slow) var(--ease-out); }
 @keyframes node-nudge { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
 .node .hard { position: absolute; left: 50%; bottom: -15px; padding: 0 9px; transform: translateX(-50%); border: 2px solid var(--p-white);
-  border-radius: 12px; background: var(--p-red-500); color: var(--p-white); box-shadow: 0 2px 4px var(--p-alpha-black-25); }
+  border-radius: 12px; box-shadow: 0 2px 4px var(--p-alpha-black-25); }
 
 /* a level won: its eggs (its stars) along the bubble's foot, the middle one lowest; the ones missed are grey */
 .lvl-eggs { position: absolute; left: 50%; top: 100%; pointer-events: none; }

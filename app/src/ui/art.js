@@ -1,7 +1,7 @@
 /* The game's art: the painted pictures of design-system/art.json (app/art/<id>.png, image fills in Figma), each with a simple SVG
    stand-in in the palette's colours that draws until its picture exists. Each export is one Figma component: Dragon (Mood, Pose, Eyes),
    Egg (State, Tint), Coin, CoinPack (Size), Star, Chest (Open), PowerupIcon (Kind), LevelBubble (State), TrailLight, Ripple, Confetti, Ribbon,
-   Chains, Hatchling, Sparkles. The loading screen's Hatchling, Logo and Studio logo are plain HTML in app/index.html: it shows before any
+   Chains, Ice, Shift, Hatchling, Sparkles. The loading screen's Hatchling, Logo and Studio logo are plain HTML in app/index.html: it shows before any
    script. */
 import { html } from "../../vendor/htm-preact.js";
 import { made, sizes } from "../art-made.js";
@@ -140,6 +140,24 @@ export const Chains = ({ cracked }) => html`<svg class=${"chains" + (cracked ? "
   <circle cx="20" cy="20" r="5" fill=${v("stone-500")} stroke=${v("stone-700")} stroke-width="2" />
   ${cracked && html`<path d="M17 15l3 4-2 3 3 3" stroke=${v("white")} stroke-width="1.6" fill="none" />`}
 </svg>`;
+
+/** Ice: the frost over a frozen bubble (Bubble Frozen): its colour shows through */
+export const Ice = () => html`<svg class="ice" viewBox="0 0 40 40" aria-hidden="true">
+  <path d="M20 .8 33.6 6.4 39.2 20 33.6 33.6 20 39.2 6.4 33.6.8 20 6.4 6.4Z" fill=${v("ice-200")} fill-opacity=".42" stroke=${v("white")} stroke-width="1.6" stroke-linejoin="round" />
+  <path d="M6.4 6.4 20 13l13.6-6.6M20 13v13M.8 20l9.4 4.6L20 26l9.8-1.4 9.4-4.6M20 26v13.2M10.2 24.6 6.4 33.6M29.8 24.6l3.8 9" fill="none" stroke=${v("white")} stroke-opacity=".55" stroke-width="1" />
+  <path d="M9 10.5l6.5-3M13 14.5l3.5-1.5" stroke=${v("white")} stroke-width="2.4" stroke-linecap="round" />
+</svg>`;
+
+/** Shift: the two arrows turning round a shifting bubble, and at its foot the colour it turns to after the next shot (Bubble Shifting;
+    Next) */
+const SHIFT_ARROWS = "M23 3.5a19.5 19.5 0 0 1 18.4 13M37.2 14.8l4.4 3.8 3-4.6M23 42.5a19.5 19.5 0 0 1-18.4-13M8.8 31.2l-4.4-3.8-3 4.6";
+export const Shift = ({ next }) => html`<span class="shift" aria-hidden="true">
+  <svg class="shift-ring" viewBox="0 0 46 46">
+    <path d=${SHIFT_ARROWS} fill="none" stroke=${v("glass-950")} stroke-opacity=".45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d=${SHIFT_ARROWS} fill="none" stroke=${v("white")} stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  ${next && html`<i class=${"shift-next b-" + next}></i>`}
+</span>`;
 
 /** Hatchling: the baby dragon peeking out of its cracked egg, inside a bubble. The loading screen's is plain HTML (app/index.html: it
     shows before any script); this one floats on over the journey map on a first launch (screens/intro.js), where it is popped. In
