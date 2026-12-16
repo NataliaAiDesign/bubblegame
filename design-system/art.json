@@ -169,6 +169,22 @@
       "prompt": "The orange baby dragon peeking out of a cracked cream egg with teal spots, inside a large clear iridescent soap bubble."
     },
     {
+      "id": "hatchling-bubble-film", "replaces": "Hatchling, in motion: the bubble alone, without the dragon in its egg (it bursts when the player taps it on the first launch)", "size": [262, 259], "gen": "1024x1024", "from": "hatchling-bubble",
+      "prompt": "Exactly the hatchling-bubble picture without the dragon and its egg: only the clear iridescent soap bubble, its rim and its glints, empty inside. Same canvas, colours and light, so the egg can lie inside it."
+    },
+    {
+      "id": "hatchling-bubble-egg", "replaces": "Hatchling, in motion: the dragon peeking out of its egg, without the bubble (what is left when the bubble bursts)", "size": [262, 259], "gen": "1024x1024", "from": "hatchling-bubble",
+      "prompt": "Only the dragon peeking out of its cracked egg from the hatchling-bubble picture, exactly as painted there, without the bubble, on a transparent canvas the size of the whole picture and in the same place."
+    },
+    {
+      "id": "hatchling-shell", "replaces": "Hatchling, in motion: the egg's lower shell, broken, empty (it falls away when the dragon flies out)", "size": [262, 259], "gen": "1024x1024", "from": "hatchling-bubble",
+      "prompt": "Only the lower half of the egg from the hatchling-bubble picture, broken along a jagged crack below the dragon's paws, empty, on a transparent canvas the size of the whole picture and in the same place."
+    },
+    {
+      "id": "hatchling-cap", "replaces": "Hatchling, in motion: the egg's cap alone (it flips off when the dragon flies out)", "size": [262, 259], "gen": "1024x1024", "from": "hatchling-bubble",
+      "prompt": "Only the tilted cap of the egg's shell from the hatchling-bubble picture, above the dragon's head, on a transparent canvas the size of the whole picture and in the same place."
+    },
+    {
       "id": "title-wordmark", "replaces": "The Bubble Burst wordmark (loading screen, website)", "size": [290, 164], "gen": "1536x1024",
       "prompt": "Original sculpted wordmark: Bubble in glossy sky blue over BURST in orange-gold with a flame on the T, a pink ribbon underneath reading DRAGON RESCUE, a few soap bubbles."
     },

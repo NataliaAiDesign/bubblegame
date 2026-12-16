@@ -6,10 +6,14 @@ import { popups } from "./popups.js";
 import { game, failLevel } from "../game/engine.js";
 import { config } from "./config.js";
 import { swoopFrame } from "../screens/home.js";
+import { story } from "../screens/intro.js";
 
 const later = (f, ms = 120) => new Promise((r) => setTimeout(() => { f(); r(); }, ms));
 function play(nav, n) { game.start(n); game.prepared = n; nav.replace("/play/" + n); return later(() => {}); }
 const home = (nav, sample) => { save.sample(sample); nav.replace("/"); };
+const FIRST = { level: 1, coins: 0, chestEggs: 0, fresh: true };   // a new player
+// the first launch's story, held at a beat (screens/intro.js)
+const told = (nav, beat) => { home(nav, FIRST); story.go(beat); };
 const MID = { level: 12, coins: 650, chestEggs: 17 };   // a player some way in: the journey map's frames and most popups'
 const level = (n, more) => ({ ...MID, level: n, ...more });
 // the shop, with the sample progress's coins
@@ -19,7 +23,10 @@ const swoop = (nav, step) => { swoopFrame.step = step; home(nav, level(13, { coi
 
 export const SETUPS = {
   "loading": () => { document.getElementById("app").classList.add("hold-splash"); },
-  "home-first": (nav) => home(nav, { level: 1, coins: 0, chestEggs: 0, fresh: true }),
+  "intro-bubble": (nav) => told(nav, "bubble"),
+  "intro-freed": (nav) => told(nav, "thanks"),
+  "intro-level": (nav) => told(nav, "open"),
+  "home-first": (nav) => home(nav, FIRST),
   "home": (nav) => home(nav, MID),
   "home-end": (nav) => home(nav, level(30, { coins: 2480, chestEggs: 22 })),
   "home-done": (nav) => home(nav, level(31, { coins: 2730, chestEggs: 24 })),
@@ -28,7 +35,7 @@ export const SETUPS = {
   "home-wave": (nav) => swoop(nav, "wave"),
   "settings": (nav) => { home(nav, MID); popups.open("settings"); },
   "legal": (nav) => { home(nav, MID); popups.open("legal", { kind: "terms" }); },
-  "game-tutorial": async (nav) => { save.sample({ level: 1, coins: 0, chestEggs: 0, fresh: true }); await play(nav, 1); },
+  "game-tutorial": async (nav) => { save.sample(FIRST); await play(nav, 1); },
   "game-start": async (nav) => { save.sample(MID); await play(nav, 12); },
   "game-aim": async (nav) => { save.sample(MID); await play(nav, 12); game.aim(-0.62); },
   "game-eggs": async (nav) => { save.sample(MID); await play(nav, 12); game.thin(0.74, 20); },
@@ -48,7 +55,7 @@ export const SETUPS = {
   "buy": async (nav) => { save.sample(level(15, { owned: { mega: 0 } })); await play(nav, 15); popups.open("buy", { powerup: "mega" }); },
   "buy-short": async (nav) => { save.sample(level(15, { coins: 40, owned: { mega: 0 } })); await play(nav, 15); popups.open("buy", { powerup: "mega" }); },
   "buy-no-videos": async (nav) => { save.sample(level(15, { coins: 40, owned: { mega: 0 } })); await play(nav, 15); game.powerupAds = 2; popups.open("buy", { powerup: "mega" }); },
-  "chest-locked": (nav) => { home(nav, { level: 1, coins: 0, chestEggs: 0, fresh: true }); popups.open("chest-info"); },
+  "chest-locked": (nav) => { home(nav, FIRST); popups.open("chest-info"); },
   "chest-info": (nav) => { home(nav, MID); popups.open("chest-info"); },
   "chest-opening": (nav) => { home(nav, MID); save.setChest(25); popups.open("chest-open", { stage: "closed" }); },
   "chest-open": (nav) => { home(nav, MID); save.setChest(25); popups.open("chest-open", { stage: "open" }); },

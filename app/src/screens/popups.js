@@ -21,6 +21,7 @@ import { POWERUPS } from "./game.js";
 import { flyCoins, flyEggs } from "../ui/fly.js";
 import { tick, still, reducedMotion } from "../core/platform.js";
 import { ChestBar } from "./home.js";
+import { story } from "./intro.js";
 
 let nav = null;   // main.js gives the popups the navigation
 export const setPopupNav = (n) => { nav = n; };
@@ -330,6 +331,7 @@ function Debug() {
         <label class="dbg-num"><input class="t-bold-14" type="number" min="1" max=${LEVELS.length} value=${lvl} onInput=${(e) => setLvl(+e.target.value)} /></label>
         <${B} onClick=${() => { save.sample({ level: lvl, coins: save.coins }); close(); returnToMap(); }}>Set level</${B}>
         <${B} onClick=${() => { close(); nav.replace("/play/" + lvl); }}>Play it</${B}>
+        <${B} onClick=${() => { close(); returnToMap(); story.go("bubble"); }}>Play the story</${B}>
         ${inGame && html`<${B} onClick=${() => { close(); game.end("win"); }}>Win level</${B}><${B} onClick=${() => { close(); game.end("lose"); }}>Lose level</${B}>
           <${B} onClick=${() => { close(); game.setShots(5); }}>5 bubbles left</${B}><${B} onClick=${() => { close(); game.setShots(1); }}>1 left</${B}>`}
       </div></section>

@@ -13,7 +13,7 @@ import { sound } from "../core/sound.js";
 import { track } from "../core/analytics.js";
 import { game } from "../game/engine.js";
 import * as B from "../game/board.js";
-import { IconButton, CoinCapsule, Bubble, BannerAd, Badge, Icon } from "../ui/kit.js";
+import { IconButton, CoinCapsule, Bubble, BannerAd, Badge, Icon, Hand } from "../ui/kit.js";
 import { Dragon, Egg, PowerupIcon } from "../ui/art.js";
 
 export const POWERUPS = [
@@ -139,7 +139,7 @@ function PowerupBar() {
 /** Level 1: matching and aiming basics until the first shot */
 function Tutorial() {
   return html`<div class="tutorial" aria-live="polite">
-    <div class="hand" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M18 44c-4-4-9-10-10-14-1-3 2-5 5-3l4 4V10a3 3 0 0 1 6 0v12l1-4a3 3 0 0 1 6 1l1-1a3 3 0 0 1 5 2l1 1a3 3 0 0 1 5 2v9c0 6-3 10-6 12z" /></svg></div>
+    <${Hand} />
     <p class="tip"><b class="t-extrabold-16">Match 3 bubbles of the same colour</b><span class="t-bold-14">Drag to aim. Release to shoot.</span></p>
   </div>`;
 }

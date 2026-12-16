@@ -1,0 +1,131 @@
+/* The first launch's story on the journey map (screens/intro.js; home.js plays its beats): the hatchling's bubble, carried on from the
+   loading screen, the caption and the hand over it; its burst, the egg shaking and the dragon flying out of its shell; what the dragon
+   says; then the levels appearing and the map's controls coming in. Frames hold each beat still; reduced motion shows each beat's end. */
+
+/* while the story plays, the map waits: its levels until they appear, its controls until level 1 opens */
+.home.veiled .map-scroll { visibility: hidden; }
+.home.bare .map-hud, .home.bare .chest-bar, .home.bare .home-foot { visibility: hidden; }
+
+.intro { position: absolute; inset: 0; z-index: 4; }   /* over the map and its dragon (it flies out from behind the shell), under the controls */
+
+/* Intro/Caption: an outlined title and a line, where the loading screen's wordmark was; it comes in as the loading screen fades */
+.intro-caption {
+  position: absolute; left: 16px; right: 16px; top: max(132px, calc(var(--safe-t) + 76px));
+  display: grid; gap: 6px; justify-items: center; text-align: center;
+}
+.intro-caption h2 { max-width: 320px; text-wrap: balance; }
+.intro:not(.up) .intro-caption { visibility: hidden; }
+.intro.up .intro-caption { animation: caption-in .5s var(--ease-spring) .1s backwards; }
+.intro.beat-pop .intro-caption { animation: caption-out .25s ease-in both; }
+@keyframes caption-in { from { opacity: 0; transform: translateY(-12px) scale(.92); } }
+@keyframes caption-out { to { opacity: 0; transform: translateY(-10px); } }
+
+/* the hatchling's bubble: where the loading screen's is, bobbing with it; a tap anywhere pops it */
+.intro-hero { position: absolute; left: 50%; top: 327px; width: 273px; margin-left: -136px; }
+.intro-bubble { display: block; width: 100%; padding: 0; border: 0; border-radius: 50%; background: none; }
+.intro-bubble:disabled { cursor: default; }
+.intro-hero .hatchling { width: 273px; animation: bob 2.6s ease-in-out infinite; }
+/* trapped: the film wobbles a little, and the egg rocks in it, the dragon pushing at it */
+.intro.beat-bubble .h-film { animation: film-wobble 2.9s ease-in-out infinite; }
+.intro.beat-bubble .h-egg { transform-origin: 50% 80%; animation: egg-rock 2.9s ease-in-out infinite; }
+@keyframes film-wobble { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.025, .975); } 60% { transform: scale(.985, 1.015); } }
+@keyframes egg-rock { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(2.5deg); } 60% { transform: rotate(-2deg); } }
+
+/* the burst: the film swells and is gone, in a flash of its rim and a spray of droplets */
+.intro:not(.beat-bubble) .h-film { transform-origin: 50% 50%; animation: film-burst .3s var(--ease-out) forwards; }
+@keyframes film-burst { 35% { opacity: 1; } to { transform: scale(1.22); opacity: 0; } }
+.intro-burst { position: absolute; inset: 0; pointer-events: none; }
+.intro-burst::before {
+  content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 6px solid var(--p-white);
+  box-shadow: 0 0 18px var(--p-white), inset 0 0 18px var(--p-alpha-white-70); animation: burst-ring .42s var(--ease-out) forwards;
+}
+@keyframes burst-ring { from { transform: scale(.94); opacity: 1; } to { transform: scale(1.3); opacity: 0; border-width: 1px; } }
+/* each droplet a little bubble (a white shine, a pale body, a rim), every third a gold sparkle; they fly out from the rim and fall */
+.intro-burst > i {
+  position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%; border: 2px solid var(--p-alpha-white-70); opacity: 0; box-shadow: 0 0 8px var(--p-alpha-white-70);
+  background: radial-gradient(circle at 34% 30%, var(--p-white) 0 20%, color-mix(in srgb, var(--p-ice-400) 70%, transparent) 46%, color-mix(in srgb, var(--p-ice-400) 25%, transparent) 72%);
+  animation: droplet .75s var(--ease-out) forwards;
+}
+.intro-burst > i:nth-child(3n) {
+  border: 0; border-radius: 0; box-shadow: none; background: var(--p-gold-100);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+@keyframes droplet {
+  from { transform: rotate(var(--a)) translateX(118px) scale(1.2); opacity: 1; }
+  60% { opacity: 1; }
+  to { transform: rotate(var(--a)) translateX(calc(118px + var(--d))) translateY(16px) scale(.4) rotate(90deg); opacity: 0; }
+}
+
+/* the egg, freed: it drops a little and settles, then shakes three times as it cracks (home.js sounds each one), and squashes */
+.intro:not(.beat-bubble) .h-egg { transform-origin: 50% 80%; animation: egg-free 1.35s ease-in-out forwards; }
+@keyframes egg-free {
+  0% { transform: none; }
+  15% { transform: translateY(16px) scale(1.04, .95); }
+  26% { transform: translateY(9px) scale(.98, 1.03); }
+  34%, 53%, 71%, 90% { transform: translateY(11px) rotate(0); }
+  41% { transform: translateY(11px) rotate(-8deg); }
+  47% { transform: translateY(11px) rotate(7deg); }
+  59% { transform: translateY(11px) rotate(-9deg); }
+  65% { transform: translateY(11px) rotate(8deg); }
+  77% { transform: translateY(11px) rotate(-10deg); }
+  83% { transform: translateY(11px) rotate(9deg); }
+  100% { transform: translateY(13px) scale(1.07, .94); }
+}
+/* the dragon flies out (home.js): the egg is its shell now, which falls away into the lake, and its cap, which flips off */
+.intro.beat-hatch .h-egg { visibility: hidden; }
+.intro.beat-hatch .h-shell { transform-origin: 50% 77%; animation: shell-fall 1s cubic-bezier(.45, 0, .8, .5) forwards; }
+.intro.beat-hatch .h-cap { transform-origin: 58% 25%; animation: cap-flip 1.05s forwards; }
+@keyframes shell-fall {
+  from { transform: translateY(13px); opacity: 1; }
+  70% { opacity: 1; }
+  to { transform: translateY(300px) rotate(-24deg); opacity: 0; }
+}
+@keyframes cap-flip {
+  from { transform: translateY(13px); opacity: 1; animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  28% { transform: translate(34px, -64px) rotate(40deg); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .85, .6); }
+  to { transform: translate(98px, 270px) rotate(150deg); opacity: 0; }
+}
+.intro-hero .glint.big { top: 50%; width: 170px; height: 170px; margin: -85px 0 0 -85px; }
+
+/* the hand: it taps the bubble, a ring at its fingertip, once the caption has had a moment */
+.intro-hand { position: absolute; left: 268px; top: 538px; }
+.intro-hand::before {
+  content: ""; position: absolute; left: 23px; top: 8px; width: 36px; height: 36px; margin: -18px 0 0 -18px;
+  border-radius: 50%; border: 3px solid var(--p-white); opacity: 0;
+}
+.intro:not(.up) .intro-hand { visibility: hidden; }
+.intro.up .intro-hand { animation: hand-in .3s ease-out 1.6s backwards, hand-tap 1.3s ease-in-out 1.9s infinite; }
+.intro.up .intro-hand::before { animation: tap-ring 1.3s ease-out 1.9s infinite; }
+@keyframes hand-in { from { opacity: 0; transform: translate(14px, 18px); } }
+@keyframes hand-tap { 0%, 70%, 100% { transform: none; } 32%, 46% { transform: translate(-5px, -7px) scale(.88); } }
+@keyframes tap-ring { 0%, 36% { opacity: 0; transform: translate(-5px, -7px) scale(.3); } 44% { opacity: .9; } 85%, 100% { opacity: 0; transform: translate(-5px, -7px) scale(1.5); } }
+
+/* Intro/Speech: the dragon's words, in a white bubble over it, the tail pointing down at its head; each line pops out of the tail */
+.speech {
+  position: relative; margin: 0; padding: 12px 18px; border-radius: 20px; border: 1px solid var(--p-white);
+  color: var(--p-glass-950); background: linear-gradient(180deg, var(--p-ice-50), var(--p-ice-200)); box-shadow: 0 10px 13px var(--p-alpha-black-25);
+}
+.speech::after {
+  content: ""; position: absolute; left: 26px; bottom: -10px; width: 18px; height: 18px; border-radius: 0 0 4px 0;
+  border: solid var(--p-white); border-width: 0 1px 1px 0; background: var(--p-ice-200); transform: rotate(45deg);
+}
+.intro-speech { position: absolute; left: 92px; right: 16px; bottom: calc(100% - 300px); transform-origin: 12% 115%; animation: speech-in .45s var(--ease-spring) both; }
+@keyframes speech-in { from { transform: scale(.3); opacity: 0; } }
+
+/* the levels appear, the one the map is on first (--i: how far from it, home.js), each with its trail of lights after it */
+.map.appear .node:not(.unlock) .node-float { animation: node-appear .5s var(--ease-spring) calc(var(--i, 0) * 90ms) both; }
+.map.appear .map-light { animation: light-appear .35s ease-out calc(var(--i, 0) * 90ms + 160ms) both; }
+@keyframes node-appear { from { transform: scale(0); opacity: 0; } 60% { opacity: 1; } }
+@keyframes light-appear { from { transform: scale(.2); opacity: 0; } }
+
+/* level 1 open: Settings and the coins, then the Egg Chest, drop in; PLAY rises (and bounces: home.css) */
+.home.beat-open .map-hud { animation: hud-in .5s var(--ease-out) both; }
+.home.beat-open .chest-bar { animation: hud-in .5s var(--ease-out) .08s both; }
+.home.beat-open .home-foot { animation: foot-in .55s var(--ease-spring) both; }
+@keyframes hud-in { from { opacity: 0; translate: 0 -26px; } }
+@keyframes foot-in { from { opacity: 0; translate: 0 64px; } }
+
+/* frames hold a beat still: the whole hatchling (ui.css), and nothing moving */
+.frame .intro, .frame .intro *, .frame .intro *::before, .frame .home.story .map-hud, .frame .home.story .chest-bar, .frame .home.story .home-foot,
+.frame .home.story .map-guide .dragon { animation: none !important; }

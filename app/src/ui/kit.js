@@ -1,6 +1,6 @@
 /* The small components every screen uses. Each is one Figma component (design-system/components.md), its props the component's
    properties: Button (Kind, Size, Lead, Ad), AdTag, IconButton (Icon), Close, CoinCapsule (Pill), Toggle (On, Icon), Divider, Badge (Kind),
-   Bubble (Color, Chained, Rock), Icon, BannerAd. */
+   Bubble (Color, Chained, Rock), Icon, Hand, BannerAd. */
 import { html } from "../../vendor/htm-preact.js";
 import { R } from "../game/board.js";
 import { Coin, Chains } from "./art.js";
@@ -36,6 +36,11 @@ export const Icon = ({ name, fill, cls = "" }) => {
   return html`<svg class=${"icon" + (fill ? " fill " : " ") + cls} viewBox="0 0 24 24" aria-hidden="true" data-icon=${name}>${Array.isArray(d)
     ? d.map(([kind, part]) => html`<path class=${kind} d=${part} />`) : html`<path d=${d} />`}</svg>`;
 };
+
+/** Hand: the pointing hand that shows what to do (level 1's drag to aim, the first launch's tap on the dragon's bubble); its place
+    and its motion are its screen's */
+export const Hand = ({ cls = "" }) => html`<span class=${"hand " + cls} aria-hidden="true"><svg viewBox="0 0 48 48">
+  <path d="M18 44c-4-4-9-10-10-14-1-3 2-5 5-3l4 4V10a3 3 0 0 1 6 0v12l1-4a3 3 0 0 1 6 1l1-1a3 3 0 0 1 5 2l1 1a3 3 0 0 1 5 2v9c0 6-3 10-6 12z" /></svg></span>`;
 
 /** AdTag: the watch-an-ad mark on a rewarded button's corner */
 export const AdTag = () => html`<span class="ad-tag" aria-hidden="true"><svg viewBox="0 0 43 28"><path d="M17.5 7.5v13l11-6.5z" /></svg></span>`;

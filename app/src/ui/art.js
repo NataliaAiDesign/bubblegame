@@ -1,7 +1,8 @@
 /* The game's art: the painted pictures of design-system/art.json (app/art/<id>.png, image fills in Figma), each with a simple SVG
    stand-in in the palette's colours that draws until its picture exists. Each export is one Figma component: Dragon (Mood, Pose, Eyes),
    Egg (State, Tint), Coin, CoinPack (Size), Star, Chest (Open), PowerupIcon (Kind), LevelBubble (State), TrailLight, Ripple, Confetti, Ribbon,
-   Chains, Sparkles. The loading screen's Hatchling, Logo and Studio logo are plain HTML in app/index.html: it shows before any script. */
+   Chains, Hatchling, Sparkles. The loading screen's Hatchling, Logo and Studio logo are plain HTML in app/index.html: it shows before any
+   script. */
 import { html } from "../../vendor/htm-preact.js";
 import { made, sizes } from "../art-made.js";
 
@@ -139,6 +140,28 @@ export const Chains = ({ cracked }) => html`<svg class=${"chains" + (cracked ? "
   <circle cx="20" cy="20" r="5" fill=${v("stone-500")} stroke=${v("stone-700")} stroke-width="2" />
   ${cracked && html`<path d="M17 15l3 4-2 3 3 3" stroke=${v("white")} stroke-width="1.6" fill="none" />`}
 </svg>`;
+
+/** Hatchling: the baby dragon peeking out of its cracked egg, inside a bubble. The loading screen's is plain HTML (app/index.html: it
+    shows before any script); this one floats on over the journey map on a first launch (screens/intro.js), where it is popped. In
+    motion it is its parts, cut from it by tools/cut_hatchling.py so they lie over it exactly: the egg, the bubble's film over it (it
+    bursts), and the egg's shell and cap, which show only as the dragon flies out (they fall away). Frames keep the whole picture, as
+    Figma has it. The box keeps the picture's shape. */
+const HATCH_PARTS = [["hatchling-bubble-egg", "h-egg"], ["hatchling-shell", "h-shell"], ["hatchling-cap", "h-cap"], ["hatchling-bubble-film", "h-film"]];
+export function Hatchling({ cls = "" }) {
+  if (made.has("hatchling-bubble")) {
+    const [w, h] = sizes["hatchling-bubble"], parts = HATCH_PARTS.every(([id]) => made.has(id));
+    return html`<span class=${`hatchling${parts ? " parts" : ""} ${cls}`} style=${`aspect-ratio:${w}/${h}`} aria-hidden="true">${
+      painted("hatchling-bubble", "whole")}${parts && HATCH_PARTS.map(([id, part]) => painted(id, "part " + part))}</span>`;
+  }
+  const g = "hb" + ++uid;
+  return html`<svg class=${"art hatchling " + cls} viewBox="0 0 262 259" aria-hidden="true">
+    <defs><radialGradient id=${g} cx=".35" cy=".3" r=".75"><stop offset=".55" style=${`stop-color:${v("alpha-white-15")}`} /><stop offset="1" style=${`stop-color:${v("ice-400")}`} /></radialGradient></defs>
+    <circle cx="131" cy="129" r="124" fill=${`url(#${g})`} stroke=${v("alpha-white-70")} stroke-width="4" />
+    <path d="M96 140q0-46 35-46t35 46a35 40 0 0 1-70 0z" fill=${v("ice-50")} />
+    <circle cx="118" cy="150" r="7" fill=${v("teal-400")} /><circle cx="146" cy="160" r="9" fill=${v("teal-400")} /><circle cx="132" cy="122" r="5" fill=${v("teal-400")} />
+    <ellipse cx="82" cy="58" rx="28" ry="11" fill=${v("alpha-white-70")} transform="rotate(-32 82 58)" />
+  </svg>`;
+}
 
 /** Sparkles: a few twinkling four-point stars, scattered over an area (decoration) */
 export const Sparkles = ({ n = 8, cls = "" }) => html`<div class=${"sparkles " + cls} aria-hidden="true">${Array.from({ length: n }, (_, i) => html`<i class=${"sp s" + (i % 8)}></i>`)}</div>`;

@@ -6,6 +6,21 @@ export const FRAMES = [
     "group": "Main screens"
   },
   {
+    "id": "intro-bubble",
+    "name": "Journey map - Story - Trapped dragon",
+    "group": "Main screens"
+  },
+  {
+    "id": "intro-freed",
+    "name": "Journey map - Story - Dragon freed",
+    "group": "Main screens"
+  },
+  {
+    "id": "intro-level",
+    "name": "Journey map - Story - Level 1 opens",
+    "group": "Main screens"
+  },
+  {
     "id": "home-first",
     "name": "Journey map - First time",
     "group": "Main screens"
