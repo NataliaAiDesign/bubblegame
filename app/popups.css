@@ -62,36 +62,55 @@
 .popup.plain .popup-body { gap: 20px; }
 .popup.plain .popup-title { margin-bottom: 16px; }
 
-/* You won!: confetti, the dragon behind the pink ribbon, the rewards */
-.popup.won .popup-top { margin-bottom: -62px; }
-.popup.won .popup-top .dragon { width: auto; height: 196px; filter: drop-shadow(0 6px 8px var(--p-alpha-black-25)); }
-/* the dragon pops up from behind the ribbon as the popup opens: its box is cut off at the bottom, where the ribbon hides the cut, and
-   it springs up out of there, stretching as it goes and squashing as it stops; then it floats, its own bounce, sway and wave going
-   on (ui.css). Frames and reduced motion show it in its place. */
-.popup.won .won-hero { display: block; clip-path: inset(-80px -80px 0 -80px); }
-.popup.won .won-hero .dragon { transform-origin: 50% 100%; animation: won-rise .72s ease-out .3s both, won-float 2.6s ease-in-out 1.02s infinite; }
-@keyframes won-rise {
-  0% { translate: 0 104%; scale: .9 1.08; }
-  55% { translate: 0 -9%; scale: .95 1.06; }
-  78% { translate: 0 2%; scale: 1.04 .96; }
-  100% { translate: 0 0; scale: 1; }
+/* Win result */
+.popup.won { width: 334px; }
+.popup.won .popup-card {
+  padding: 20px 18px 18px; border: 1px solid var(--p-royal-300); border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 29%, var(--p-royal-700), transparent 54%),
+    linear-gradient(var(--p-royal-900), var(--p-night-950));
+  box-shadow: inset 0 1px 1px var(--p-alpha-white-30), 0 5px 0 var(--p-night-950), 0 14px 32px var(--p-alpha-black-50);
 }
-@keyframes won-float { 50% { translate: 0 -7px; } }
-.frame .popup.won .won-hero .dragon { animation: none; }
-.popup.won .popup-top .confetti { position: absolute; left: 50%; top: -24px; width: 393px; margin-left: -196.5px; height: auto; }
-.popup-ribbon { position: relative; width: 396px; height: 133px; margin: 0 -34px 6px; text-align: center; }
-.popup-ribbon .ribbon-art { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 4px 4px var(--p-alpha-black-25)); }
-.popup-ribbon h2 { position: relative; padding-top: 40px; }
-.popup-ribbon p { position: relative; margin-top: 12px; }
-.popup.won .close-x { top: 39px; right: -28px; }
-.rewards { display: flex; justify-content: center; gap: 22px; padding: 10px 22px; background: var(--p-alpha-night-950-80); border-radius: 36px; border: 1px solid var(--p-alpha-white-30); }
-.rewards .reward { flex-direction: row; gap: 6px; }
-.rewards .reward > b { margin: 0; }
-.rewards .reward-icon { display: flex; }
-.rewards .reward-icon > .art { width: 44px; height: 44px; }
-.rewards .reward-icon > .egg { width: 36px; }
-.popup.won .popup-ribbon h2 { white-space: nowrap; }
-.popup.won .popup-ribbon:has(p) h2 { padding-inline: 32px; }
+.popup.won .popup-title { margin: 0; color: var(--p-gold-100); }
+.popup.won .popup-body { gap: 0; }
+.won-level, .won-egg-label, .won-coins > span { color: var(--p-ice-200); }
+.won-hero {
+  position: relative; display: grid; place-items: center; width: 220px; height: 182px; margin: 4px 0;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--p-royal-300) 63%, transparent), transparent 66%);
+}
+.won-hero .dragon { height: 170px; width: auto; filter: drop-shadow(0 7px 6px var(--p-alpha-black-50)); }
+#app:not(.frame) .won-hero .dragon { animation: won-enter .55s var(--ease-spring) both; }
+@keyframes won-enter {
+  from { translate: 0 18px; scale: .88; opacity: 0; }
+}
+.won-rewards {
+  align-self: stretch; padding: 12px 14px 0; border: 1px solid var(--p-alpha-white-30); border-radius: 12px;
+  background: var(--p-alpha-night-950-80);
+}
+.won-eggs { display: flex; justify-content: center; gap: 16px; }
+.won-eggs > span {
+  display: grid; place-items: center; width: 55px; height: 64px; border: 1px solid var(--p-alpha-white-15);
+  border-radius: 10px; background: var(--p-night-950);
+}
+.won-eggs > .rescued {
+  border-color: var(--p-amber-600);
+  background: radial-gradient(ellipse at 50% 85%, var(--p-earth-900), var(--p-night-950) 95%);
+}
+.won-eggs .egg { width: 37px; height: 48px; }
+.won-eggs .egg.grey { opacity: .35; }
+#app:not(.frame) .won-eggs .rescued .egg { animation: egg-pop .4s calc(190ms + var(--egg-delay)) var(--ease-out) both; }
+.won-egg-label { margin: 6px 0 10px; }
+.won-coins { display: flex; justify-content: center; align-items: center; gap: 5px; min-height: 44px; border-top: 1px solid var(--p-alpha-white-15); }
+.won-coins .reward { flex-direction: row; gap: 7px; }
+.won-coins .reward-icon { display: grid; }
+.won-coins .reward-icon > .coin { width: 26px; height: 26px; }
+.won-coins .reward > b { margin: 0; }
+.popup.won .popup-actions { padding-top: 14px; gap: 10px; }
+.popup.won .btn.wide { width: 100%; }
+.popup.won .btn .face { border-radius: 13px; }
+.popup.won .btn-large .face { min-height: 60px; }
+@media (prefers-reduced-motion: reduce) {
+  #app:not(.frame) .won-eggs .rescued .egg { animation: none; }
+}
 
 /* You failed!: the sad dragon */
 .lost-art { position: relative; width: 100%; height: 204px; }

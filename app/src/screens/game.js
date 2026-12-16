@@ -108,10 +108,10 @@ function Shooter({ onSwap }) {
       ${game.armed === "fire" && html`<i class="flame-ball" aria-hidden="true"></i>`}
     </div>
     ${game.next && html`<button class="next-bubble" aria-label="Swap the loaded and next bubble" onClick=${onSwap} disabled=${!canSwap}>
-      <${Bubble} v=${game.next} x=${37} y=${26} cls="mini" />
-      <span class="next-label t-bold-14"><${Icon} name="swap" />Swap</span>
+      <${Bubble} v=${game.next} x=${27} y=${19} cls="mini" />
+      <span class="next-label t-bold-11"><${Icon} name="swap" />Swap</span>
     </button>`}
-    <div class=${"counter" + (low ? " low" : "")}><b class="t-extrabold-36 outlined-soft">${game.shots}</b><span class="t-bold-14">Shots left</span></div>
+    <div class=${"counter" + (low ? " low" : "")}><b class="t-extrabold-24 outlined-soft">${game.shots}</b><span class="t-bold-11">Shots left</span></div>
   </div>`;
 }
 

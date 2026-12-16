@@ -23,7 +23,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 | Figma name | Properties | App |
 |---|---|---|
-| `Dragon` | Mood = Idle, Happy, Sad, Wondering; Pose = Standing, Flying (on the map, opening the next level), Shooter (gameplay); Eyes = Open, Closed (its blink; Pose=Shooter's happy hop after each shot too; Happy's eyes are closed already, so it has Open only). In motion, everywhere: it breathes and sways a little, and blinks now and then, each mood at its own pace; Happy waves its raised paw (two motion-only pictures cut from its own, `dragon-happy-body` and `dragon-happy-paw`: not in Figma, which keeps the whole one). On the map, Pose=Flying hovers by the current level. After a win, it flies in from off the left of the screen, taps the next level open with its raised paw, waves (its forearm swings from halfway up the arm: `dragon-flying-body` and `dragon-flying-paw`, motion only), then flies on, off the right of the screen, facing the way it flies all along. On You won!, Mood=Happy pops up from behind the ribbon as the popup opens, then floats | `Dragon` |
+| `Dragon` | Mood = Idle, Happy, Sad, Wondering; Pose = Standing, Flying (on the map, opening the next level), Shooter (gameplay); Eyes = Open, Closed (its blink; Pose=Shooter's happy hop after each shot too; Happy's eyes are closed already, so it has Open only). In motion, everywhere: it breathes and sways a little, and blinks now and then, each mood at its own pace; Happy waves its raised paw (two motion-only pictures cut from its own, `dragon-happy-body` and `dragon-happy-paw`: not in Figma, which keeps the whole one). After a win, Pose=Flying comes in from off the left of the screen, taps the next level open with its raised paw, waves (its forearm swings from halfway up the arm: `dragon-flying-body` and `dragon-flying-paw`, motion only), then flies on, off the right of the screen, facing the way it flies all along. On You won!, Mood=Happy springs into view above the rewards | `Dragon` |
 | `Egg` | State = Lit, Grey, Empty; Tint = Red, Yellow, Blue | `Egg` |
 | `Coin` | — | `Coin` |
 | `Coin pack` | Size = 1–6 (a heap of coins, bigger with the pack: the shop's coin packs) | `CoinPack` |
@@ -34,7 +34,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 | `Trail light` | — | `TrailLight` |
 | `Ripple` | — | `Ripple` (the rings under the current level, and under the loading screen's hatchling) |
 | `Confetti` | — | `Confetti` |
-| `Ribbon` | — | `Ribbon` (the pink ribbon behind the "You won!" title) |
+| `Ribbon` | — | `Ribbon` (available artwork) |
 | `Hatchling` | — | the loading screen's dragon in its egg: `.hatchling` in app/index.html |
 | `Logo` | — | the Bubble Burst wordmark: `.game-name` in app/index.html |
 | `Studio logo` | — | `.studio-logo` in app/index.html |
@@ -80,7 +80,7 @@ One list, the offers first: the one-time Starter pack, the free video, the bundl
 | Figma name | Properties | App |
 |---|---|---|
 | `Popup` | Kind = Panel (the blue panel), Plain (straight over the dimmed screen); Title (text); Small (boolean: a long title, smaller); Ribbon (boolean: the title on the pink `Ribbon`, with a second line); Top (boolean + instance swap: the dragon standing on the panel); Close (boolean) | `Popup` |
-| `Popup/Reward` | Icon (instance swap); Amount (text); Big (boolean: the amount at the picture's lower right). In motion, on You won!: as it opens, the eggs the level gave lift off the Egg rescue bar behind it and fly into the egg, the amount counting up from +0 as each lands, the egg popping; after the x2 coins ad the second lot of coins flies from the button into the coin, the amount counting up by each coin's share as it lands, the coin popping | `Reward` |
+| `Popup/Reward` | Icon (instance swap); Amount (text); Big (boolean: the amount at the picture's lower right). On the win screen, each rescued egg has its own slot and the coin amount sits beside its icon. | `Reward` |
 
 Each popup frame (You won!, with and without the coins doubled, You failed! with and without a continue, Pause, Exit?, a powerup, with and
 without the coins for it and with no free videos left this level, the Egg Chest locked

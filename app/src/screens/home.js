@@ -95,7 +95,6 @@ function MapNode({ n, state, onClick, eggs = 0, intro = 0, unlock = false }) {
       <b class=${current ? "t-extrabold-52" : "t-extrabold-36"}>${n}</b>
       ${LEVELS[n - 1].hard && !locked && !done && html`<span class="hard t-extrabold-16">HARD</span>`}
     </span>
-    ${current && html`<span class=${"companion" + (nodeX(n) < 170 ? " facing-left" : "")} aria-hidden="true"><${Dragon} pose="flying" /></span>`}
     ${done && html`<span class="lvl-eggs" aria-hidden="true">${TINTS.map((tint, i) => {
       const got = i < eggs;
       return html`<span key=${i} class=${`lvl-egg e${i}${got ? " got" : ""}`} style=${intro && got ? `--d:${intro + i * 90}ms` : undefined}>
