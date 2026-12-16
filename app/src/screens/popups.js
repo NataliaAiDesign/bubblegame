@@ -303,15 +303,30 @@ function Legal() {
   </${Popup}>`;
 }
 
-// ---- Debug panel (QA builds): set level, win, lose, bubbles left, coins and powerups, eggs and the chest, the music, the shop, frames, the event log ----
+// ---- Debug panel (QA builds): reset progress, set level, win, lose, bubbles left, coins and powerups, eggs and the chest, the music, the shop,
+//      frames, the event log ----
 function Debug() {
   useStore(save); useStore(analytics); useStore(config);
   const inGame = inLevel() && game.level;
   const [lvl, setLvl] = useState(save.level);
   const cfg = config.get(), m = cfg.music, tune = (patch) => config.set({ music: { ...m, ...patch } });
-  const B = ({ onClick, children }) => html`<button class="dbg-b t-bold-14" onClick=${onClick}>${children}</button>`;
+  const B = ({ onClick, children, warn }) => html`<button class=${"dbg-b t-bold-14" + (warn ? " warn" : "")} onClick=${onClick}>${children}</button>`;
+  // Reset progress asks for a second tap within 3 seconds, then starts a new game on the map (the settings stay)
+  const [wipe, setWipe] = useState(false);
+  useEffect(() => { if (!wipe) return; const t = setTimeout(() => setWipe(false), 3000); return () => clearTimeout(t); }, [wipe]);
+  const resetProgress = () => {
+    sound.tap();
+    if (!wipe) { setWipe(true); return; }
+    save.reset();
+    history.replaceState(null, "", location.pathname + location.search + "#/");
+    location.reload();
+  };
   return html`<${Popup} title="Debug" cls="debug" onClose=${close}>
     <div class="dbg-scroll">
+      <section><h3 class="t-bold-11">Progress</h3><div class="dbg-row">
+        <${B} warn=${wipe} onClick=${resetProgress}>${wipe ? "Tap again to reset" : "Reset progress"}</${B}>
+      </div>
+      <p class="dbg-note t-bold-11">Back to a new game: level 1, no coins, boosters or eggs, the tutorial again. Sound, music and vibration stay.</p></section>
       <section><h3 class="t-bold-11">Level</h3><div class="dbg-row">
         <label class="dbg-num"><input class="t-bold-14" type="number" min="1" max=${LEVELS.length} value=${lvl} onInput=${(e) => setLvl(+e.target.value)} /></label>
         <${B} onClick=${() => { save.sample({ level: lvl, coins: save.coins }); close(); returnToMap(); }}>Set level</${B}>
@@ -351,7 +366,6 @@ function Debug() {
       </div></section>
       <section><h3 class="t-bold-11">Analytics (last ${events.length})</h3>
         <ol class="dbg-log t-bold-11">${events.slice(0, 12).map((e) => html`<li><code>${e.at}</code> <b>${e.name}</b> ${JSON.stringify(e.params)}</li>`)}</ol></section>
-      <section><div class="dbg-row"><${B} onClick=${() => { save.reset(); location.reload(); }}>Start over</${B}></div></section>
     </div>
   </${Popup}>`;
 }

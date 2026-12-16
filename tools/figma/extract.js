@@ -38,6 +38,7 @@
     [".art.egg", "Egg"], [".art.coin", "Coin"], [".art.star", "Star"], [".art.chest", "Chest"],
     [".art.pu-icon", "Powerup icon"], [".level-bubble", "Level bubble"], [".trail-light", "Trail light"], [".ripple", "Ripple"],
     [".confetti", "Confetti"], [".ribbon-art", "Ribbon"], [".hatchling", "Hatchling"], [".chains", "Chains"],
+    [".ice", "Ice"], [".shift", "Shift"], [".hard", "Difficulty tag"],
     [".game-name,.sp-logo", "Logo"], [".studio-logo", "Studio logo"],
     [".node", "Map/Level"], [".chest-bar", "Map/Chest bar"],
     [".game-top", "Game/Top bar"], [".egg-hud", "Game/Egg bar"], [".shooter", "Game/Shooter"],
@@ -45,7 +46,7 @@
     [".picker", "Game/Colour picker"], [".hint-card", "Game/Hint"], [".tutorial", "Game/Tutorial"],
     [".popup", "Popup"], [".reward", "Popup/Reward"]
   ];
-  const colorNames = {r:"Red",o:"Orange",y:"Yellow",g:"Green",b:"Blue",p:"Purple",w:"Rainbow",m:"Mega",x:"Rock"};
+  const colorNames = {r:"Red",o:"Orange",y:"Yellow",g:"Green",b:"Blue",p:"Purple",w:"Rainbow",m:"Mega",x:"Rock",t:"Thorns",v:"Vine"};
   const round = value => Number(value.toFixed(3));
   const number = value => Number.parseFloat(value) || 0;
   const rect = r => ({x:round(r.x - stageRect.x), y:round(r.y - stageRect.y), w:round(r.width), h:round(r.height)});
@@ -67,7 +68,9 @@
         break;
       case "Icon button": variants = {Icon:e.getAttribute("aria-label") || "Icon"}; break;
       case "Icon": variants = {Name:label(e.dataset.icon || iconNames[e.querySelector("path")?.getAttribute("d")] || "icon")}; break;
-      case "Bubble": variants = {Color:colorNames[all.find(k=>/^b-[roygbpwmx]$/.test(k))?.slice(2)] || "Red", Chained:!!e.querySelector(".chains"), Cracked:!!e.querySelector(".chains.cracked"), Shape:!!e.closest(".shapes")}; break;
+      case "Bubble": variants = {Color:colorNames[all.find(k=>/^b-[roygbpwmxtv]$/.test(k))?.slice(2)] || "Red", Chained:!!e.querySelector(".chains"), Cracked:!!e.querySelector(".chains.cracked"), Frozen:!!e.querySelector(".ice"), Shifting:!!e.querySelector(".shift"), Shape:!!e.closest(".shapes")}; break;
+      case "Shift": variants = {Next:colorNames[classes(e.querySelector(".shift-next") || e).find(k=>/^b-[roygbp]$/.test(k))?.slice(2)] || "None"}; break;
+      case "Difficulty tag": variants = {Kind:c.contains("super")?"Super hard":"Hard", Size:caps(e) === "t-extrabold-16"?"Large":"Small"}; break;
       case "Toggle": variants = {On:c.contains("on")}; break;
       case "Dragon": variants = {Mood:label(authoredAsset(e).match(/dragon-(idle|happy|sad)/)?.[1] || "idle")}; break;
       case "Egg": variants = {State:c.contains("grey")?"Grey":c.contains("empty")?"Empty":"Lit", Tint:label(authoredAsset(e).replace("egg-","") || "Unspecified")}; break;
@@ -212,6 +215,21 @@
     return {x:round(cx-width/2),y:round(cy-height/2),w:round(width),h:round(height),matrix:[a,b,c,d]};
   }
 
+  /* A picture turned by its own transform or a parent's (the egg's cap flipping off, the dragon leaning as it flies): the turn of all
+     of them together (the 2 x 2 part, which no transform-origin changes), its scale taken into the size so the matrix is a turn only,
+     centred where the turned picture is. Pictures only: a turned frame's children are placed from boxes already turned. */
+  function turnedPicture(box,e) {
+    let m=new DOMMatrix();
+    for (let n=e;n && n.nodeType===1 && n!==document.body;n=n.parentElement) {
+      const t=getComputedStyle(n).transform;
+      if (t && t!=="none") { const k=new DOMMatrix(t); m=new DOMMatrix([k.a,k.b,k.c,k.d,0,0]).multiply(m); }
+    }
+    if (Math.abs(m.b)<1e-4 && Math.abs(m.c)<1e-4) return {};
+    const sx=Math.hypot(m.a,m.b), sy=Math.hypot(m.c,m.d), w=e.offsetWidth*sx, h=e.offsetHeight*sy;
+    const cx=box.x+box.w/2, cy=box.y+box.h/2;
+    return {x:round(cx-w/2),y:round(cy-h/2),w:round(w),h:round(h),matrix:[m.a/sx,m.b/sx,m.c/sy,m.d/sy]};
+  }
+
   function pseudo(e, pseudoName, clip) {
     const source = getComputedStyle(e,pseudoName);
     if (["none","normal"].includes(source.content) || source.display==="none" || source.visibility==="hidden" || Number(source.opacity)===0) return null;
@@ -247,6 +265,7 @@
     const node={kind,name:sourceName(e,role,kind),role,roleVariants:variants,...r,css};
     if (kind==="image") {
       if (!usable || !e.complete || !e.naturalWidth) return null;
+      Object.assign(node,turnedPicture(r,e));
       node.asset=srcUrl(e);
       node.intrinsicWidth=e.naturalWidth;
       node.intrinsicHeight=e.naturalHeight;

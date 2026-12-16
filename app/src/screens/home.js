@@ -149,6 +149,20 @@ function swoopSpots(g, node) {
   const hover = { x: spot.x - 10, y: spot.y - 12 };
   return { spot, hover, start: { x: -g.offsetLeft - w - 16, y: spot.y - 130 }, out: { x: 393 - g.offsetLeft + 16, y: hover.y - 320 } };
 }
+/** the swoop to a level (node) as keyframes: in from `from` (by default off the left of the screen) to its spot (arrive), the tap of its
+    paw (tap), and from where it waves off the right of the screen (leave) */
+function swoopPlan(g, node, from) {
+  const { spot, hover, start, out } = swoopSpots(g, node), p0 = from || start;
+  return {
+    spot, hover,
+    arrive: flightPath(p0, { x: (p0.x + spot.x) / 2, y: spot.y + 40 }, spot, (t) => 1 - (1 - t) ** 1.6),
+    tap: [{ transform: pose(spot) }, { transform: pose({ x: spot.x + 7, y: spot.y + 5 }), offset: 0.4 }, { transform: pose({ x: spot.x - 2, y: spot.y - 1 }), offset: 0.75 }, { transform: pose(spot) }],
+    leave: flightPath(hover, { x: hover.x + 20, y: hover.y - 150 }, out, (t) => t ** 1.6),
+  };
+}
+/** a frame of the swoop after a win (core/frames-run.js, before the map opens): "arrive" (on its way in, the level still glass), "tap"
+    (its paw on the level as it pops gold) or "wave" (waving beside it, the level open); null: the map as it is */
+export const swoopFrame = { step: null };
 const last = { level: 0, finished: false, eggs: {} };
 const remember = () => {
   last.level = save.level; last.finished = save.finished;
@@ -271,7 +285,8 @@ export function Home({ nav }) {
   useEffect(() => { if (!onMap) { grounded(); story.end(); } }, [onMap]);
   const beat = story.beat;
   const at = news ? news.r : n;                   // the level the map is on: until the win has played, the one just won
-  const opening = news?.unlock || story.before("open");   // the next level is still shut until the dragon taps it
+  const posed = still && !save.finished && !beat ? swoopFrame.step : null;   // a frame of the dragon's swoop after a win
+  const opening = news?.unlock || story.before("open") || posed === "arrive";   // the next level is still shut until the dragon taps it
 
   /* The dragon's swoop to level k: in from `from` (a move of its layer; by default off the left of the screen) it flies to the level,
      taps it with its raised paw (onTap, 40% into the tap: the level opens), waves there a moment, then flies on, off the right of the
@@ -280,10 +295,7 @@ export function Home({ nav }) {
   const swoopTo = (k, { from, onTap, alive }) => {
     const g = guide.current, node = scroller.current?.querySelector(`.node[data-level="${k}"]`);
     if (!g || !node) return false;
-    const { spot, hover, start, out } = swoopSpots(g, node), p0 = from || start;
-    const arrive = flightPath(p0, { x: (p0.x + spot.x) / 2, y: spot.y + 40 }, spot, (t) => 1 - (1 - t) ** 1.6);
-    const leave = flightPath(hover, { x: hover.x + 20, y: hover.y - 150 }, out, (t) => t ** 1.6);
-    const tap = [{ transform: pose(spot) }, { transform: pose({ x: spot.x + 7, y: spot.y + 5 }), offset: 0.4 }, { transform: pose({ x: spot.x - 2, y: spot.y - 1 }), offset: 0.75 }, { transform: pose(spot) }];
+    const { spot, hover, arrive, tap, leave } = swoopPlan(g, node, from);
     grounded();   // any flight still going ends first: it takes the dragon off the map, so it comes before the swoop shows it
     g.classList.add("swoop"); sound.whoosh();
     let tapped = false;
@@ -318,6 +330,14 @@ export function Home({ nav }) {
     // the dragon's layer too (its flights start from there): on the left, where the level two ahead is when the map is on its level
     if (guide.current) guide.current.style.top = `${spot.guide}px`;
   }, [at, n, stageSize]);
+  // a frame of the swoop holds the dragon where that moment has it: 7/14 of its way in, its paw pressing into the bubble, or waving
+  useLayoutEffect(() => {
+    const g = guide.current, node = scroller.current?.querySelector(`.node[data-level="${n}"]`);
+    if (!posed || !g || !node) return;
+    const { hover, arrive, tap } = swoopPlan(g, node);
+    grounded(); g.classList.add("swoop"); g.classList.toggle("waving", posed === "wave");
+    g.style.transform = posed === "arrive" ? arrive[7].transform : posed === "tap" ? tap[1].transform : pose(hover);
+  }, [posed, n, stageSize]);
 
   // the win, once the map is in view: the flights (the counters'), the climb, then the dragon flies in and taps the next level open.
   // Leaving the map ends it where it would end.
@@ -376,8 +396,9 @@ export function Home({ nav }) {
     if (!beat || !onMap || !up) return;
     since.current = performance.now();
     let gone = false;
-    const timers = [], later = (ms, fn) => timers.push(setTimeout(() => !gone && fn(), ms));
-    const g = guide.current, calm = still || reducedMotion(), buzz = (ms) => tick(ms, save.settings.vibrate);
+    // a frame holds its beat: nothing moves the story on
+    const timers = [], later = (ms, fn) => { if (!still) timers.push(setTimeout(() => !gone && fn(), ms)); };
+    const g = guide.current, calm = still || reducedMotion(), buzz = (ms) => tick(ms, save.settings.vibrate && !still);
     const next = (b) => () => story.go(b);
     // the dragon held still at p (a move of its layer)
     const hold = (p) => { if (!g) return; grounded(); g.classList.add("swoop"); flown(g.animate([{ transform: pose(p) }, { transform: pose(p) }], { duration: 1, fill: "forwards" })); };
@@ -390,17 +411,18 @@ export function Home({ nav }) {
     if (beat === "hatch") {   // the dragon flies up out of its shell to its perch, growing as it goes
       sound.hatch(); buzz(20);
       const egg = document.querySelector(".intro-hero .hatchling");
-      if (g && (calm || !egg)) hold(local(g, PERCH));
+      if (g && (!egg || (reducedMotion() && !still))) hold(local(g, PERCH));
       else if (g) {
         const b = boxIn(g, egg), to = local(g, PERCH), from = local(g, { x: b.x + b.w / 2 - g.offsetWidth / 2, y: b.y + b.h / 2 - g.offsetHeight / 2 });
         const rise = { x: from.x + 4, y: from.y - 84 }, at = (p, r, k) => `${pose(p, r)} scale(${k})`;
         grounded(); g.classList.add("swoop");
-        flown(g.animate([
+        // its frame (intro-hatch) holds it at the top of its rise out of the shell
+        flown(g.animate(still ? [{ transform: at(rise, 10, 1.06) }, { transform: at(rise, 10, 1.06) }] : [
           { transform: at(from, 0, 0.35), easing: "cubic-bezier(.2, .8, .3, 1)" },
           { transform: at(rise, 10, 1.06), offset: 0.45, easing: "ease-in-out" },
           { transform: at({ x: to.x + 8, y: to.y - 14 }, -8, 1), offset: 0.8 },
           { transform: at(to, 0, 1) },
-        ], { duration: 820, fill: "forwards" }));
+        ], { duration: still ? 1 : 820, fill: "forwards" }));
       }
       later(calm ? 0 : BEAT_MS.hatch, next("thanks"));
     }
@@ -490,7 +512,7 @@ export function Home({ nav }) {
       <div class=${"map" + (intro ? " intro" : "") + (beat === "levels" || beat === "fly" ? " appear" : "")} style=${`height:${mapH()}px`}>
         ${LEVELS.slice(1).map(({ n: level }) => html`<${Trail} key=${"t" + level} n=${level - 1} state=${state} order=${order(level - 1)} />`)}
         ${LEVELS.map(({ n: level }) => html`<${MapNode} key=${level} n=${level} state=${state(level)} onClick=${() => play(level)}
-          eggs=${save.eggs(level)} unlock=${unlocked === level} order=${order(level)}
+          eggs=${save.eggs(level)} unlock=${unlocked === level || (posed === "tap" && level === n)} order=${order(level)}
           intro=${intro ? 350 + Math.min(Math.max(n - 1 - level, 0), 5) * 120 : 0} />`)}
       </div>
     </div>

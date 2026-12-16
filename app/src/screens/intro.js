@@ -7,10 +7,10 @@
 
    The beats (story.beat), each a state of the screen; the ones a designer needs have their frame (design-system/frames.json):
      bubble   the bubble floats, the caption over it, a hand tapping it: it waits for a tap        frame intro-bubble
-     pop      it bursts; the egg drops a little and shakes, cracking
-     hatch    the dragon flies out of its shell to its perch on the left; the shell and its cap fall
+     pop      it bursts; the egg drops a little and shakes, cracking                                frame intro-pop
+     hatch    the dragon flies out of its shell to its perch on the left; the shell and its cap fall frame intro-hatch
      thanks   it waves: "Yay, I'm free! Thank you!"                                                  frame intro-freed
-     rescue   "More dragon eggs are trapped in bubbles. Let's rescue them together!"
+     rescue   "More dragon eggs are trapped in bubbles. Let's rescue them together!"               frame intro-rescue
      levels   the levels appear, level 1 first
      fly      the dragon swoops down to level 1 and taps it
      open     level 1 opens, the map's controls come in; the dragon waves and flies off              frame intro-level
