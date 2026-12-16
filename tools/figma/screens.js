@@ -1,5 +1,5 @@
 /* Write captured frames into a Figma page as plain screens, the way the studio draws its own: one frame per screen at the app's
-   393 x 873 points (1 CSS px = 1 Figma pt, so every size is the app's),
+   393 x 873 points (1 CSS px = 1 Figma pt, so every size is the app's; a page that scrolls, as tall as its list),
    absolutely placed layers (no auto layout), the painted art as image fills, Baloo 2 text on the palette's text styles, every
    colour bound to the palette's variables. A popup frame keeps the screen under it as its own layers, then the scrim and the popup.
    Runs in the Plugin API with paints.js and render.js's colour helpers loaded first: tools/figma/screens_pack.py packs them. */
@@ -84,6 +84,11 @@ async function renderScreens(figma, data) {
     const tracking = bubblePixels(css.letterSpacing, 0);
     if (tracking) layer.letterSpacing = { unit: "PIXELS", value: tracking };
     layer.characters = d.text || "";
+    if (/underline/.test(css.textDecorationLine || "")) {   // a text link (the shop's See all offers): the style stays on
+      layer.textDecoration = "UNDERLINE";
+      const offset = bubblePixels(css.textUnderlineOffset, 0);
+      if (offset) layer.textDecorationOffset = { unit: "PIXELS", value: offset };
+    }
     const align = { center: "CENTER", right: "RIGHT", end: "RIGHT", justify: "JUSTIFIED" }[css.textAlign] || "LEFT";
     layer.textAlignHorizontal = align;
     bubbleAssignPaints(layer, "fills", [boundColor(css.webkitTextFillColor || css.color) || boundColor("#ffffff")]);

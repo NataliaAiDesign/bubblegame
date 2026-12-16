@@ -17,7 +17,8 @@ sys.path.insert(0, str(HERE.parent))
 import build
 from figma.adapt import scale_capture
 
-W, H, GAP, TITLE, ROW = 393, 873, 80, 100, 240   # a screen, the space between two, a row's title above it, between two rows
+W, H, GAP, TITLE, ROW = 393, 873, 80, 100, 240   # a screen (a long one is taller: screens_capture.js), the space between two, a row's
+                                                  # title above it, between two rows
 ART_TOP = -1800                                   # the Art row's pictures (the image fills' sources) sit above, from here down
 ROWS = [("Main screens", ["loading", "home-first", "home", "home-done", "home-end", "settings", "legal"]),
         ("Gameplay", ["game-tutorial", "game-start", "game-aim", "game-eggs", "game-low", "game-picker", "game-fire", "game-rainbow",
@@ -33,11 +34,11 @@ def art(url):
 KEEP = """backgroundImage backgroundSize backgroundPosition backgroundColor borderRadius borderTopLeftRadius borderTopRightRadius
 borderBottomRightRadius borderBottomLeftRadius overflow filter boxShadow textShadow backdropFilter opacity mixBlendMode clipPath
 color webkitTextFillColor webkitTextStrokeWidth webkitTextStrokeColor paintOrder fontWeight fontSize lineHeight letterSpacing
-textAlign objectFit whiteSpace""".split()
+textAlign textDecorationLine textUnderlineOffset objectFit whiteSpace""".split()
 SIDES = ["Top", "Right", "Bottom", "Left"]
 DEFAULT = {"none", "normal", "rgba(0, 0, 0, 0)", "0px", "visible", "auto", "start", "fill"}
 TEXT_ONLY = {"color", "webkitTextFillColor", "webkitTextStrokeWidth", "webkitTextStrokeColor", "paintOrder", "fontWeight", "fontSize",
-             "lineHeight", "letterSpacing", "textAlign", "whiteSpace", "textShadow"}
+             "lineHeight", "letterSpacing", "textAlign", "whiteSpace", "textShadow", "textDecorationLine", "textUnderlineOffset"}
 
 
 def compact_css(n):
@@ -73,13 +74,13 @@ def compact_css(n):
     return out
 
 
-def inside(n):
-    return n["x"] < W and n["y"] < H and n["x"] + n["w"] > 0 and n["y"] + n["h"] > 0
+def inside(n, h):
+    return n["x"] < W and n["y"] < h and n["x"] + n["w"] > 0 and n["y"] + n["h"] > 0
 
 
-def compact(n):
-    kids = [c for c in (compact(c) for c in n.get("children", [])) if c]
-    if not inside(n) and not kids:
+def compact(n, h=H):
+    kids = [c for c in (compact(c, h) for c in n.get("children", [])) if c]
+    if not inside(n, h) and not kids:
         return None
     o = {"k": n["kind"][0], "n": n.get("name") or n["kind"], "x": round(n["x"], 2), "y": round(n["y"], 2), "w": round(n["w"], 2), "h": round(n["h"], 2)}
     css = compact_css(n)
@@ -106,8 +107,9 @@ def main():
     scale_capture(cap, W / 393)
     frames = []
     for f in cap["frames"]:
-        roots = [r for r in (compact(n) for n in f["nodes"]) if r]
-        frames.append({"id": f["id"], "name": f["name"], "nodes": roots})
+        h = max(H, round(f["nodes"][0]["h"]))   # the stage: the screen, or a long screen's whole list
+        roots = [r for r in (compact(n, h) for n in f["nodes"]) if r]
+        frames.append({"id": f["id"], "name": f["name"], "h": h, "nodes": roots})
     text = json.dumps(frames, separators=(",", ":"))
     used = sorted(set(re.findall(r'"a":"([\w-]+)"', text)) | set(re.findall(r'"ba":\{"[^"]*":"([\w-]+)"', text)))
     if args.art:
@@ -128,12 +130,12 @@ def main():
     title_color = next(t["value"] for t in tokens["palette"] if t["name"] == "royal/700")
 
     titles, place, y = [{"text": "Art", "x": 0, "y": ART_TOP - TITLE}], {}, 0
+    by_id = {f["id"]: f for f in frames}
     for title, ids in ROWS:
         titles.append({"text": title, "x": 0, "y": y})
         for i, fid in enumerate(ids):
             place[fid] = (i * (W + GAP), y + TITLE)
-        y += TITLE + H + ROW
-    by_id = {f["id"]: f for f in frames}
+        y += TITLE + max((by_id[i]["h"] for i in ids if i in by_id), default=H) + ROW
     if set(place) != set(by_id):
         sys.exit(f"Lay out every frame in ROWS: {sorted(set(place) ^ set(by_id))}")
 

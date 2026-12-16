@@ -55,7 +55,7 @@ page, the screens use its buttons (Btn_green, Btn_ad, Btn_close...) and its page
 
 Claude can also write the screens straight into a Figma file through the Figma MCP, drawn the way the studio's own screens are:
 each frame a plain 393 x 873 frame (the app's own points on a 20:9 phone, so every size and text style is the app's whole
-number) of absolutely placed layers, no auto layout,
+number) of absolutely placed layers, no auto layout (a page that scrolls, the shop, is drawn as tall as its whole list),
 the art as image fills, the text on the `Baloo 2/...` text styles and the colours bound to the palette's variables. A popup frame
 keeps the screen under it, then the scrim and the popup. `node tools/figma/screens_capture.js` captures the frames from the
 running site, `python3 tools/figma/screens_pack.py` packs them with the renderer (`tools/figma/screens.js`) into files Claude
