@@ -222,7 +222,8 @@ function ChestOpen() {
   const [stage, setStage] = useState(popups.data.stage || "closed");
   const open = () => { sound.win(); setStage("open"); };
   const claim = (times) => {
-    save.claimChest(times); track("star_chest", { action: "open", double: times === 2 });
+    if (!save.claimChest(times)) { close(); return; }
+    track("star_chest", { action: "open", double: times === 2 });
     for (const [resource, amount] of [["coins", r.coins], ["fire", r.fire], ["rainbow", r.rainbow]]) track("resource_source", { resource, amount: amount * times, source: "chest" });
     close();
   };

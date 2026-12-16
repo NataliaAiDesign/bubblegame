@@ -35,7 +35,7 @@ wide (iPhone 15/16) and scaled to the window, so 1 CSS pixel is 1 Figma point; a
 The website's Screens section shows them all. The debug panel lists them too (Settings, tap the version 5 times).
 
 To export the screens, component variants, and design tokens as editable Figma layers, install Pillow and Playwright,
-then run the exporter. Chromium needs access to the Baloo 2 web font during capture.
+then run the exporter. The game bundles Baloo 2 for offline play and capture.
 
 ```bash
 python3 -m pip install Pillow playwright

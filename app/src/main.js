@@ -30,7 +30,12 @@ const routes = [
 const frame = frameId;
 if (frame) history.replaceState(null, "", "#/");
 // Keep older links working: the journey map was /map, a level /map/play/n.
-const levelPath = (path) => path.replace(/^\/map(?=\/|$)/, "") || "/";
+function levelPath(path) {
+  const normalized = path.replace(/^\/map(?=\/|$)/, "") || "/";
+  if (!normalized.startsWith("/play/")) return normalized;
+  const id = normalized.slice(6);
+  return /^[1-9]\d*$/.test(id) && Number(id) <= save.level ? normalized : "/";
+}
 const nav = createNav(layers, routes, levelPath);
 setPopupNav(nav);
 // the map's theme on the map, the level's in a level (core/music.js; never in a frame)

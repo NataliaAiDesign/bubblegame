@@ -38,7 +38,13 @@ function load() {
     const d = JSON.parse(localStorage.getItem(KEY));
     if (d && typeof d === "object") {
       const f = fresh(), kept = { settings: { ...f.settings, ...d.settings }, rated: !!d.rated, rateAsked: Array.isArray(d.rateAsked) ? d.rateAsked : [] };
-      return { ...f, ...((d.epoch || 1) >= EPOCH ? d : {}), ...kept };
+      if ((d.epoch || 1) < EPOCH) return { ...f, ...kept };
+      const level = Number.isInteger(d.level) ? Math.max(1, Math.min(LEVELS.length + 1, d.level)) : 1;
+      const coins = Number.isSafeInteger(d.coins) && d.coins >= 0 ? d.coins : f.coins;
+      const chest = Number.isFinite(d.chest?.endsAt) && Number.isInteger(d.chest.eggs) ? d.chest : f.chest;
+      return { ...f, ...kept, level, coins, chest, epoch: EPOCH,
+        eggs: { ...d.eggs }, seen: { ...d.seen }, owned: { ...d.owned }, gifted: { ...d.gifted },
+        shop: { ...f.shop, ...d.shop, bought: { ...d.shop?.bought } } };
     }
   } catch (e) {}
   return fresh();
@@ -60,9 +66,10 @@ export const save = {
   get level() { return Math.min(data.level, LEVELS.length); },
   get finished() { return data.level > LEVELS.length; },
   eggs(n) { return data.eggs[n] || 0; },
-  won(n, eggs) {
+  won(n, eggs, coins = 0) {
+    data.coins += coins;
     if (eggs > (data.eggs[n] || 0)) data.eggs = { ...data.eggs, [n]: eggs };
-    if (n >= data.level) data.level = n + 1;
+    if (n === data.level) data.level = n + 1;
     if (n >= config.get().chestUnlock) data.chest = { ...chest(), eggs: chest().eggs + eggs };
     keep();
   },
@@ -84,11 +91,13 @@ export const save = {
   get chestOpen() { return data.level > config.get().chestUnlock; },
   /** the chest is full: its rewards are taken, and a new one starts with what was over */
   claimChest(times = 1) {
+    if (!save.chestOpen || chest().eggs < config.get().chestEggs) return false;
     const r = config.get().chestRewards;
     data.coins += r.coins * times;
     data.owned = { ...data.owned, fire: (data.owned.fire || 0) + r.fire * times, rainbow: (data.owned.rainbow || 0) + r.rainbow * times };
     data.chest = newChest(Math.max(0, chest().eggs - config.get().chestEggs));
     keep();
+    return true;
   },
   setChest(eggs, endsInMs) { data.chest = { eggs, endsAt: Date.now() + (endsInMs ?? data.chest.endsAt - Date.now()) }; keep(); },
 

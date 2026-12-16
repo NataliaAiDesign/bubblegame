@@ -64,7 +64,7 @@ hides, a text property for words and numbers, a variant only where the drawing o
 
 ## Shop (`app/src/screens/shop.js`)
 
-One list, the offers first: the one-time Starter pack, the free video, the bundles, the coin packs, the boosters.
+The one-time Starter pack and free video lead the shop. Bundles, coins and boosters each show a featured offer, with one text button at the bottom to expand the full shop.
 
 | Figma name | Properties | App |
 |---|---|---|

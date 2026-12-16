@@ -5,12 +5,11 @@
    - Every file of the app is fetched from the network first and the answer is kept. With no network, or none within four seconds, the
      kept copy is used. So an update shows on the next launch, an old copy is only ever a fallback, and the app opens offline.
    - SHELL is kept when the worker installs.
-   - Google Fonts (a stylesheet and font files, from other origins) are kept the first time they are used.
    - A new worker drops the kept copies of files the app no longer has (removed or renamed in a deploy), so they do not pile up.
    - Nothing else is touched. */
 var VERSION = "dev";                    // stamped
 var SHELL = ["./"];                     // stamped: the app's own files, as paths from this file
-var CACHE = "bubble-burst-app", FONTS = "bubble-burst-fonts";
+var CACHE = "bubble-burst-app";
 var TIMEOUT = 4000;
 var scope = new URL("./", self.location).pathname;   // "/design-system/app/" on Pages
 
@@ -60,25 +59,10 @@ function networkFirst(e, req, key) {
   });
 }
 
-// Fonts: kept the first time, then served from there. Fetched again with CORS (both hosts allow it), so what is kept is a normal response
-// and not an opaque one, which browsers count as megabytes.
-function fontFirst(req) {
-  return caches.open(FONTS).then(function (cache) {
-    return cache.match(req.url).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req.url, { mode: "cors", credentials: "omit" }).then(function (res) {
-        if (res.ok) cache.put(req.url, res.clone()).catch(function () {});
-        return res;
-      });
-    });
-  });
-}
-
 self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
-  if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") { e.respondWith(fontFirst(req)); return; }
   if (url.origin !== self.location.origin) return;
   var key = keyFor(req.url);
   if (KEPT.indexOf(key) < 0) return;

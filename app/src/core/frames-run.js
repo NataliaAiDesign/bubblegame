@@ -50,7 +50,7 @@ export const SETUPS = {
   "rate": (nav) => { home(nav, level(9, { coins: 860, chestEggs: 9 })); popups.open("rate", { level: 8 }); },
   "debug": (nav) => { home(nav, MID); popups.open("debug"); },
   "shop": (nav) => shop(nav),
-  "shop-coins": async (nav) => { shop(nav); await later(() => { const el = document.querySelector(".shop-coin-packs"); el.closest(".shop-scroll").scrollTop = el.offsetTop - 64; }, 300); },
+  "shop-coins": async (nav) => { shop(nav); await later(() => { document.getElementById("shop-coin-packs-title")?.scrollIntoView({ block: "start" }); }, 300); },
 };
 
 export async function showFrame(id, nav) {

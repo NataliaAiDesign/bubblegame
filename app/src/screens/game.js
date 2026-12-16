@@ -3,7 +3,7 @@
    6 the powerup bar, 7 the banner. The dragon blinks now and then, and hops for joy after every shot. Figma: "Gameplay" frames,
    built from Game/Top bar, Game/Egg bar, Bubble, Game/Shooter, Game/Hint, Game/Powerup slot (State=Owned | Locked | Armed | Dim;
    Glow), Badge, BannerAd. */
-import { html, useEffect, useRef, useState } from "../../vendor/htm-preact.js";
+import { html, useEffect, useLayoutEffect, useRef, useState } from "../../vendor/htm-preact.js";
 import { useStore } from "../core/store.js";
 import { save } from "../core/save.js";
 import { config } from "../core/config.js";
@@ -85,7 +85,7 @@ function Shot() {
 function Shooter({ onSwap }) {
   const loaded = game.armed === "rainbow" ? "w" : game.armed === "mega" ? "m" : game.current;
   const low = game.shots <= config.get().plus10At;
-  const canSwap = game.phase === "ready" && game.next && config.get().freeSwap && !game.armed;
+  const canSwap = game.phase === "ready" && game.next && config.get().freeSwap && !game.armed && !game.picker;
   // after each shot the dragon hops for joy (hop-0 / hop-1 take turns, so every shot starts the hop again)
   const hop = game.fired ? " hop-" + (game.fired % 2) : "";
   return html`<div class=${"shooter" + hop} style=${`left:${game.launcher.x}px;top:${game.launcher.y}px`}>
@@ -120,7 +120,7 @@ function PowerupBar() {
     const locked = n < pu[p.id].unlock, owned = save.owned(p.id), armed = game.armed === p.id || (p.id === "swap" && game.picker);
     const capped = p.id === "plus10" && game.plus10Used >= plus10MaxUses;
     const needsFewerShots = p.id === "plus10" && game.shots > plus10At;
-    const unavailable = locked || capped || needsFewerShots;
+    const unavailable = locked || capped || needsFewerShots || game.phase !== "ready";
     const state = locked ? "locked" : armed ? "armed" : unavailable ? "dim" : owned ? "owned" : "buy";
     const detail = locked ? `unlocks at level ${pu[p.id].unlock}` : capped ? "use limit reached for this level" :
       needsFewerShots ? `available at ${plus10At} shots or fewer` : owned ? `${owned} left` : "buy";
@@ -150,14 +150,15 @@ function Hint({ title, text, icon, onClose }) {
   </button></div>`;
 }
 
-export function Game({ params }) {
+export function Game({ params, nav }) {
   useStore(game); useStore(popups);
   const n = +params.n;
-  const field = useRef(null);
+  const arena = useRef(null), field = useRef(null);
   const aimingPointer = useRef(null);
   const [hint, setHint] = useState(null);
 
   useEffect(() => {
+    if (nav.path !== "/play/" + n) return;
     if (game.prepared === n) game.prepared = null; else game.start(n);
     // what this level is the first of: a powerup that unlocks here (remote config's unlock level) gives its free uses and its hint;
     // an obstacle's first level (the level's teach) its hint
@@ -165,37 +166,51 @@ export function Game({ params }) {
     const p = POWERUPS.find((x) => save.giftIfDue(x.id, n));
     if (p) {
       track("resource_source", { resource: p.id, amount: pu[p.id].free, source: "gift" });
-      setHint({ title: "New: " + p.name + "!", text: `${p.hint} Here are ${pu[p.id].free} free.`, icon: html`<${PowerupIcon} kind=${p.id} />` });
+      setHint({ title: p.name + " unlocked", text: `${p.hint} ${pu[p.id].free} free uses.`, icon: html`<${PowerupIcon} kind=${p.id} />` });
     }
     else if (TEACH[t] && !save.seen(t)) { setHint(TEACH[t]); save.see(t); }
-    return () => { game.leave(); };
+    // Stop immediately on navigation, before the departing layer finishes sliding out.
+    let active = true;
+    const stop = () => {
+      if (!active) return;
+      active = false;
+      game.leave();
+    };
+    const unsubscribe = nav.subscribe(stop);
+    return () => { unsubscribe(); stop(); };
   }, [n]);
 
-  // the launcher and the board's last row follow the playfield's height
-  useEffect(() => {
+  // Measure once the field exists, including on direct level links.
+  const rows = game.level?.n === n ? game.board.rows.length : null;
+  useLayoutEffect(() => {
+    if (rows === null || nav.path !== "/play/" + n) return;
     const fit = () => {
-      if (field.current) game.fit(field.current.clientHeight);
+      if (arena.current && nav.path === "/play/" + n) game.fit(arena.current.clientHeight);
     };
     fit();
-    const ro = new ResizeObserver(fit); if (field.current) ro.observe(field.current);
+    const ro = new ResizeObserver(fit); if (arena.current) ro.observe(arena.current);
     const off = onStage(fit);
     return () => { ro.disconnect(); off(); };
-  }, []);
-  useEffect(() => { game.hold(!!popups.name); });
+  }, [rows]);
+  useEffect(() => { if (nav.path === "/play/" + n) game.hold(!!popups.name); }, [popups.name]);
 
   // aiming: drag above the dragon, let go to shoot; a mouse aims on hover too
   const angleAt = (e) => {
     const p = toStage(field.current, e.clientX, e.clientY);
+    p.x /= game.zoom; p.y /= game.zoom;
     if (p.y > game.launcher.y - 24) return null;
     return Math.atan2(p.x - game.launcher.x, game.launcher.y - p.y);
   };
   const down = (e) => {
-    if (e.button !== 0 || !e.isPrimary || aimingPointer.current !== null || e.target.closest("button")) return;
+    if (game.phase !== "ready" || e.button !== 0 || !e.isPrimary || aimingPointer.current !== null || e.target.closest("button")) return;
+    if (game.picker) { game.arm("swap"); return; }
+    setHint(null);
     aimingPointer.current = e.pointerId;
     field.current.setPointerCapture(e.pointerId);
     game.aim(angleAt(e));
   };
   const move = (e) => {
+    if (e.target.closest("button") && aimingPointer.current === null) { game.aim(null); return; }
     if (e.pointerId === aimingPointer.current || (aimingPointer.current === null && e.pointerType === "mouse")) game.aim(angleAt(e));
   };
   const up = (e) => {
@@ -207,7 +222,7 @@ export function Game({ params }) {
     game.aim(a);
     game.fire();
     if (game.shots >= before) return;
-    if (hint && game.level.n > 1) setHint(null);
+    setHint(null);
     if (game.level.teach === "aim") save.see("aim");
   };
   const cancel = (e) => {
@@ -217,27 +232,59 @@ export function Game({ params }) {
   };
   const leave = (e) => { if (e.pointerType === "mouse" && aimingPointer.current === null) game.aim(null); };
 
+  useEffect(() => {
+    const key = (event) => {
+      if (!field.current || event.defaultPrevented || field.current.closest("[inert]") || popups.name || game.phase !== "ready" || aimingPointer.current !== null || event.altKey || event.metaKey || event.ctrlKey) return;
+      if (event.key === "Escape") {
+        if (game.picker) game.arm("swap");
+        else if (game.armed) game.arm(game.armed);
+        else pause();
+        return;
+      }
+      if (game.picker) return;
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        field.current.focus({ preventScroll: true });
+        setHint(null);
+        const step = event.shiftKey ? 0.005 : 0.025;
+        game.aim((game.angle || 0) + (event.key === "ArrowLeft" ? -step : step));
+      } else if (event.code === "KeyS" && !event.repeat) {
+        game.swap();
+      } else if (event.code === "Space" && !event.target.closest("button")) {
+        event.preventDefault();
+        if (event.repeat) return;
+        setHint(null);
+        game.aim(game.angle || 0);
+        game.fire();
+        if (game.level.teach === "aim") save.see("aim");
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, []);
   const shake = game.shake;
-  const tutorial = game.level && game.level.teach === "aim" && !save.seen("aim") && game.shots === game.level.shots;
+  const tutorial = game.level && game.level.teach === "aim" && !save.seen("aim") && game.shots === game.level.shots && game.angle == null;
   // opened straight on /play/n (a link, a reload): the level starts in the effect above; until then, only the backdrop
   if (!game.board || !game.level || game.level.n !== n) return html`<div class="screen game"><div class="backdrop" aria-hidden="true"></div></div>`;
   return html`<div class="screen game">
     <div class="backdrop" aria-hidden="true"></div>
     <${TopBar} />
     <${EggBar} />
-    <div class="playfield" ref=${field} onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerLeave=${leave}
-        onPointerCancel=${cancel} onLostPointerCapture=${cancel}>
-      <div class=${"board" + (shake ? " shake-" + (shake % 2) : "")} key=${"b" + shake}>
-        ${B.cells(game.board).map((q) => html`<${Bubble} key=${q.r + "," + q.c} v=${q.v} x=${q.x} y=${q.y} />`)}
+    <div class="arena" ref=${arena}>
+      <div class="playfield" ref=${field} tabIndex="0" role="group" aria-label="Left and right to aim, Space to shoot, S to swap" style=${`height:${100 / game.zoom}%;transform:scale(${game.zoom})`} onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerLeave=${leave}
+          onPointerCancel=${cancel} onLostPointerCapture=${cancel}>
+        <div class=${"board" + (shake ? " shake-" + (shake % 2) : "")} key=${"b" + shake}>
+          ${B.cells(game.board).map((q) => html`<${Bubble} key=${q.r + "," + q.c} v=${q.v} x=${q.x} y=${q.y} />`)}
+        </div>
+        <i class="board-edge" style=${`top:${(game.maxRow || B.MAX_ROW) * B.ROW_H + B.D + 4}px`} aria-hidden="true"></i>
+        <${Guide} />
+        <${Fx} />
+        <${Shot} />
+        <${Shooter} onSwap=${() => game.swap()} />
+        <${ColorPicker} />
+        ${tutorial && html`<${Tutorial} />`}
+        ${hint && html`<${Hint} ...${hint} onClose=${() => setHint(null)} />`}
       </div>
-      <i class="board-edge" style=${`top:${(game.maxRow || B.MAX_ROW) * B.ROW_H + B.D + 4}px`} aria-hidden="true"></i>
-      <${Guide} />
-      <${Fx} />
-      <${Shot} />
-      <${Shooter} onSwap=${() => game.swap()} />
-      <${ColorPicker} />
-      ${tutorial && html`<${Tutorial} />`}
-      ${hint && html`<${Hint} ...${hint} onClose=${() => setHint(null)} />`}
     </div>
     <${PowerupBar} />
     <${BannerAd} />

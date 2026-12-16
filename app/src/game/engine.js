@@ -51,6 +51,7 @@ export const game = {
   eggsWon: 0, coinsWon: 0, continues: 0, plus10Used: 0,
   powerupAds: 0, adsLevel: 0,   // boosters got for a video on this level (a restart keeps the count; the next level starts it again)
   get powerupAdsLeft() { return Math.max(0, config.get().powerupAdsPerLevel - game.powerupAds); },
+  zoom: 1,
   launcher: { x: B.BOARD_W / 2, y: 560 },
   shake: 0,
   fired: 0,                         // shots fired this level: the dragon hops after each one
@@ -84,23 +85,29 @@ export const game = {
 
   /** the game screen's layout: the playfield is h points tall; the launcher sits near its foot and the board may grow down to above it */
   fit(h) {
-    const y = h - 62, maxRow = Math.max(6, Math.floor((y - 64 - B.D) / B.ROW_H));
-    if (game.launcher.y === y && game.maxRow === maxRow) return;
+    // Allow one more shot even on a compact screen. Zoom out by rows only as needed.
+    if (!game.board || h <= 0) return;
+    const required = game.board.rows.length * B.ROW_H + B.D + 130;
+    const zoom = Math.min(1, h / required);
+    const y = h / zoom - 62;
+    const maxRow = Math.max(game.board.rows.length, Math.floor((y - 64 - B.D) / B.ROW_H));
+    if (zoom === game.zoom && game.launcher.y === y && game.maxRow === maxRow && game.board.maxRow === maxRow) return;
+    game.zoom = zoom;
     game.launcher = { x: B.BOARD_W / 2, y }; game.maxRow = maxRow;
-    if (game.board) game.board.maxRow = maxRow;
+    game.board.maxRow = maxRow;
     if (game.angle != null) game.aim(game.angle);
     store.emit();
   },
 
   aim(angle) {
-    if (game.phase !== "ready" || angle == null || game.picker) { if (game.angle != null) { game.angle = null; game.guide = null; store.emit(); } return; }
+    if (popups.name || game.phase !== "ready" || angle == null || game.picker) { if (game.angle != null) { game.angle = null; game.guide = null; store.emit(); } return; }
     game.angle = Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, angle));
     const fire = game.armed === "fire";
     game.guide = B.trace(game.board, game.launcher.x, game.launcher.y, game.angle, { bounces: fire ? beamBounces() : config.get().aimBounces * 2, through: fire });
     store.emit();
   },
   fire() {
-    if (game.phase !== "ready" || game.angle == null || !game.current || game.shots <= 0) return;
+    if (popups.name || game.picker || game.phase !== "ready" || game.angle == null || !game.current || game.shots <= 0) return;
     const a = game.angle, kind = game.armed;
     game.angle = null; game.guide = null;
     spendShot(); game.fired++;
@@ -116,15 +123,15 @@ export const game = {
     run();
   },
   swap() {
-    if (game.phase !== "ready" || !game.next || !config.get().freeSwap || game.armed) return;
+    if (game.picker || game.phase !== "ready" || !game.next || !config.get().freeSwap || game.armed) return;
     [game.current, game.next] = [game.next, game.current];
     sound.tap();
     store.emit();
   },
   arm(p) {
-    if (game.phase !== "ready") return;
-    if (game.armed === p) { game.armed = null; store.emit(); return; }   // tap again to cancel, at no cost
-    if (p === "swap") { game.picker = !game.picker; game.armed = null; store.emit(); return; }
+    if (game.phase !== "ready" || !save.owned(p) || game.level.n < config.get().powerups[p].unlock) return;
+    if (game.armed === p) { game.armed = null; game.aim(game.angle); store.emit(); return; }   // tap again to cancel, at no cost
+    if (p === "swap") { game.picker = !game.picker; game.armed = null; game.aim(null); store.emit(); return; }
     if (p === "plus10") {
       const { plus10At, plus10MaxUses, plus10Bubbles } = config.get();
       if (game.shots <= plus10At && game.plus10Used < plus10MaxUses && save.use("plus10")) {
@@ -137,6 +144,8 @@ export const game = {
     store.emit();
   },
   pickColor(c) {
+    if (!game.picker || !B.colorsOn(game.board).includes(c)) return;
+    if (c === game.current) { game.picker = false; store.emit(); return; }
     if (!save.use("swap")) return;
     track("powerup_used", { powerup: "swap", how: "owned", bubbles_left: game.shots });
     game.current = c; game.picker = false; sound.tap();
@@ -150,7 +159,7 @@ export const game = {
   },
   /** the popup over the level opened or shut: the shot in the air waits */
   hold(on) { if (on) stop(); else if (game.phase === "flying") run(); },
-  leave() { stop(); clearTimeout(endTimer); failLevel("quit"); },
+  leave() { stop(); clearTimeout(endTimer); game.shot = null; failLevel("quit"); },
   onFrame(f) { frameSubs.add(f); return () => frameSubs.delete(f); },
 
   // ---- for the frames and the debug panel (core/frames-run.js) ----
@@ -240,7 +249,7 @@ function land() {
     hitsToFx(B.hit(b, B.chainedNear(b, [[cell.r, cell.c]], color), done), fx);
     const group = B.cluster(b, cell.r, cell.c);
     if (group.length >= 3) {
-      group.forEach(([r, c], i) => fx.push(fxAt(r, c, "pop", i * 35)));
+      group.forEach(([r, c], i) => fx.push(fxAt(r, c, "pop", Math.min(i * 32, 210))));
       hitsToFx(B.hit(b, B.chainedNear(b, group, color), done), fx);   // and so is a pop next to it
       B.remove(b, group); popped = group.length;
       group.slice(0, 6).forEach((_, i) => setTimeout(() => sound.pop(i), i * 35));
@@ -248,9 +257,9 @@ function land() {
   }
   // what hangs from nothing drops: after a pop, and after a chain breaks (a freed bubble no longer holds anything up)
   const loose = B.floating(b);
-  loose.forEach(([r, c]) => fx.push(fxAt(r, c, "drop", popped * 30 + 40 + (c % 3) * 30)));
+  loose.forEach(([r, c]) => fx.push(fxAt(r, c, "drop", Math.min(popped * 30, 210) + 40 + (c % 3) * 30)));
   B.remove(b, loose); dropped = loose.length;
-  dropped += dropRocks(fx, popped * 30 + 40);
+  dropped += dropRocks(fx, Math.min(popped * 30, 210) + 40);
   if (dropped) setTimeout(sound.drop, 200);
   if (popped || dropped) tick(popped + dropped > 6 ? 18 : 10, save.settings.vibrate);
   addFx(fx);
@@ -314,13 +323,13 @@ function addFx(list) {
 // after a shot: cleared (a win), or out of bubbles (Continue?, or Level failed when no more continues are allowed)
 function check(now) {
   const wait = now || reducedMotion() ? 0 : 700;
+  if (ended) return;
   if (B.count(game.board) === 0) {
     game.phase = "won";
     game.rescued = 3;
     game.eggsWon = game.eggsInReach;
     game.coinsWon = config.get().coinsPerWin;
-    save.won(game.level.n, game.eggsWon);
-    save.addCoins(game.coinsWon);
+    save.won(game.level.n, game.eggsWon, game.coinsWon);
     track("game_end", { level: game.level.n, result: "win", shots_left: game.own, eggs: game.eggsWon, continues: game.continues });
     track("resource_source", { resource: "coins", amount: game.coinsWon, source: "win" });
     ended = true;

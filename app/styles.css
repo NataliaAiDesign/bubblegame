@@ -1,5 +1,11 @@
 /* The frame: the stage (393 points wide, scaled to the window: src/core/stage.js), the layers that slide, the loading screen, portrait
    only. Colours, type and sizes come from tokens.css (design-system/tokens.json, built by tools/build.py). */
+@font-face {
+  font-family: "Baloo 2";
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("vendor/baloo-2.woff") format("woff");
+}
 *, *::before, *::after { box-sizing: border-box; }
 html, body {
   margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--p-night-950); color: var(--p-white);

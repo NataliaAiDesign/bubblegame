@@ -20,7 +20,16 @@
   padding: 26px 16px calc(var(--safe-b) + 28px); }
 .shop-scroll::-webkit-scrollbar { display: none; }
 .shop-scroll > * { flex: none; }
-.shop-h { margin: 8px 4px -2px; }
+/* The catalogue starts with featured offers and a single toggle below it. */
+.shop-catalogue { display: flex; flex-direction: column; gap: 20px; }
+.shop-h { margin: 0 4px 12px; scroll-margin-top: 12px; }
+.shop-see-all {
+  align-self: center; min-height: 44px; padding: 0 14px; border: 0; background: none;
+  color: var(--p-white); text-decoration: underline; text-underline-offset: 4px;
+  text-shadow: 0 1px 2px var(--p-night-950);
+}
+.shop-see-all:active { color: var(--p-ice-200); }
+.shop-bundles { display: flex; flex-direction: column; gap: 14px; }
 
 /* ---------- a card: the popups' blue panel, smaller ---------- */
 .bundle, .pack, .boost {
@@ -57,14 +66,15 @@
 .shop-items li { display: flex; align-items: center; gap: 1px; }
 .shop-items .pu-icon { width: 30px; height: 30px; filter: drop-shadow(0 1px 1px var(--p-alpha-black-25)); }
 
-/* CoinPack (art): the coins piled up (its stand-in), a glow behind the big ones */
+/* CoinPack artwork, with smaller silhouettes for the first two tiers. */
 .coin-pack { position: relative; display: block; aspect-ratio: 1; }
 .coin-pack > i { position: absolute; display: block; aspect-ratio: 1; }
 /* a bigger pack, a bigger heap: the smaller ones take less of their place */
 .coin-pack { width: 100%; margin: 0 auto; }
+.coin-pack.painted { align-self: center; object-fit: contain; filter: drop-shadow(0 3px 2px var(--p-alpha-black-25)); }
 .coin-pack.s1 { width: 60%; } .coin-pack.s2, .coin-pack.s3 { width: 76%; } .coin-pack.s4, .coin-pack.s5 { width: 90%; }
 .coin-pack > i .coin { display: block; width: 100%; height: 100%; filter: drop-shadow(0 1.5px 1px var(--p-alpha-black-25)); }
-.coin-pack.s5::before, .coin-pack.s6::before {
+.coin-pack:not(.painted).s5::before, .coin-pack:not(.painted).s6::before {
   content: ""; position: absolute; inset: 0 -10% 6%; border-radius: 50%;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--p-gold-100) 75%, transparent), transparent);
 }
@@ -99,6 +109,15 @@
 .boost-have { color: var(--p-ice-200); }
 .boost .btn { margin-top: auto; }
 .boost-have { margin-bottom: 6px; }
+.shop-boosters.featured { grid-template-columns: 1fr; }
+.featured .boost {
+  display: grid; grid-template: "art name price" auto "art owned price" auto / 58px 1fr 96px;
+  align-items: center; gap: 1px 14px; text-align: left; padding: 8px 12px;
+}
+.featured .boost-art { grid-area: art; width: 48px; height: 48px; margin: 0; }
+.featured .boost-name { grid-area: name; align-self: end; }
+.featured .boost-have { grid-area: owned; align-self: start; margin: 0; }
+.featured .boost .btn { grid-area: price; margin: 0; }
 .boost.got-0 .boost-art { animation: count-tick-0 .3s var(--ease-spring); }
 .boost.got-1 .boost-art { animation: count-tick-1 .3s var(--ease-spring); }
 
