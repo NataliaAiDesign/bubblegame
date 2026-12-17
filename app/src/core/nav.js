@@ -1,5 +1,5 @@
 /* Navigation: screens are layers that slide over each other, the way a native app's do, and the address (#/play/3) says where you are,
-   so a link, a home-screen shortcut and the system back all work. Written after the BestPlay app's (natalivm/design-system, app/src/core/nav.js).
+   so a link, a home-screen shortcut and the system back all work. Written after the BestPlay app's (bt-nataliavm/BestPlay_design, app/src/core/nav.js).
 
    A path is a stack: /play/3 is the journey map, then level 3. Back from a direct level link still leads to the map. Screens are Preact components; a route is { pattern, screen }, and pattern may have :params.
 
